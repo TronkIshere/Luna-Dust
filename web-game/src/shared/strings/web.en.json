@@ -65,5 +65,6 @@
   "web.online.enter": "Enter the Sanctuary",
   "web.settings.reset_controls": "Reset controls",
   "web.layout_unsupported": "Luna Dust is made for a landscape screen with a keyboard and mouse or a controller.",
-  "web.play.notebook": "Notebook"
+  "web.play.notebook": "Notebook",
+  "web.browser_unsupported": "This browser cannot run Luna Dust (missing: %s). Use a current Chrome, Edge or Firefox, or Safari 17 or later."
 }

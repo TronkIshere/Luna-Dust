@@ -13,6 +13,21 @@ function element(id: string): HTMLElement {
   if (!found) throw new Error(`index.html is missing #${id}`);
   return found;
 }
+// Frontend errors reach the host's log (deploy/serve.mjs /client-log) with the build and route only: no player data.
+// shortcut: at most 5 reports per page load, enough to tell a broken build from a stray error.
+let reports = 0;
+function report(kind: string, message: string): void {
+  if (!import.meta.env.PROD || reports++ >= 5) return;
+  const body = JSON.stringify({
+    build: __LUNA_BUILD__,
+    kind,
+    route: document.body.dataset['route'] ?? '',
+    message: message.slice(0, 300),
+  });
+  navigator.sendBeacon('/client-log', new Blob([body], { type: 'application/json' }));
+}
+addEventListener('error', (event) => report('error', event.message));
+addEventListener('unhandledrejection', (event) => report('rejection', String(event.reason)));
 const root = element('screen');
 const live = element('announce');
 const banner = element('banner');
@@ -40,6 +55,20 @@ async function boot(): Promise<void> {
   applyPageSettings();
   await useLocale(getSetting('language'));
   document.body.append(h('p', { class: 'layout-notice', role: 'note' }, t('web.layout_unsupported')));
+  // ADR-14 browser support: a browser without one of these gets a notice instead of a broken game. IndexedDB is not
+  // checked: without it local play goes on unsaved, with export (#444 storage-unavailable).
+  const missing = [
+    ['WebGL 2', !!document.createElement('canvas').getContext('webgl2')],
+    ['Workers', typeof Worker === 'function'],
+    ['Web Locks', 'locks' in navigator],
+  ].flatMap(([name, ok]) => (ok ? [] : [name]));
+  if (missing.length) {
+    report('unsupported', missing.join(', '));
+    root.replaceChildren(
+      h('p', { role: 'alert', id: 'unsupported' }, t('web.browser_unsupported', missing.join(', '))),
+    );
+    return;
+  }
   const manifest = (await (await fetch('/generated/manifest.json')).json()) as { packs?: unknown };
   const api = new ApiClient({
     ...(typeof manifest.packs === 'string' ? { packs: manifest.packs } : {}),
@@ -66,6 +95,7 @@ async function boot(): Promise<void> {
 
 boot().catch((error: unknown) => {
   console.error(error);
+  report('boot', String(error));
   root.replaceChildren(
     h('p', { role: 'alert' }, String(error)),
     h('button', { click: () => location.reload() }, 'Reload'),
