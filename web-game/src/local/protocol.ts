@@ -11,7 +11,8 @@ export interface RunJournal {
 
 export type WorkerCall =
   | { op: 'open'; rules: string; pack: string; seed: number; layout?: number; files: SaveFiles; run: RunJournal | null }
-  | { op: 'send'; envelope: string; at?: number };
+  | { op: 'send'; envelope: string; at?: number }
+  | { op: 'presentation'; session: string; revision: number };
 
 export type WorkerRequest = WorkerCall & { id: number };
 
@@ -32,4 +33,10 @@ export interface Sent {
   readonly journalChanged: boolean;
 }
 
-export type WorkerReply = { id: number; ok: true; value: Opened | Sent } | { id: number; ok: false; error: string };
+/** Presentation metadata as JSON; it changes nothing, so it is not journaled or saved. */
+export interface Presented {
+  readonly presentation: string;
+}
+
+export type WorkerReply =
+  { id: number; ok: true; value: Opened | Sent | Presented } | { id: number; ok: false; error: string };

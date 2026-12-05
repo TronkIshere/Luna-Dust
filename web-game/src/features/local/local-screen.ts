@@ -6,16 +6,11 @@ import { h } from '../../shared/dom';
 import { onboardingPanel, shouldOnboard } from '../../shared/onboarding';
 import { t } from '../../shared/i18n';
 import type { Screen } from '../../shared/screen';
-import { importSave, LocalGame, saveFileName } from '../../local/session';
+import { importSave, LocalGame, refusal, saveFileName } from '../../local/session';
 import type { LocalManifest, OpenFailure, Reply } from '../../local/session';
 import type { SaveStore, StorageProblem } from '../../local/save-store';
 import { playExpedition } from '../../play/expedition';
-
-interface RosterEntry {
-  id: string;
-  role: string;
-  status: string;
-}
+import { drawHub, type Embark, type HubView } from './hub';
 
 export async function localManifest(signal: AbortSignal): Promise<LocalManifest> {
   const manifest = (await (await fetch('/generated/manifest.json', { signal })).json()) as {
@@ -214,6 +209,7 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
   );
   root.append(h('div', { class: 'local' }, h('h1', {}, t('web.local.title')), storage, notice, body, saveMenu));
 
+  let hubTab = 'sanctuary'; // the hub tab to show again after a hub command or a run
   // A message from before the reload (an import result) is shown once.
   const carried = sessionStorage.getItem('luna.local.notice');
   sessionStorage.removeItem('luna.local.notice');
@@ -230,62 +226,49 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
     audio().place('sanctuary');
     const reply = await game.query({ type: 'get_sanctuary' });
     if (signal.aborted) return;
-    const view = reply.view ?? {};
-    const roster = (Array.isArray(view['roster']) ? view['roster'] : []) as RosterEntry[];
-    const routes = (Array.isArray(view['routes']) ? view['routes'] : []) as string[];
-    const settled = Array.isArray(view['settlements']) ? view['settlements'].length : 0;
-    const party = roster.filter((member) => member.status === 'ready').slice(0, 4);
-    const route = h('select', { id: 'route' }, ...routes.map((id) => h('option', { value: id }, id)));
-    // A new save starts on the first Canto quest, as New Game does on desktop; later the last choice stays.
-    const first = routes.find((id) => id.startsWith('canto1:quest'));
-    if (settled === 0 && first) route.value = first;
-    const start = h(
-      'button',
+    const view = (reply.view ?? {}) as unknown as HubView;
+    const routes = view.routes ?? [];
+    // A new save starts on the first Canto quest, as New Game does on desktop.
+    const first = view.settlements.length === 0 ? (routes.find((id) => id.startsWith('canto1:quest')) ?? null) : null;
+    const hub = drawHub(
+      view,
       {
-        id: 'start-run',
-        click: () => void startRun(),
+        act: (command) => void hubAction(command),
+        embark: (choice) => void startRun(choice),
       },
-      t('web.local.start'),
+      first,
+      hubTab,
     );
-    async function startRun(): Promise<void> {
-      start.disabled = true;
-      const run = await game.command(`run-${Date.now().toString(36)}`, {
-        type: 'start_run',
-        scenario_id: route.value,
-        tier: 'easy',
-        party_ids: party.map((member) => member.id),
-      });
-      if (signal.aborted) return;
-      if (run.type === 'command_result') drawRun(run);
-      else {
-        say(t('web.local.refused', run.code ?? run.type));
-        start.disabled = false;
-      }
-    }
-    start.disabled = party.length === 0 || routes.length === 0;
-    body.replaceChildren(
-      h(
-        'section',
-        { class: 'panel form', id: 'sanctuary', 'data-dust': String(view['dust']), 'data-settled': String(settled) },
-        h('h2', {}, t('ui.sanctuary.roster')),
-        h(
-          'p',
-          {},
-          `${t('ui.sanctuary.dust')}: ${String(view['dust'])} · ${t('ui.sanctuary.gold')}: ${String(view['gold'])}`,
-        ),
-        h('p', { id: 'settled' }, t('web.local.settled', settled)),
-        h('ul', {}, ...roster.map((member) => h('li', {}, `${member.id} (${member.role}, ${member.status})`))),
-        h('label', { for: 'route' }, t('web.local.route')),
-        route,
-        start,
-      ),
-    );
+    hub.addEventListener('click', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLElement>('[role="tab"]')?.dataset['tab'];
+      if (tab) hubTab = tab;
+    });
+    body.replaceChildren(hub);
     // ranked_combat.gd: onboarding opens over a Sanctuary with no settled expedition yet.
-    if (settled === 0 && shouldOnboard()) {
-      const tour = onboardingPanel(() => start.focus());
+    if (view.settlements.length === 0 && shouldOnboard()) {
+      const tour = onboardingPanel(() => hub.querySelector<HTMLElement>('[role="tab"]')?.focus());
       body.prepend(tour);
       tour.querySelector<HTMLElement>('#onboarding-next')?.focus();
-    } else start.focus();
+    } else hub.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+  }
+
+  /** ranked_combat.gd _hub_action: one hub command; a refusal redraws the hub and says why. */
+  async function hubAction(command: Record<string, unknown>): Promise<void> {
+    say(''); // the notice answers this command, not the one before
+    const reply = await game.command('sanctuary', command);
+    if (signal.aborted) return;
+    await drawSanctuary();
+    if (reply.type !== 'command_result') say(t('ui.sanctuary.refused', refusal(reply)));
+  }
+
+  async function startRun(choice: Embark): Promise<void> {
+    const run = await game.command(`run-${Date.now().toString(36)}`, { type: 'start_run', ...choice });
+    if (signal.aborted) return;
+    if (run.type === 'command_result') drawRun(run);
+    else {
+      await drawSanctuary();
+      say(t('web.local.refused', refusal(run)));
+    }
   }
 
   /** The run in progress or just ended (#445). `animate` is false for a resumed run: its events were shown before. */
@@ -297,6 +280,7 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
         signal,
         say,
         send: (command) => game.command(session, command),
+        presentation: (revision) => game.presentation(session, revision),
         done: () => void drawSanctuary(),
       },
       reply,

@@ -12,6 +12,7 @@ import { claimWalking, matches, onAction, pressed } from '../../shared/input';
 import type { Screen } from '../../shared/screen';
 import { assistance, company, coop, street, type CoopRun, type Street } from './api';
 import { bountiesPanel, recoveryPanel, tradePanel, type Panel } from './services';
+import { openRegionMap } from '../../play/region-map';
 
 const TICK_MS = 200; // shared_sanctuary.gd TICK_SECONDS
 const POLL_MS = 600; // ranked_combat.gd _poll_coop
@@ -101,6 +102,12 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     ),
     // shortcut: the guild hall opens the guild profile; the hall scene with the Quest Board is SYSTEMS-01 #450 (R26).
     h('button', { id: 'open-hall', click: () => go('guild') }, t('ui.quest_board.hall')),
+    // shared_sanctuary.gd: the region map, with the player in the Sanctuary street.
+    h(
+      'button',
+      { id: 'open-region-map', click: () => openRegionMap(root, 'canto1:z4_poor_quarter', signal) },
+      t('ui.region_map.open'),
+    ),
   );
 
   signal.addEventListener('abort', () => void street.leave(api), { once: true });
@@ -465,8 +472,11 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     last = now;
     if (snap && !playing && !service) {
       // The bound walk actions (Settings > Controls); focus in a form field is not walking.
+      // Typing in a form field, or the region map over the street, is not walking.
       const typing =
-        document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLSelectElement;
+        document.activeElement instanceof HTMLInputElement ||
+        document.activeElement instanceof HTMLSelectElement ||
+        document.querySelector('#region-map') !== null;
       const dx = typing ? 0 : (pressed('walk_right') ? 1 : 0) - (pressed('walk_left') ? 1 : 0);
       const dy = typing ? 0 : (pressed('walk_down') ? 1 : 0) - (pressed('walk_up') ? 1 : 0);
       const length = Math.hypot(dx, dy);

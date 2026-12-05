@@ -377,3 +377,74 @@ select:focus-visible {
     text-align: center;
   }
 }
+/* The local Sanctuary hub (#450 R11) */
+.hub .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.hub [role='tab'][aria-selected='true'] {
+  outline: 2px solid var(--accent);
+}
+.hub .company button {
+  width: 100%;
+  text-align: left;
+}
+.hub .muted {
+  opacity: 0.75;
+}
+/* The expedition notebook (#450 R17) */
+.expedition .notebook {
+  position: absolute;
+  inset: 5% 10% auto;
+  z-index: 4;
+  max-height: 90%;
+  overflow: auto;
+}
+.notebook .tabs {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.notebook [role='tab'][aria-selected='true'] {
+  outline: 2px solid var(--accent);
+}
+.notebook .stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(8rem, 1fr));
+  gap: 0.25rem 1rem;
+}
+.notebook .stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+/* The region map (#450 R31) */
+.region-map {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #050505dc;
+}
+.region-map svg {
+  width: min(100%, calc(580px * var(--scale, 3) / 2));
+  height: auto;
+}
+.notebook {
+  background: #14131a;
+  box-shadow: 0 0 0 100vmax #050505b0;
+}
+.notebook .row,
+.onboarding .row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.notebook .row h3 {
+  margin: 0;
+}

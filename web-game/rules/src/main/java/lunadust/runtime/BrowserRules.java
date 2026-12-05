@@ -148,6 +148,15 @@ public final class BrowserRules {
         return ContentJson.write(response);
     }
 
+    /**
+     * The presentation metadata of a session at a revision (the desktop runtime's presentation endpoint): equipment,
+     * dossiers and world flags in exploration. Empty when the session is not at that revision. Reads only.
+     */
+    @JSExport
+    public static String presentation(String session, double revision) {
+        return ContentJson.write(sessions.presentation(session, (long) revision, null, null));
+    }
+
     /** Runs the JVM replay check (the same code as {@code rules.jar --expedition-replay}) on a trace file. */
     @JSExport
     public static String replay(String tracePath) {

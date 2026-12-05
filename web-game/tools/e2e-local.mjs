@@ -104,6 +104,7 @@ const nextRun = (before) =>
     { timeout: 20000 },
   );
 async function startRun() {
+  await page.click('#hub-tab-prep');
   await page.click('#start-run');
   await nextRun('');
 }
@@ -224,6 +225,109 @@ const scenarios = {
       resumed_notice: resumedNotice,
       settled_after_reload: 1,
     };
+  },
+
+  // #450 R17: the notebook reads the run: gear and stats from the rules' presentation, the pack by group, the
+  // lantern and meals; choosing who leads changes only the selection, and Escape closes it before pausing.
+  async notebook() {
+    await fresh();
+    await openLocal();
+    await startRun();
+    const before = (await runState()).revision;
+    await page.click('#open-notebook');
+    await page.waitForSelector('#notebook .notebook-member');
+    const company = await page.$eval('#notebook', (n) => ({
+      member: n.querySelector('.notebook-member')?.dataset.member,
+      gear: [...n.querySelectorAll('#notebook-gear li')].map((li) => li.textContent),
+      stats: n.querySelector('#notebook-stats')?.textContent ?? '',
+    }));
+    assert(company.gear.length === 4 && /\d/.test(company.stats), `notebook company: ${JSON.stringify(company)}`);
+    await page.click('#notebook-next');
+    const next = await page.$eval('#notebook .notebook-member', (n) => n.dataset.member);
+    await page.click('#notebook-lead');
+    await page.waitForSelector('#notebook-lead[disabled]');
+    await shots('notebook');
+    await page.click('#notebook [data-tab="1"]');
+    const pack = await page.$eval('#notebook-pack', (p) => p.textContent);
+    await page.click('#notebook [data-tab="2"]');
+    const trip = await page.$eval('#notebook-expedition', (p) => p.textContent);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#notebook', { state: 'detached' });
+    const paused = await page.$('#pause');
+    const after = (await runState()).revision;
+    assert(after === before, `the notebook changed the revision ${before} → ${after}`);
+    assert(!paused, 'Escape paused instead of closing the notebook');
+    await retreat();
+    return { company, next_member: next, pack, trip, revision_unchanged: after === before };
+  },
+
+  // #450 R11: the hub's four tabs; hire and decline offers; rank order rules; a retreat leaves stress, and resting
+  // without Dust is refused by the rules and said so; the receipt and memorial read the settled run.
+  async hub() {
+    await fresh();
+    await openLocal();
+    const hubState = () =>
+      page.$eval('#sanctuary', (e) => ({
+        roster: Number(e.dataset.roster),
+        offers: e.querySelectorAll('[data-recruit]').length,
+        rest: e.querySelectorAll('[data-rest]').length,
+        settled: Number(e.dataset.settled),
+      }));
+    const start = await hubState();
+    const tabs = await page.$$eval('#sanctuary [role="tab"]', (b) => b.map((x) => x.dataset.tab));
+    let hired = null;
+    if (start.offers > 0) {
+      hired = await page.$eval('[data-recruit]', (b) => b.dataset.recruit);
+      await page.click(`[data-recruit="${hired}"]`);
+      await page.waitForFunction(
+        (n) => Number(document.querySelector('#sanctuary')?.dataset.roster) === n + 1,
+        start.roster,
+      );
+    }
+    const afterHire = await hubState();
+    let declined = false;
+    if (afterHire.offers > 0) {
+      await page.click('[data-dismiss]');
+      await page.waitForFunction((n) => document.querySelectorAll('[data-recruit]').length === n - 1, afterHire.offers);
+      declined = true;
+    }
+    // Prep: the same character in two ranks is refused before anything is sent.
+    await page.click('#hub-tab-prep');
+    const first = await page.$eval('#rank-1', (s) => s.value);
+    await page.selectOption('#rank-2', first);
+    await page.click('#start-run');
+    const duplicate = await page.$eval('#prep-notice', (p) => p.textContent);
+    await page.click('#hub-tab-settlement');
+    const noRuns = await page.$eval('#sanctuary [data-tab="settlement"][role="tabpanel"]', (p) => p.textContent);
+    await page.click('#hub-tab-memorial');
+    const memorial = await page.$eval('#sanctuary [data-tab="memorial"][role="tabpanel"]', (p) => p.textContent);
+    await shots('hub');
+    // A run ended by a Desperate Retreat: survivors come back with stress, so Rest is offered.
+    await page.click('#hub-tab-prep');
+    await page.selectOption('#rank-2', '');
+    await startRun();
+    await retreat();
+    const back = await hubState();
+    await page.click('#hub-tab-sanctuary');
+    let rest = null;
+    if (back.rest > 0) {
+      const dustBefore = await dust();
+      const restBefore = back.rest;
+      await page.click('[data-rest]');
+      // The hub is drawn again: a rest that the rules took, or a refusal said in the notice.
+      await page.waitForFunction(
+        (n) =>
+          document.querySelector('#local-notice')?.textContent !== '' ||
+          document.querySelectorAll('[data-rest]').length !== n,
+        restBefore,
+      );
+      rest = { dust_before: dustBefore, notice: await notice(), after: await hubState() };
+    }
+    await page.click('#hub-tab-settlement');
+    const receipt = await page.$eval('#receipt', (r) => r.textContent);
+    assert(back.settled === 1 && receipt.length > 0, 'the retreat was not shown as the latest expedition');
+    assert(/only one rank/i.test(duplicate), `duplicate rank notice: ${duplicate}`);
+    return { tabs, start, hired, afterHire, declined, duplicate, noRuns, memorial, back, rest };
   },
 
   // #450 SYSTEMS: settings tabs and key rebinding, credits, onboarding on a new Sanctuary, and the pause menu.

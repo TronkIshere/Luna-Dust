@@ -2,17 +2,17 @@
  "chrome": "158.0.8127.88",
  "origin_api_requests": [
   {
-   "at": 1796443028758,
+   "at": 1796444623160,
    "route": "POST /auth/register",
    "bytes": 80
   },
   {
-   "at": 1796443028826,
+   "at": 1796444623245,
    "route": "POST /auth/login",
    "bytes": 80
   },
   {
-   "at": 1796443028873,
+   "at": 1796444623300,
    "route": "GET /economy/v1/balances",
    "bytes": 0
   }
@@ -21,7 +21,7 @@
   "journey": {
    "pass": true,
    "route": "canto1:quest_ruins",
-   "first_open_ms": 2028,
+   "first_open_ms": 1202,
    "before_reload": {
     "room": "room-6",
     "revision": "4"
@@ -32,6 +32,65 @@
    },
    "resumed_notice": "Your expedition in progress was restored.",
    "settled_after_reload": 1
+  },
+  "notebook": {
+   "pass": true,
+   "company": {
+    "member": "knight_1",
+    "gear": [
+     "Weapon: Sword · Dmg 6–11",
+     "Armour: Mail · Prot 20%",
+     "Trinket I: Empty",
+     "Trinket II: Empty"
+    ],
+    "stats": "Damage6–11Dodge2Speed1Protection20%"
+   },
+   "next_member": "rogue_2",
+   "pack": "FoodRation ×6MedicineBandage ×4LightLantern oil ×4ToolsKey ×1Tool ×1",
+   "trip": "LanternDim64Oil ×4Rationsrooms to next meal66 carried / 2 needed",
+   "revision_unchanged": true
+  },
+  "hub": {
+   "pass": true,
+   "tabs": [
+    "sanctuary",
+    "prep",
+    "settlement",
+    "memorial"
+   ],
+   "start": {
+    "roster": 4,
+    "offers": 4,
+    "rest": 0,
+    "settled": 0
+   },
+   "hired": "wayfarer-1-0",
+   "afterHire": {
+    "roster": 5,
+    "offers": 3,
+    "rest": 0,
+    "settled": 0
+   },
+   "declined": true,
+   "duplicate": "Each character can occupy only one rank.",
+   "noRuns": "Complete an expedition to see what came back and what was lost.",
+   "memorial": "Fallen adventurers (0)Nobody in the company has fallen.",
+   "back": {
+    "roster": 5,
+    "offers": 4,
+    "rest": 3,
+    "settled": 1
+   },
+   "rest": {
+    "dust_before": 0,
+    "notice": "The Sanctuary refused (insufficient_dust).",
+    "after": {
+     "roster": 5,
+     "offers": 4,
+     "rest": 3,
+     "settled": 1
+    }
+   }
   },
   "systems": {
    "pass": true,
@@ -59,8 +118,8 @@
   },
   "offline": {
    "pass": true,
-   "cache_name": "luna-static-2026-12-04T23:52:54.085Z",
-   "pinned_files": 155,
+   "cache_name": "luna-static-2026-12-05T04:21:05.732Z",
+   "pinned_files": 156,
    "api_cached": false,
    "settled_offline": 1
   },
