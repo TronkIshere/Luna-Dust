@@ -153,20 +153,20 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN PROGRESS
 - **Started:** 2026-12-05
-- **Branch:** feature/450-p15-systems-01 (settings, controls, credits, onboarding, pause)
-- **PR:** first PR: R02/R03/R04/R13/R18
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** PR 1: full settings panel (src/shared/settings-panel.ts) with the Godot tabs, rows and string IDs; keyboard and controller rebinding (src/shared/input.ts: 8 actions, Godot defaults, Gamepad API as Pad<i> codes, same-kind replacement); the street and Canto map walk on bound actions; credits route; first-visit onboarding on the local Sanctuary; pause menu in runs (resume, settings, journal, leave = Desperate Retreat with confirm, disabled in combat or while a command is pending); window scale, brightness, fullscreen, reduced motion and flicker reduction applied; portrait/touch notice.
-- **Files changed:** web-game/src/shared/{input,input.test,settings-panel,onboarding}.ts, src/features/settings/settings-screen.ts, src/features/title/{credits-screen,title-screen}.ts, src/features/local/local-screen.ts, src/features/online/sanctuary-screen.ts, src/play/expedition.ts, src/render/{battle,canto-map}.ts, src/app/{main,router,styles}, src/shared/screen.ts, strings, tools/e2e.mjs, tools/e2e-local.mjs; docs/planning/phases/evidence/p15-systems/README.md
-- **Tests run and results:** e2e 11/11, e2e-local 13/13 (new systems), e2e-play 10/10, e2e-campaign PASS, e2e-online 5/5, unit 45
-- **AC status:** AC2 (input, focus, scaling, localization, settings parity; gamepad and touch dispositions) evidenced in p15-systems README; AC1/AC3/AC4/AC5 pending the hub, notebook, region map, quest board, forge, market and provisions PRs
+- **Branch:** feature/450-p15-systems-01 (merged #497); feature/450-p15-systems-02 (hub, notebook, region map)
+- **PR:** #497 (merged); second PR: R11 hub, R17 notebook, R31 region map
+- **Last verified commit:** fec9a1c5
+- **Merged commit:** fec9a1c5 (#497)
+- **Work completed:** PR 1: full settings panel (src/shared/settings-panel.ts) with the Godot tabs, rows and string IDs; keyboard and controller rebinding (src/shared/input.ts: 8 actions, Godot defaults, Gamepad API as Pad<i> codes, same-kind replacement); the street and Canto map walk on bound actions; credits route; first-visit onboarding on the local Sanctuary; pause menu in runs (resume, settings, journal, leave = Desperate Retreat with confirm, disabled in combat or while a command is pending); window scale, brightness, fullscreen, reduced motion and flicker reduction applied; portrait/touch notice. PR 2: local Sanctuary hub (src/features/local/hub.ts: Sanctuary/Prep/Results/Memorial tabs, hire/decline/rest commands on the sanctuary session, rank order, tier, route, embark); refusals read error.reason/code (local/session.ts refusal); expedition notebook (src/play/notebook.ts: Party/Pack/Expedition with gear and stats from a new read-only Worker presentation call, BrowserRules.presentation); Canto region map (src/play/region-map.ts) on the Canto map (M) and the street.
+- **Files changed:** web-game/src/shared/{input,input.test,settings-panel,onboarding}.ts, src/features/settings/settings-screen.ts, src/features/title/{credits-screen,title-screen}.ts, src/features/local/local-screen.ts, src/features/online/sanctuary-screen.ts, src/play/expedition.ts, src/render/{battle,canto-map}.ts, src/app/{main,router,styles}, src/shared/screen.ts, strings, tools/e2e.mjs, tools/e2e-local.mjs; docs/planning/phases/evidence/p15-systems/README.md PR 2: web-game/rules/.../BrowserRules.java, src/local/{protocol,rules.worker,session}.ts, src/features/local/{hub,local-screen,campaign-screen}.ts, src/play/{notebook,region-map,region-map.test,expedition}.ts, src/features/online/sanctuary-screen.ts, src/shared/i18n.ts (%%), styles, tools/e2e-local.mjs (hub, notebook), tools/e2e-play.mjs, tools/e2e-campaign.mjs (region map).
+- **Tests run and results:** e2e 11/11, e2e-local 13/13 (new systems), e2e-play 10/10, e2e-campaign PASS, e2e-online 5/5, unit 45; PR 2: e2e 11/11, e2e-local 15/15 (new hub, notebook), e2e-play 10/10, e2e-campaign PASS (region map: here z0, 8 roads), e2e-online 5/5, unit 46
+- **AC status:** AC2 evidenced (PR 1). R02/R03/R04/R11/R13/R17/R18/R31 ported with evidence (p15-systems README); AC1/AC3/AC4/AC5 complete once the online Quest Board, forge, market and provisions (R26–R30) land
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** closeups, cinematic_intensity, shake, distortion_off, colorblind_icons, plain_warning are saved but the browser stage has no such effects yet; playtest consent (R02) not ported (no browser playtest log); R11 hub tabs, R17 notebook, R31 region map, R26-R30 remain
+- **Known limitations / remaining work:** closeups, cinematic_intensity, shake, distortion_off, colorblind_icons, plain_warning are saved but the browser stage has no such effects yet; playtest consent (R02) not ported (no browser playtest log); R11 hub tabs, R17 notebook, R31 region map, R26-R30 remain; hub has no shop or supply loadout locally (the local view has none; supplies are online provisions R30); notebook opens from a button (Tab is browser focus) and lists pack items without catalogue text
 - **Blockers:** #442 open, #445 open
 - **Decisions made during execution:** Controller buttons are key codes Pad<i> so one binding table serves keyboard and controller; the browser's standard d-pad indices 12-15 replace Godot's 11-14.
 - **Downstream implications:** —
-- **Next exact action:** Merge PR 1; then PR 2: Sanctuary hub tabs (R11), notebook (R17), region map (R31)
+- **Next exact action:** Merge PR 2; then PR 3: Quest Board R26/R27, forge R28, market R29, provisions R30
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0442.md, ISSUE-0445.md; the documents in §C
 
 ### Upstream change notices
@@ -178,3 +178,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-12-05 | PR 1 settings/controls/credits/onboarding/pause |
+| 2026-12-05 | PR 2 hub, notebook, region map |

@@ -31,7 +31,7 @@ export function t(id: string, ...args: (string | number)[]): string {
     text = text.replace(/%(0(\d))?[sd]/, (_, pad?: string, width?: string) =>
       pad ? String(arg).padStart(Number(width), '0') : String(arg),
     );
-  return text;
+  return args.length ? text.replace(/%%/g, '%') : text;
 }
 
 const CLASS_NAMES: Record<string, string> = {

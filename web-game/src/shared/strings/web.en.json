@@ -64,5 +64,6 @@
   "web.campaign.embark": "Embark",
   "web.online.enter": "Enter the Sanctuary",
   "web.settings.reset_controls": "Reset controls",
-  "web.layout_unsupported": "Luna Dust is made for a landscape screen with a keyboard and mouse or a controller."
+  "web.layout_unsupported": "Luna Dust is made for a landscape screen with a keyboard and mouse or a controller.",
+  "web.play.notebook": "Notebook"
 }

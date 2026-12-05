@@ -175,7 +175,8 @@ async function choose(command, { skip }) {
 }
 
 async function startRun(first) {
-  const party = await page.$$eval('#sanctuary li', (items) => items.map((li) => li.textContent));
+  const party = await page.$$eval('#company [data-member]', (items) => items.map((b) => b.dataset.member));
+  await page.click('#hub-tab-prep');
   await page.selectOption('#route', first.scenario_id);
   await page.click('#start-run');
   await page.waitForSelector('#run[data-revision="1"]:not(:has([data-presenting]))', { timeout: 30000 });
@@ -188,14 +189,14 @@ async function sanctuaryState() {
   return page.$eval('#sanctuary', (e) => ({
     dust: Number(e.dataset.dust),
     settled: Number(e.dataset.settled),
-    roster: [...e.querySelectorAll('li')].map((li) => li.textContent),
+    roster: [...e.querySelectorAll('#company [data-member]')].map((b) => `${b.dataset.member}:${b.dataset.status}`),
     start_enabled: !e.querySelector('#start-run').disabled,
   }));
 }
 const expectedSanctuary = (view) => ({
   dust: view.dust,
   settled: view.settlements.length,
-  roster: view.roster.map((m) => `${m.id} (${m.role}, ${m.status})`),
+  roster: view.roster.map((m) => `${m.id}:${m.status}`),
   start_enabled: view.roster.some((m) => m.status === 'ready') && view.routes.length > 0,
 });
 

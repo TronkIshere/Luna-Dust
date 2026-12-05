@@ -1,7 +1,7 @@
 // The local rules runtime (#444): the TeaVM-compiled Java rules in a Worker, in place of the desktop's Java process.
 // One request at a time, like the desktop loopback session. The page persists what this Worker reports.
 import type { SaveFiles } from './save-store';
-import type { Opened, RunJournal, Sent, WorkerReply, WorkerRequest } from './protocol';
+import type { Opened, Presented, RunJournal, Sent, WorkerReply, WorkerRequest } from './protocol';
 
 interface Rules {
   putFile(path: string, text: string): void;
@@ -9,6 +9,7 @@ interface Rules {
   saveFiles(): string;
   start(seed: number): string;
   reply(envelope: string): string;
+  presentation(session: string, revision: number): string;
   setClock(ms: number): void;
   setCantoLayout(version: number): void;
 }
@@ -91,7 +92,7 @@ function send(module: Rules, envelope: string, at: number): Opened | Sent {
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
   try {
-    let value: Opened | Sent;
+    let value: Opened | Sent | Presented;
     if (request.op === 'open') {
       rules ??= await load(request.rules, request.pack);
       seed = request.seed;
@@ -99,6 +100,8 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       value = open(rules, request.files, request.run);
     } else if (!rules) {
       throw new Error('rules_not_started');
+    } else if (request.op === 'presentation') {
+      value = { presentation: rules.presentation(request.session, request.revision) };
     } else {
       value = send(rules, request.envelope, request.at ?? Date.now());
     }

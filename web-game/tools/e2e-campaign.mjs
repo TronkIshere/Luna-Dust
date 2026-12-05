@@ -246,6 +246,16 @@ try {
   await afterStory();
   await shot('z0-wake');
   music.z0 = await bed();
+  // #450 R31: M opens the region map on the current site; Escape closes it and walking resumes.
+  await page.keyboard.press('KeyM');
+  await page.waitForSelector('#region-map');
+  report.region_map = {
+    here: await page.$eval('#region-map [data-here]', (e) => e.dataset.site),
+    roads: await page.$$eval('#region-map polyline', (l) => l.length),
+  };
+  await shot('region-map');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#region-map', { state: 'detached' });
   await interact('sword');
   await interact('puddle');
   await enter('sea_edge');

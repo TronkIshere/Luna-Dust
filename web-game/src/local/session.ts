@@ -3,7 +3,7 @@
 // change to IndexedDB. A storage failure never stops play; it is reported so the player can export.
 import { parseRecord, SAVE_FORMAT, SAVE_VERSION, SaveStore, StorageError } from './save-store';
 import type { SaveFiles, SaveRecord, StorageProblem } from './save-store';
-import type { Opened, RunJournal, Sent, WorkerCall, WorkerReply, WorkerRequest } from './protocol';
+import type { Opened, Presented, RunJournal, Sent, WorkerCall, WorkerReply, WorkerRequest } from './protocol';
 
 export interface LocalManifest {
   readonly rules: string;
@@ -29,7 +29,10 @@ const LOCK = 'luna-local-save';
 class RulesWorker {
   private readonly worker = new Worker(new URL('./rules.worker.ts', import.meta.url), { type: 'module' });
   private next = 0;
-  private readonly pending = new Map<number, { resolve: (v: Opened | Sent) => void; reject: (e: Error) => void }>();
+  private readonly pending = new Map<
+    number,
+    { resolve: (v: Opened | Sent | Presented) => void; reject: (e: Error) => void }
+  >();
 
   constructor() {
     this.worker.onmessage = (event: MessageEvent<WorkerReply>) => {
@@ -45,10 +48,10 @@ class RulesWorker {
     };
   }
 
-  call<T extends Opened | Sent>(request: WorkerCall): Promise<T> {
+  call<T extends Opened | Sent | Presented>(request: WorkerCall): Promise<T> {
     const id = ++this.next;
     return new Promise<T>((resolve, reject) => {
-      this.pending.set(id, { resolve: resolve as (v: Opened | Sent) => void, reject });
+      this.pending.set(id, { resolve: resolve as (v: Opened | Sent | Presented) => void, reject });
       this.worker.postMessage({ ...request, id } satisfies WorkerRequest);
     });
   }
@@ -184,7 +187,17 @@ export class LocalGame {
         query,
       }),
     });
-    return JSON.parse(sent.reply) as Reply;
+    const reply = JSON.parse(sent.reply) as Reply;
+    // Hub commands (recruit, dismiss, rest) are expected at the revision the Sanctuary view was read at.
+    if (typeof reply.revision === 'number') this.revisions.set('sanctuary', reply.revision);
+    return reply;
+  }
+
+  /** The presentation metadata (equipment, dossiers) of a session at a revision; empty when it moved on. */
+  async presentation(session: string, revision: number): Promise<Record<string, unknown>> {
+    const got = await this.worker.call<Presented>({ op: 'presentation', session, revision });
+    const parsed = JSON.parse(got.presentation) as { metadata?: Record<string, unknown> };
+    return parsed.metadata ?? {};
   }
 
   /** Test hook: Ossuary clock times (ms) for the next commands, as recorded in a baseline trace. */
@@ -266,9 +279,13 @@ export interface Reply {
   readonly session_id?: string;
   readonly revision?: number;
   readonly code?: string;
+  readonly error?: { readonly code?: string; readonly reason?: string };
   readonly events?: readonly Record<string, unknown>[];
   readonly view?: Record<string, unknown>;
 }
+
+/** Why a reply was refused, as ranked_combat.gd reads it: the rule's reason, else the error code. */
+export const refusal = (reply: Reply): string => reply.code ?? reply.error?.reason ?? reply.error?.code ?? reply.type;
 
 export type ImportResult = { ok: true } | { ok: false; reason: 'not_a_save' | 'newer_save' | 'unreadable' | 'storage' };
 

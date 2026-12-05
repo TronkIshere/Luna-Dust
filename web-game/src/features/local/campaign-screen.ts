@@ -10,8 +10,9 @@ import { getSetting } from '../../shared/settings';
 import type { Screen } from '../../shared/screen';
 import { loadManifest } from '../../render/assets';
 import { mountCantoMap, type CantoMapView } from '../../render/canto-map';
-import { LocalGame, type Reply } from '../../local/session';
+import { LocalGame, refusal, type Reply } from '../../local/session';
 import { playExpedition } from '../../play/expedition';
+import { openRegionMap } from '../../play/region-map';
 import {
   AFTER_CONTRACT,
   CONTRACTS,
@@ -128,13 +129,21 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     next,
   );
   const run = h('div', { id: 'contract', hidden: true });
-  const view = h('div', { class: 'campaign' }, canvas, caption, panel, run);
+  const regionButton = h(
+    'button',
+    { id: 'open-region-map', class: 'region-open', click: () => openRegionMap(view, zone.data.id, signal) },
+    t('ui.region_map.open'),
+  );
+  const view = h('div', { class: 'campaign' }, canvas, caption, regionButton, panel, run);
   root.append(view);
 
   const map: CantoMapView = await mountCantoMap(
     canvas,
     assets,
-    { canMove: () => !busy && panel.hidden === true && run.hidden === true, moved: (at) => void step(at) },
+    {
+      canMove: () => !busy && panel.hidden === true && run.hidden === true && !view.querySelector('#region-map'),
+      moved: (at) => void step(at),
+    },
     signal,
   );
   if (left()) return;
@@ -152,6 +161,9 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
         advance?.();
       } else if (panel.hidden && run.hidden && !busy && (event.key === 'e' || event.key === 'E')) {
         void interact();
+      } else if (panel.hidden && run.hidden && !busy && event.code === 'KeyM' && !view.querySelector('#region-map')) {
+        event.preventDefault();
+        openRegionMap(view, zone.data.id, signal); // canto_campaign.gd: M opens the region map
       }
     },
     { signal },
@@ -407,7 +419,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       party_ids: party.map((m) => m.id),
     });
     if (first.type !== 'command_result') {
-      notice.textContent = t('web.local.refused', first.code ?? first.type);
+      notice.textContent = t('web.local.refused', refusal(first));
       run.hidden = true;
       canvas.hidden = false;
       caption.hidden = false;

@@ -7,12 +7,13 @@ import { display, t } from '../shared/i18n';
 import { getSetting } from '../shared/settings';
 import { settingsPanel } from '../shared/settings-panel';
 import { matches } from '../shared/input';
-import type { Reply } from '../local/session';
+import { refusal, type Reply } from '../local/session';
 import { eventText, intentText, resultLines, statusName, stressTier, tierName } from './cues';
 import type { Intent, Settlement } from './cues';
 import { audio } from '../render/audio';
 import { mountArena, type Arena, type BattleView } from '../render/battle';
 import { stationCue, type Station } from './station';
+import { notebookPanel, type Presentation } from './notebook';
 import { Timeline } from './timeline';
 import type { WireEvent } from './timeline';
 
@@ -108,6 +109,8 @@ export interface ExpeditionHost {
   say(text: string): void;
   /** The run ended and the player chose to go back to the Sanctuary. */
   done(): void;
+  /** Gear and stats for the notebook at a revision (local rules); absent where the host has none. */
+  presentation?(revision: number): Promise<Record<string, unknown>>;
 }
 
 export interface ExpeditionPlay {
@@ -230,7 +233,10 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     'keydown',
     (event) => {
       if (event.repeat || !matches('ui_cancel', event) || timeline.playing) return;
-      if (paused) {
+      if (!paused && book.open) {
+        book.open = false; // Escape closes the notebook before it pauses (exploration_hud.gd)
+        drawNotebook();
+      } else if (paused) {
         // Back out of a sub-page first, as pause_menu.gd closes its overlay before resuming.
         if (back) back();
         else closePause();
@@ -357,7 +363,7 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
       slot = -1;
       await present(reply, true);
     } else {
-      host.say(t('web.local.refused', reply.code ?? reply.type));
+      host.say(t('web.local.refused', refusal(reply)));
       draw(current, current.view ?? {});
     }
   }
@@ -438,6 +444,49 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     };
     update();
     stationTimer = setInterval(update, 250);
+  }
+
+  // The notebook (expedition_notebook.gd): open over exploration until closed; it follows each new view.
+  const book = { open: false, tab: 0, member: '', leader: '' };
+  let bookMeta: Presentation = {};
+  function drawNotebook(): void {
+    stage.querySelector('#notebook')?.remove();
+    const view = current.view ?? {};
+    if (!book.open || view['type'] === 'combat' || typeof view['ending'] === 'string') return;
+    const expedition = (view['expedition'] ?? {}) as Expedition;
+    book.leader = member;
+    if (!book.member) book.member = member;
+    const panelBook = notebookPanel(
+      {
+        party: expedition.party ?? [],
+        pack: expedition.pack ?? [],
+        light: Number(view['light'] ?? 0),
+        band: expedition.light_band ?? LIGHT_BAND(Number(view['light'] ?? 0)),
+        hunger: expedition.hunger ?? {},
+      },
+      bookMeta,
+      book,
+      {
+        lead: (id) => {
+          member = id; // the travel actor: a selection for the next command, not state
+          draw(current, current.view ?? {});
+        },
+        close: () => {
+          book.open = false;
+          drawNotebook();
+          stage.querySelector<HTMLElement>('#open-notebook')?.focus();
+        },
+        redraw: drawNotebook,
+      },
+    );
+    stage.append(panelBook);
+    panelBook.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+  }
+  async function openNotebook(): Promise<void> {
+    book.open = true;
+    const revision = current.revision ?? -1;
+    bookMeta = host.presentation ? await host.presentation(revision) : {};
+    if (!host.signal.aborted && current.revision === revision) drawNotebook();
   }
 
   function drawExploration(view: Record<string, unknown>): void {
@@ -587,9 +636,11 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
       chart(expedition, room) ?? '',
       packList(pack),
       h('div', { class: 'actions' }, ...buttons),
+      h('button', { id: 'open-notebook', click: () => void openNotebook() }, t('web.play.notebook')),
     );
     stationTick(expedition.ossuary_station, expedition.room_template ?? '');
     focusFirst();
+    if (book.open) void openNotebook(); // the open notebook follows the new view and its gear
   }
 
   function packList(pack: readonly PackItem[]): HTMLElement {
