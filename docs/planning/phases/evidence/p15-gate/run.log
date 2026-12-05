@@ -1,0 +1,62 @@
+=== npm run rules:check
+PASS rules check
+exit 0
+=== npx vitest run
+ Test Files  13 passed (13)
+      Tests  48 passed (48)
+exit 0
+=== node tools/e2e.mjs --out results/gate
+PASS startup
+PASS sign-in
+PASS lost-response
+PASS expired-token
+PASS unknown-outcome
+PASS account-switch
+PASS lifecycle
+PASS invalid-response
+PASS server-unavailable
+PASS update-required
+PASS locale
+exit 0
+=== node tools/e2e-local.mjs --out results/gate
+PASS journey
+PASS notebook
+PASS hub
+PASS systems
+PASS offline
+PASS export-import
+PASS interrupted-writes
+PASS storage-full
+PASS storage-unavailable
+PASS storage-cleared
+PASS storage-open-failure
+PASS newer-save
+PASS unreadable
+PASS second-tab
+PASS isolation
+exit 0
+=== node tools/e2e-play.mjs --out results/gate
+PASS seed-11 (29071 ms)
+PASS seed-29 (40707 ms)
+PASS seed-47 (38017 ms)
+PASS seed-65 (47043 ms)
+PASS seed-83 (30605 ms)
+PASS desperate-retreat (2279 ms)
+PASS reload-mid-turn (28508 ms)
+PASS defeat (9176 ms)
+PASS hidden-tab (3874 ms)
+PASS ossuary-station (4024 ms)
+PASS e2e play
+exit 0
+=== node tools/e2e-campaign.mjs --out results/gate
+PASS e2e campaign
+exit 0
+=== node tools/e2e-online.mjs --out results/gate
+PASS coop-rejoin-retreat (6354 ms)
+PASS coop-fight-rejoin-timeout (126492 ms)
+PASS two-tabs-one-account (6493 ms)
+PASS coop-lost-reply (5423 ms)
+PASS trade-stale-rejoin-abandon (6341 ms)
+PASS town-services (1654 ms)
+PASS e2e online
+exit 0

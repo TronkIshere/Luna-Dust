@@ -17,7 +17,7 @@ const OUT = resolve(arg('--out') ?? 'results');
 const RELEASES = resolve(OUT, 'deploy-releases');
 const API = process.env.LUNA_API ?? 'http://127.0.0.1:18095';
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const PORT = 18096;
+const PORT = Number(process.env.LUNA_DEPLOY_PORT ?? 18096);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const stamp = new Date()
   .toISOString()
