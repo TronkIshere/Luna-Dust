@@ -163,20 +163,34 @@ export const street = {
 export const coop = {
   current: (api: ApiClient, signal: AbortSignal): Promise<Result<Coop>> =>
     api.request({ method: 'GET', path: '/coop/v1/current', signal, parse: parseCoop }),
-  ready: (api: ApiClient, party: string, roster: readonly string[], signal: AbortSignal): Promise<Result<Coop>> =>
+  /** _ready_coop: two Wayfarers and the personal supplies they carry ({id, quantity}, from provisions stock). */
+  ready: (
+    api: ApiClient,
+    party: string,
+    roster: readonly string[],
+    supplies: readonly { id: string; quantity: number }[],
+    signal: AbortSignal,
+  ): Promise<Result<Coop>> =>
     api.request({
       method: 'POST',
       path: `/coop/v1/parties/${party}/ready`,
-      body: { roster },
+      body: { roster, supplies },
       idempotent: true,
       signal,
       parse: parseCoop,
     }),
-  embark: (api: ApiClient, party: string, scenario: string, signal: AbortSignal): Promise<Result<CoopRun>> =>
+  /** The leader embarks; a Quest Board paper adds its id and the party revision it was prepared at. */
+  embark: (
+    api: ApiClient,
+    party: string,
+    scenario: string,
+    signal: AbortSignal,
+    paper?: { quest_paper_id: string; party_revision: number | string },
+  ): Promise<Result<CoopRun>> =>
     api.request({
       method: 'POST',
       path: `/coop/v1/parties/${party}/embark`,
-      body: { scenario_id: scenario, tier: 'easy' },
+      body: { scenario_id: scenario, tier: 'easy', ...paper },
       idempotent: true,
       signal,
       parse: run,

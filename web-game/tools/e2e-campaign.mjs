@@ -276,6 +276,28 @@ try {
     } else if (z === 'Z3') await interact('dust_merchant');
     else if (z === 'Z5') {
       await shot('z5-cold');
+      // #450 R27: the guild hall board opens the offline preview: pages of six, a filter, a paper with its facts.
+      await hook('teleport', await hook('anchor', 'quest_board'));
+      await hook('interact');
+      await page.waitForSelector('#quest-board[data-source="preview"][data-page="1"]');
+      const first = await page.$$eval('#board-papers [data-paper]', (p) => p.map((e) => e.dataset.paper));
+      const total = await page.$eval('#quest-board', (b) => Number(b.dataset.total));
+      await page.click('#board-next');
+      await page.waitForSelector('#quest-board[data-page="2"]');
+      await page.selectOption('#board-filter', 'expedition');
+      await page.waitForSelector('#quest-board[data-page="1"][data-total="4"]');
+      await page.click('#board-papers [data-paper="well"]');
+      await page.waitForSelector('#board-detail:not([hidden]) dt');
+      report.quest_board = {
+        total,
+        first_page: first,
+        expedition_facts: await page.$$eval('#board-detail dt', (d) => d.map((e) => e.dataset.fact)),
+        actions: await page.$$eval('#board-detail button', (b) => b.length),
+      };
+      await shot('z5-quest-board');
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#quest-board', { state: 'detached' });
       // T15: the fire, then the guild is named on the service. Not signed in, so the story sends the player to sign in.
       const at = await hook('anchor', 'fireplace');
       await hook('teleport', at);
@@ -306,6 +328,11 @@ try {
   };
   // The detour to sign in reloads the page: the triggers fired before it are carried, so count both halves.
   assert(report.prologue.flags.includes('FLAG_GUILD_NAMED'), 'the guild was not named');
+  assert(
+    report.quest_board.total === 18 && report.quest_board.first_page.length === 6,
+    'the preview board did not page its 18 papers',
+  );
+  assert(report.quest_board.actions === 0, 'the offline preview offered a live action');
   const traces = readFileSync(BASELINE, 'utf8')
     .split('\n')
     .filter(Boolean)

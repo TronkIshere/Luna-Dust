@@ -11,7 +11,9 @@ import { display, t } from '../../shared/i18n';
 import { claimWalking, matches, onAction, pressed } from '../../shared/input';
 import type { Screen } from '../../shared/screen';
 import { assistance, company, coop, street, type CoopRun, type Street } from './api';
-import { bountiesPanel, recoveryPanel, tradePanel, type Panel } from './services';
+import { bountiesPanel, call, recoveryPanel, record, tradePanel, type Panel } from './services';
+import { forgePanel, hostedBoard, marketPanel, provisionsPanel } from './town';
+import { openQuestBoard, type Preparation } from '../../shared/quest-board';
 import { openRegionMap } from '../../play/region-map';
 
 const TICK_MS = 200; // shared_sanctuary.gd TICK_SECONDS
@@ -69,6 +71,24 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   let routes: string[] = [];
   let routing = false;
   const chosen = new Set<string>();
+  // ranked_combat.gd _refresh_provisions and _setup_supplies: the personal supplies a Wayfarer pair packs (≤ 16 each).
+  let pantry: Record<string, number> = {};
+  const packed = new Map<string, number>();
+  // A Quest Board paper prepared for this party (quest_preparation): it locks the route and rides on Embark.
+  let prep: Preparation | null = null;
+  const redrawSocial = () => {
+    shownSocial = '';
+    if (snap) present(snap);
+  };
+  async function loadPantry(): Promise<void> {
+    const result = await call(api, 'GET', '/sanctuary/provisions/v1', signal);
+    if (signal.aborted) return;
+    const stock = result.ok && record(result.value['stock']) ? result.value['stock'] : {};
+    pantry = Object.fromEntries(
+      Object.entries(stock).flatMap(([id, n]) => (typeof n === 'number' && n > 0 ? [[id, Math.min(16, n)]] : [])),
+    );
+    redrawSocial();
+  }
   const running = () => playing; // read after an await: another callback may have started the run
   const peers = new Map<string, { x: number; y: number; seq: number }>();
   let service: Panel | null = null;
@@ -100,7 +120,43 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       },
       t('ui.bounty.title'),
     ),
-    // shortcut: the guild hall opens the guild profile; the hall scene with the Quest Board is SYSTEMS-01 #450 (R26).
+    // The hosted Quest Board (R26): a prepared expedition paper locks the party's route and rides on Embark.
+    h(
+      'button',
+      {
+        id: 'open-board',
+        click: () => {
+          service?.close();
+          openQuestBoard(root, hostedBoard(api, signal), signal, (chosenPaper) => {
+            prep = chosenPaper;
+            say(t(chosenPaper.party_id ? 'ui.quest_board.prep_party' : 'ui.quest_board.prep_solo'));
+            redrawSocial();
+          });
+        },
+      },
+      t('ui.quest_board.title'),
+    ),
+    h('button', { id: 'open-forge', click: () => openService((c) => forgePanel(api, signal, c)) }, t('ui.forge.title')),
+    h(
+      'button',
+      { id: 'open-market', click: () => openService((c) => marketPanel(api, signal, c)) },
+      t('ui.market.title'),
+    ),
+    h(
+      'button',
+      {
+        id: 'open-provisions',
+        click: () =>
+          openService((c) =>
+            provisionsPanel(api, signal, () => {
+              c();
+              void loadPantry(); // purchases change what can be packed
+            }),
+          ),
+      },
+      t('ui.sanctuary.supplies'),
+    ),
+    // shortcut: the guild hall opens the guild profile, not the hall interior scene (the art pass adds it).
     h('button', { id: 'open-hall', click: () => go('guild') }, t('ui.quest_board.hall')),
     // shared_sanctuary.gd: the region map, with the player in the Sanctuary street.
     h(
@@ -111,6 +167,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   );
 
   signal.addEventListener('abort', () => void street.leave(api), { once: true });
+  void loadPantry();
   claimWalking(signal);
   // Walking keys move the avatar, not the page (arrows would scroll it).
   addEventListener(
@@ -261,7 +318,26 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       },
       t('ui.coop.choose'),
     );
-    const route = h('select', { id: 'coop-route' }, ...routes.map((id) => h('option', { value: id }, display(id))));
+    const supplies = Object.entries(pantry).map(([id, available]) => {
+      const amount = h('input', {
+        type: 'number',
+        min: '0',
+        max: String(available),
+        value: String(packed.get(id) ?? 0),
+        'data-supply': id,
+        title: t('ui.sanctuary.in_stock', available),
+      });
+      amount.addEventListener('change', () => {
+        packed.set(id, Math.min(available, Math.max(0, Math.floor(Number(amount.value) || 0))));
+      });
+      return h('label', {}, `${display(id)} `, amount);
+    });
+    const boardRoute = prep && prep.party_id === party ? prep.route : '';
+    const route = h(
+      'select',
+      { id: 'coop-route', disabled: boardRoute !== '' },
+      ...(boardRoute ? [boardRoute] : routes).map((id) => h('option', { value: id }, display(id))),
+    );
     const embark = h(
       'button',
       { id: 'coop-embark', click: () => void embarkTogether(party, route.value) },
@@ -272,13 +348,31 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       { class: 'coop-ready' },
       h('legend', {}, t('ui.coop.choose')),
       ...picks,
+      h('p', {}, t('ui.sanctuary.supplies')),
+      ...(supplies.length ? supplies : [h('p', { class: 'muted' }, t('ui.sanctuary.no_supplies'))]),
       ready,
       ...(leader ? [route, embark] : []),
+      ...(boardRoute
+        ? [
+            h(
+              'button',
+              {
+                id: 'cancel-preparation',
+                click: () => {
+                  prep = null;
+                  redrawSocial();
+                },
+              },
+              t('ui.quest_board.cancel_preparation'),
+            ),
+          ]
+        : []),
     );
   }
 
   async function markReady(party: string, chosen: string[]): Promise<void> {
-    const result = await coop.ready(api, party, chosen, signal);
+    const loadout = [...packed].filter(([, n]) => n > 0).map(([id, quantity]) => ({ id, quantity }));
+    const result = await coop.ready(api, party, chosen, loadout, signal);
     if (signal.aborted) return;
     if (!result.ok) refused(result.failure);
     else say(t('ui.coop.ready'));
@@ -287,7 +381,16 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   }
 
   async function embarkTogether(party: string, scenario: string): Promise<void> {
-    const result = await coop.embark(api, party, scenario, signal);
+    // ranked_combat.gd _embark: a paper prepared for another (or no longer forming) party must be reopened.
+    if (prep && prep.party_id !== party) {
+      prep = null;
+      say(t('ui.quest_board.party_changed'));
+      redrawSocial();
+      return;
+    }
+    const paper = prep ? { quest_paper_id: prep.paper_id, party_revision: prep.party_revision } : undefined;
+    const result = await coop.embark(api, party, scenario, signal, paper);
+    if (result.ok) prep = null;
     if (signal.aborted) return;
     if (result.ok) playCoop(result.value);
     else if (result.failure.kind === 'unknown_outcome')
@@ -476,7 +579,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       const typing =
         document.activeElement instanceof HTMLInputElement ||
         document.activeElement instanceof HTMLSelectElement ||
-        document.querySelector('#region-map') !== null;
+        document.querySelector('#region-map, #quest-board') !== null;
       const dx = typing ? 0 : (pressed('walk_right') ? 1 : 0) - (pressed('walk_left') ? 1 : 0);
       const dy = typing ? 0 : (pressed('walk_down') ? 1 : 0) - (pressed('walk_up') ? 1 : 0);
       const length = Math.hypot(dx, dy);

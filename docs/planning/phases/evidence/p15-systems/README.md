@@ -97,3 +97,53 @@ Gear and stats come from the rules' presentation metadata. This is a new read-on
     - the revision is unchanged, so no command was sent.
 - `e2e-campaign.json` `region_map`: M on the cliff outcrop marks `canto1:z0_cliff_outcrop` and draws 8 roads.
 - Regression: e2e 11/11, e2e-local 15/15, e2e-play 10/10, e2e-campaign PASS, e2e-online 5/5, unit 46.
+
+## PR 3: Quest Board (R26, R27), forge (R28), market and orders (R29), provisions (R30)
+
+### What was ported and how
+| Route | Godot | Web |
+| --- | --- | --- |
+| R26 Quest Board (hosted) | `quest_board.gd`, `quest_board_actions.gd`, `hosted_quest_board.gd`, `ranked_combat.gd` `_open_board_prep` | `src/shared/quest-board.ts` (UI), `src/features/online/town.ts` `hostedBoard` (source). Kinds filter, pages of six with cursors, a detail with facts, event sign-up and waitlist, recruitment applications (apply, approve, reject, confirm a held seat against the service's own clock pair, withdraw), My activity, Form party, and Prepare. The board re-reads the first page every 15 s and offers "new posts" when the revision changes. Each write is followed by a fresh read; nothing is guessed locally. |
+| R27 Offline preview | `quest_board.gd` + `quest_board_fixture.gd` | `src/shared/quest-board-fixture.ts`, the same UI with `hosted: null`. It opens from any `quest_board*` anchor in the Z5 guild hall on the Canto map. It is labelled "Preview" and has no action buttons. |
+| R28 Forge | `sanctuary_forge.gd` | `forgePanel`. Craft: group, recipe, batches, quote, materials (have/need), and unlock or availability gates. Maintenance: equipment, recipient, wear line, projected wear, overhaul cost and materials. Equip, unequip, patch, overhaul and salvage are enabled by the same rules as the Godot panel; the service decides. |
+| R29 Market and orders | `sanctuary_market.gd` | `marketPanel`: Browse (category, search, a whole-lot purchase with a confirm step), Sell (stock, quantity, price in LD with whole cents, net/burn/treasury quote), Orders and history (receipts, cancel), Orders (accept, deliver, cancel), and lot provenance (trace). `priceMinor` and `amount` match `_price_minor` and `_amount`, with a comma decimal in vi (`town.test.ts`). |
+| R30 Provisions | `ranked_combat.gd` `_refresh_provisions`, `_setup_supplies`, `canto_campaign.gd` `_buy_provisions` | `provisionsPanel` (prices, owned, Gold, buy one). The co-op Ready form now packs personal supplies from provisions stock (≤ 16 each) and sends `{roster, supplies}`. Embark sends `quest_paper_id` and `party_revision` when the party was prepared from a board paper; the route is then locked, and the preparation can be cancelled. |
+
+### AC1: every inventoried route
+| Routes | Status | Where |
+| --- | --- | --- |
+| R01, R05, R06 | Done (#442) | title, loading, Quit disposition |
+| R02 | Disposition: not ported (no playtest log in the browser) | PR 1 |
+| R03, R04, R13, R18 | Done | PR 1 |
+| R07, R09, R10, R12, R14–R16 | Done (#445) | campaign, expedition, combat |
+| R08, R19–R25 | Done (#449) | sign-in, street, co-op, trade, recovery, bounties, guild |
+| R11, R17, R31 | Done | PR 2 |
+| R26–R30 | Done | this PR |
+| R32–R34 | WALLET-01 #453 (D-64 HOLD) | not part of #450 |
+
+Availability follows the service. The market and orders show "The market is currently closed." because the service keeps them behind `luna.market.enabled` (default off, `MaterialMarket`, `CraftingOrders`). A new account sees the smith gate and the Gold the service reports.
+
+### AC3: online versus offline
+- Online routes are reached only through "Online (Sanctuary)", which asks for sign-in first.
+- The Canto map's guild hall board is the offline preview and says so.
+- The street lists Quest Board, Forge, Market and Supplies next to the #449 services. Each one calls the service; a closed or unavailable service shows its message, not an empty page.
+
+### AC4: per feature group
+| Group | Read | Write in the e2e (`e2e-online-town.json`) | Rejection or empty state shown | Offline |
+| --- | --- | --- | --- | --- |
+| Quest Board | first page, total, and My activity | `POST /parties` → "Forming party created." | "No papers for this type." (empty hosted board) | preview (R27) |
+| Provisions | prices, owned, Gold | `POST /provisions/v1` → refused `insufficient_funds` (a new account has 0 Gold), shown as "The Sanctuary refused (insufficient_funds)." | the same | n/a (O) |
+| Forge | 13 recipes, quote, 4 gear rows | Craft disabled client-side, as in Godot (0 Gold, no materials) | "Forge unavailable." if the read fails | n/a (O) |
+| Market and orders | balance; the closed state | none: the service has the market off by default (above) | "The market is currently closed." | n/a (O) |
+| Co-op supplies and preparation | stock for the Ready form | `ready {roster, supplies: []}` and `embark` in every co-op scenario (all PASS) | `party_changed` when a paper was prepared for another party | n/a (O) |
+
+The successful forge, market and order writes need Gold, ore extraction and the market flag. A new e2e account has none of them, and seeding them is server-side test setup, so these paths are covered by the service's own tests, not by this browser e2e.
+
+### Differences from Godot
+- The board is a DOM dialog over the street or the Canto map, not the paper-pinned board art. The art pass replaces the look; the IDs stay the same.
+- The guild hall interior is not instanced in the street (shortcut noted in `sanctuary-screen.ts`). The board, forge, market and supplies are toolbar buttons.
+
+### Verification
+- `e2e-online --only town-services` PASS.
+- `e2e-campaign` `quest_board`: 18 papers, a first page of 6, 4 after the expedition filter, 8 facts on `well`, and 0 action buttons.
+- Regression: e2e 11/11, e2e-local 15/15, e2e-play 10/10, e2e-campaign PASS, e2e-online 6/6, unit 48.

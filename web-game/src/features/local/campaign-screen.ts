@@ -13,6 +13,8 @@ import { mountCantoMap, type CantoMapView } from '../../render/canto-map';
 import { LocalGame, refusal, type Reply } from '../../local/session';
 import { playExpedition } from '../../play/expedition';
 import { openRegionMap } from '../../play/region-map';
+import { openQuestBoard } from '../../shared/quest-board';
+import { fixtureBoard } from '../../shared/quest-board-fixture';
 import {
   AFTER_CONTRACT,
   CONTRACTS,
@@ -141,7 +143,8 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     canvas,
     assets,
     {
-      canMove: () => !busy && panel.hidden === true && run.hidden === true && !view.querySelector('#region-map'),
+      canMove: () =>
+        !busy && panel.hidden === true && run.hidden === true && !view.querySelector('#region-map, #quest-board'),
       moved: (at) => void step(at),
     },
     signal,
@@ -159,7 +162,13 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       if (!panel.hidden && !next.hidden && ['e', 'E', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
         advance?.();
-      } else if (panel.hidden && run.hidden && !busy && (event.key === 'e' || event.key === 'E')) {
+      } else if (
+        panel.hidden &&
+        run.hidden &&
+        !busy &&
+        !view.querySelector('#quest-board, #region-map') &&
+        (event.key === 'e' || event.key === 'E')
+      ) {
         void interact();
       } else if (panel.hidden && run.hidden && !busy && event.code === 'KeyM' && !view.querySelector('#region-map')) {
         event.preventDefault();
@@ -320,6 +329,12 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   async function interact(): Promise<void> {
     const target = zone.nearAnchor(map.avatar);
     if (!target) return;
+    if (target.startsWith('quest_board')) {
+      // canto_campaign.gd _open_quest_board: the guild hall board. Here it is the offline preview (R27); the hosted
+      // board with live actions is in the shared Sanctuary street (R26).
+      openQuestBoard(view, fixtureBoard, signal);
+      return;
+    }
     const key = `${zone.data.id}/${target}`;
     if (PICKUPS.has(target) && !collected.has(key)) {
       collected.add(key);

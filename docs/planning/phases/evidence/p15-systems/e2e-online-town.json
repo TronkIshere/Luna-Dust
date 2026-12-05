@@ -1,0 +1,30 @@
+{
+ "town-services": {
+  "pass": true,
+  "board": {
+   "source": "hosted",
+   "total": 0,
+   "status": "No papers for this type."
+  },
+  "paper": null,
+  "formed": "Forming party created.",
+  "gold": 0,
+  "provision": "The Sanctuary refused (insufficient_funds).",
+  "forge": {
+   "recipes": 13,
+   "quote": "Output ×2   |   Cost 4 Gold   |   Balance 0",
+   "craft_enabled": false
+  },
+  "gear_rows": 4,
+  "market": {
+   "balance": "Balance 0 LD",
+   "notice": "The market is currently closed.",
+   "orders": "BrowseSellOrders and historyOrdersBalance 0 LDRefreshNo guild orders are open."
+  },
+  "writes": [
+   "/api/sanctuary/quest-board/v1/parties",
+   "/api/sanctuary/provisions/v1"
+  ],
+  "ms": 1618
+ }
+}

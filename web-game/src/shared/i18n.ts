@@ -25,6 +25,9 @@ export async function useLocale(locale: Locale): Promise<void> {
 }
 
 /** Looks up a string ID; %s and %d are filled in order, as in the Godot tables. A missing ID shows the ID. */
+/** The language in use (set by useLocale on <html lang>). */
+export const currentLocale = (): Locale => (document.documentElement.lang === 'vi' ? 'vi' : 'en');
+
 export function t(id: string, ...args: (string | number)[]): string {
   let text = strings[id] ?? id;
   for (const arg of args)

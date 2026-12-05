@@ -1,8 +1,30 @@
 {
- "started": "2026-12-05T04:27:47.638Z",
+ "started": "2026-12-05T04:44:28.694Z",
  "region_map": {
   "here": "canto1:z0_cliff_outcrop",
   "roads": 8
+ },
+ "quest_board": {
+  "total": 18,
+  "first_page": [
+   "well",
+   "lanterns",
+   "oath",
+   "well_party",
+   "survey",
+   "yard"
+  ],
+  "expedition_facts": [
+   "difficulty",
+   "duration",
+   "reward",
+   "partial_reward",
+   "minimum_players",
+   "minimum_ready_characters",
+   "hazards",
+   "survival_risk"
+  ],
+  "actions": 0
  },
  "prologue": {
   "triggers": 15,
@@ -23,7 +45,7 @@
    "t14_quarter",
    "t15_fire"
   ],
-  "ms": 6322,
+  "ms": 6288,
   "flags": "FLAG_COURT_CHECKED FLAG_FIRE_LIT FLAG_GEAR FLAG_GUILD_NAMED FLAG_JOURNAL FLAG_MERCHANT FLAG_MET_PAIR FLAG_PASSAGE_CHECKED FLAG_SEA_SEEN FLAG_SHARD FLAG_WOKE"
  },
  "contracts": [
