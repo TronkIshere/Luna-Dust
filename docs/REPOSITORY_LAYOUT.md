@@ -16,7 +16,6 @@ This page defines where code, content and assets belong and how to name them. `p
 | `docs/` | Design, planning and evidence documents |
 | `landing-page/` | Static landing site |
 | `web-game/` | Browser client (Vite, TypeScript, Phaser): `src/app/`, `src/features/`, `src/local/`, `src/render/`, `src/shared/`, `tools/`, and `rules/` (TeaVM build of `server/rules` + `server/runtime` for local play). Separate from `landing-page/`; rules in [web-game/CONVENTIONS.md](../web-game/CONVENTIONS.md) |
-| `old_files/` | Retired art sources, drawing tools and reference images that nothing reads ([README](../old_files/README.md)). Do not add to it. |
 | `.github/`, `.claude/` | Repository automation and agent configuration |
 
 Add a new top-level folder only together with a row in this table and in `TOP_LEVEL` of the check.

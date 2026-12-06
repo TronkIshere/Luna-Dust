@@ -19,6 +19,6 @@ Seed mới được cấp một lần mỗi profile local bằng bộ đếm lư
 - Java quét 4.096 tuyến trên cả bốn boss với seed âm, dương và cực trị. Không trùng đồ thị trong từng hợp đồng ở mẫu. Kiểm liên thông, cửa hai chiều, lối vòng, vai trò nhánh và hai chốt boss/mục tiêu. Replay v1–v4 được kiểm lại.
 - Godot kiểm 288 mẫu phòng/kiểu cửa, kích thước footprint tại chân đáp, thay seed và giữ node khi chỉ cập nhật view. Chạy lại test map mặt đất và 36 cặp ráp tile Ruins.
 - Bản Windows chạy hết campaign với seed 1 và 11, qua 8 lần full extraction tổng cộng. Đã dùng trại, dầu đèn và hồi máu theo thao tác hợp lệ trong lượt kiểm.
-- [Ảnh phòng và tile, so seed 1 với seed 11](../../../old_files/art/ref/environment/canto-dungeon-v4/godot.png) · [Sơ đồ cửa giữa các phòng](../../../old_files/art/ref/environment/canto-dungeon-v4/so-do.png)
+- Ảnh phòng và tile, so seed 1 với seed 11 · Sơ đồ cửa giữa các phòng
 
 New Game mở tuyến Canto I trong bản đóng gói. Trong hosted Sanctuary, tổ đội chọn một trong bốn tuyến Canto I tại màn hình chuẩn bị. Server dùng cùng bộ sinh V4 và gửi room_seed cho phòng V4. Replay cũ tiếp tục dùng phiên bản layout đã lưu. [Bằng chứng solo và hosted](https://github.com/TronkIshere/Luna-Dust/issues/291#issuecomment-7231100901).
