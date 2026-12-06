@@ -102,7 +102,7 @@ const screen: Screen = ({ root, signal, api, go, next }) => {
       type: 'password',
       autocomplete: mode === 'create' ? 'new-password' : 'current-password',
       required: true,
-      ...(mode === 'create' ? { minlength: '12', maxlength: '128' } : {}),
+      ...(mode === 'create' ? { minlength: '8', maxlength: '128' } : {}),
     });
     const confirm = h('input', {
       id: 'password-confirm',
