@@ -73,7 +73,7 @@
   "web.account.have_account": "Đã có tài khoản? Đăng nhập",
   "web.account.display_name": "Tên trong game",
   "web.account.display_name_hint": "3 đến 24 chữ cái hoặc chữ số; giữa các từ có thể dùng dấu cách, ' và -. Người chơi khác sẽ thấy tên này.",
-  "web.account.password_hint": "Ít nhất 12 ký tự.",
+  "web.account.password_hint": "Ít nhất 8 ký tự.",
   "web.account.password_confirm": "Nhập lại mật khẩu",
   "web.account.password_mismatch": "Hai mật khẩu không khớp.",
   "web.account.birth_date": "Ngày sinh",
