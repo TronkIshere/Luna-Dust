@@ -635,16 +635,17 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     for (let x = 0; x <= canvas.width; x += 32) context.strokeRect(x, 0, 32, canvas.height);
     context.font = '8px sans-serif';
     context.textAlign = 'center';
-    const marker = (x: number, y: number, colour: string, label: string) => {
+    // Your label sits under your marker and the others' above theirs, so two players side by side stay readable.
+    const marker = (x: number, y: number, colour: string, label: string, below = false) => {
       context.fillStyle = colour;
       context.beginPath();
       context.arc(x, y, 5, 0, Math.PI * 2);
       context.fill();
       context.fillStyle = '#e8dcc0';
-      context.fillText(label, x, y - 8);
+      context.fillText(label, x, below ? y + 15 : y - 8);
     };
     for (const [account, p] of peers) marker(p.x, p.y, '#8fa3a8', name(account, snap.you));
-    marker(pos.x, pos.y, '#d2a04a', t('ui.shared.you'));
+    marker(pos.x, pos.y, '#d2a04a', t('ui.shared.you'), true);
   }
 
   const entry = await street.enter(api, signal);

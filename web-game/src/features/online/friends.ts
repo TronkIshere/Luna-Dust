@@ -28,27 +28,34 @@ export function friendsPanel(
   ui.element.insertBefore(h('div', {}, search, found), ui.body);
   const say = (failure: Parameters<typeof code>[0]) => (ui.notice.textContent = t('web.social.refused', code(failure)));
 
+  let lastQuery = '';
   async function act(path: string, body?: unknown): Promise<void> {
     const result = await call(api, 'POST', path, signal, body);
     if (signal.aborted) return;
     if (!result.ok) say(result.failure);
     else ui.notice.textContent = '';
-    await refresh();
+    await Promise.all([refresh(), lastQuery ? find(lastQuery) : undefined]);
+  }
+
+  /** Shows the players whose name starts with `q`, each with what can be done about them now. */
+  async function find(q: string): Promise<void> {
+    lastQuery = q;
+    const result = await call(api, 'GET', `/social/v1/players?q=${encodeURIComponent(q)}`, signal);
+    if (signal.aborted) return;
+    if (!result.ok) {
+      say(result.failure);
+      return;
+    }
+    const rows = list(result.value['players']);
+    found.replaceChildren(
+      ...(rows.length ? rows.map(resultRow) : [h('li', { class: 'muted' }, t('web.social.nobody'))]),
+    );
   }
 
   search.addEventListener('submit', (event) => {
     event.preventDefault();
-    void (async () => {
-      const q = query.value.trim();
-      if (q.length < 2) return;
-      const result = await call(api, 'GET', `/social/v1/players?q=${encodeURIComponent(q)}`, signal);
-      if (signal.aborted) return;
-      if (!result.ok) return say(result.failure);
-      const rows = list(result.value['players']);
-      found.replaceChildren(
-        ...(rows.length ? rows.map(resultRow) : [h('li', { class: 'muted' }, t('web.social.nobody'))]),
-      );
-    })();
+    const q = query.value.trim();
+    if (q.length >= 2) void find(q);
   });
 
   function resultRow(row: Json): HTMLElement {
@@ -112,6 +119,7 @@ export function friendsPanel(
         }),
       ),
       h('h3', {}, t('web.social.friends')),
+      ...(list(v['friends']).length ? [] : [h('p', { class: 'muted' }, t('web.social.no_friends'))]),
       h(
         'ul',
         { id: 'friend-list', class: 'players' },
@@ -133,6 +141,7 @@ export function friendsPanel(
   }
 
   void refresh();
-  ui.every(POLL_MS, refresh);
+  // The search results follow the other player's answer too.
+  ui.every(POLL_MS, () => Promise.all([refresh(), lastQuery ? find(lastQuery) : undefined]).then(() => undefined));
   return ui;
 }
