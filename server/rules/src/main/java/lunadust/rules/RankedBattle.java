@@ -497,6 +497,25 @@ public final class RankedBattle {
     }
 
     /** An accepted equipment wear event can change stats before the next player decision. */
+    /** #519: raises every living enemy's speed. The planned order and shown intents stay, so it counts from the next plan. */
+    public State hasten(State state, int bonus) {
+        range("speed bonus", bonus, 1, 10);
+        var fighters = state.fighters().stream().map(fighter -> {
+            if (fighter.dead() || fighter.side() != Side.ENEMY) return fighter;
+            Unit u = fighter.unit();
+            Stats s = u.stats();
+            var faster = new Stats(s.classHp(), s.level(), s.vitality(), s.strength(), s.dexterity(), s.intelligence(), s.wisdom(),
+                    s.luck(), Math.min(1000, s.speed() + bonus), s.weaponAccuracy(), s.weaponCrit(), s.dodge(), s.protection(),
+                    s.deathblowBonus(), s.resistance());
+            return new Fighter(new Unit(u.id(), u.size(), faster, u.weaponMin(), u.weaponMax(), u.skills(), u.hp(), u.conditions()),
+                    fighter.side(), fighter.rank(), fighter.hp(), fighter.conditions());
+        }).toList();
+        return new State(state.rulesHash(), state.seed(), state.sequence(), state.encounterId(), state.light(),
+                state.retreatLightAdjustment(), state.sealed(), state.opening(), state.round(), state.order(),
+                state.turnIndex(), fighters, state.aging(), state.intents(), state.items(), state.outcome(), state.retreatStress(),
+                state.nextOrder(), state.nextIntents(), state.bosses());
+    }
+
     public State refreshGear(State state, Map<String, Unit> updated) {
         if (updated.isEmpty()) return state;
         var fighters = state.fighters().stream().map(fighter -> {

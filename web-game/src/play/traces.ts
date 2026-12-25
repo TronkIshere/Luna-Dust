@@ -2,7 +2,7 @@ import archive from '../../../game/assets/maps/canto_traces.json';
 import regions from '../../../content/cantos/canto_01/narrative/dialogue_regions.json';
 import sanctuary from '../../../content/cantos/canto_01/narrative/dialogue_sanctuary.json';
 import { h } from '../shared/dom';
-import { currentLocale, t } from '../shared/i18n';
+import { currentLocale, hasText, t } from '../shared/i18n';
 import { audio } from '../render/audio';
 import './traces.css';
 
@@ -46,9 +46,21 @@ export function signs(template: string, room: string, encounter: boolean) {
   return { risk, clue, boss: key } as const;
 }
 
+/** #519: the boss's lead-in. A player who cleared it before gets its return line, once the team has written one. */
+export function leadIn(boss: string, returning: boolean, written: (id: string) => boolean): string {
+  const back = `canto1:boss.${boss}.return`;
+  return returning && written(back) ? back : `canto1:boss.${boss}.intro`;
+}
+
 // Only presentation history lives on this device. No command, story flag or reward is derived from it.
 const memory = new Set<string>();
-export function fieldNotes(owner: string, signal: AbortSignal) {
+export function fieldNotes(owner: string, signal: AbortSignal, cleared: (boss: string) => boolean = () => false) {
+  const lead = (art: string) => leadIn(art, cleared(art), hasText);
+  /** A return line is read apart from the first meeting, so it still opens once for someone who saw the intro. */
+  const page = (key: string) => {
+    const item = traces[key];
+    return item?.family && item.art && lead(item.art).endsWith('.return') ? key + '.return' : key;
+  };
   const prefix = 'luna.traces.' + owner + '.';
   const read = (key: string) => {
     if (memory.has(prefix + key)) return true;
@@ -78,6 +90,7 @@ export function fieldNotes(owner: string, signal: AbortSignal) {
     if (!item || signal.aborted) return;
     close();
     remember(key);
+    remember(page(key));
     const art = item.art;
     const notes = h('details', {}, h('summary', {}, say('Read the full account', 'Đọc lời kể đầy đủ')));
     const original = dialogues.find((d) => d.id === 'canto1:dlg_' + key);
@@ -121,11 +134,7 @@ export function fieldNotes(owner: string, signal: AbortSignal) {
           h('small', {}, text(item.title)),
           h('h2', {}, text(item.object)),
           h('p', {}, text(item.inscription)),
-          h(
-            'blockquote',
-            {},
-            item.family ? t('canto1:boss.' + String(art) + '.intro') : t('canto1:dlg.' + key + '.' + item.quote),
-          ),
+          h('blockquote', {}, item.family ? t(lead(String(art))) : t('canto1:dlg.' + key + '.' + item.quote)),
           notes,
           h(
             'button',
@@ -174,7 +183,16 @@ export function fieldNotes(owner: string, signal: AbortSignal) {
     }
     return section;
   }
-  return { read, show, link, journal, town, close, open: () => !!active?.open };
+  return {
+    read,
+    unseen: (key: string) => !read(page(key)),
+    show,
+    link,
+    journal,
+    town,
+    close,
+    open: () => !!active?.open,
+  };
 }
 
 export function roomSignals(notes: ReturnType<typeof fieldNotes>) {
@@ -245,6 +263,6 @@ export function roomSignals(notes: ReturnType<typeof fieldNotes>) {
     }
     bar.hidden = !line && !entry;
     if (!bar.isConnected) frame.append(bar);
-    if (risk === 'certain' && !notes.read(boss)) notes.show(boss, true);
+    if (risk === 'certain' && notes.unseen(boss)) notes.show(boss, true);
   };
 }

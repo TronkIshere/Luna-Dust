@@ -36,8 +36,8 @@ function svg(tag: string, attrs: Record<string, string | number>): SVGElement {
   return node;
 }
 
-/** The map over the page, `location` marked; Escape, M or Close dismisses it and gives focus back. */
-export function openRegionMap(parent: HTMLElement, location: string, signal: AbortSignal): void {
+/** The map over the page, `location` marked and an optional `note` under it; Escape, M or Close dismisses it and gives focus back. */
+export function openRegionMap(parent: HTMLElement, location: string, signal: AbortSignal, note?: HTMLElement): void {
   const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const sheet = svg('svg', { viewBox: '30 22 580 316', role: 'img', 'aria-label': t('ui.region_map.title') });
   sheet.append(svg('rect', { x: 30, y: 22, width: 580, height: 316, fill: '#191714', stroke: IRON }));
@@ -77,6 +77,7 @@ export function openRegionMap(parent: HTMLElement, location: string, signal: Abo
     h('h2', { id: 'region-title' }, t('ui.region_map.title')),
     close,
     sheet,
+    note ?? '',
   );
   const done = new AbortController();
   const dismiss = () => {

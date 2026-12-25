@@ -125,12 +125,18 @@ public final class HostedAuthority {
         sessions.useCantoRoster(cooperativeCanto);
     }
 
+    /** When this run's boss fell, or null. */
+    public java.time.Instant bossAt(String session) { return sessions.bossAt(session); }
+
     public List<CharacterJourney> journeys(String session) { return sessions.journeys(session); }
 
     /** The classes that embarked on {@code session} (telemetry, #112); empty for an unknown session. */
     public List<String> roles(String session) {
         return sessions.roles(session);
     }
+
+    /** Whether the run's region is in outbreak for the next {@link #reply}. Log it with the command: a replay needs it. */
+    public void outbreak(boolean active) { sessions.outbreak(active); }
 
     /** A v2 request envelope in, the authoritative v2 response envelope out (including rule rejections). */
     public Map<String, Object> reply(Object request) {

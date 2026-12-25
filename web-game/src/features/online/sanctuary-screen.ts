@@ -21,6 +21,7 @@ import { assistance, company, coop, street, type CoopRun, type Street, type Coop
 import { bountiesPanel, call, recoveryPanel, record, list, text, tradePanel, type Panel } from './services';
 import { forgePanel, hostedBoard, marketPanel, provisionsPanel } from './town';
 import { friendsPanel } from './friends';
+import { watchRegion, worldStatus } from './world';
 import { openQuestBoard, type Preparation } from '../../shared/quest-board';
 import { openRegionMap } from '../../play/region-map';
 
@@ -146,7 +147,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const stories = h('div', {});
   let streetNotes: ReturnType<typeof fieldNotes> | undefined;
   function showStories(owner: string) {
-    streetNotes ??= fieldNotes(owner, signal);
+    streetNotes ??= fieldNotes(owner, signal, journal.cleared);
     stories.replaceChildren(streetNotes.town(), streetNotes.journal());
   }
   const memorial = h('button', { id: 'open-legacy', click: () => openLegacy(api, signal, roster) }, legacyLabel());
@@ -154,9 +155,12 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const town = h('div', { class: 'town', id: 'town' }, streetBox, h('aside', {}, players, social, services));
   const assist = h('div', { id: 'coop-assist', class: 'coop-assist' });
   const turn = h('p', { id: 'coop-turn', class: 'coop-turn', role: 'status' });
+  const region = h('p', { id: 'run-region', class: 'world-status', role: 'status' });
   const runBox = h('div', { id: 'coop-run' });
   const back = h('button', { click: () => go('guild') }, t('ui.common.back'));
-  root.append(h('div', { class: 'online' }, h('h1', {}, t('ui.shared.tab')), notice, town, turn, assist, runBox, back));
+  root.append(
+    h('div', { class: 'online' }, h('h1', {}, t('ui.shared.tab')), notice, town, region, turn, assist, runBox, back),
+  );
   const say = (text: string) => {
     notice.textContent = text;
     announce(text);
@@ -340,6 +344,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
                 ? cantoPaper({ ...plan, scenario: route }, (id) => name(id, snap?.you ?? ''))
                 : '',
             () => snap?.party?.id,
+            worldStatus(api, signal),
           );
         },
       },
@@ -370,7 +375,10 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     // shared_sanctuary.gd: the region map, with the player in the Sanctuary street.
     h(
       'button',
-      { id: 'open-region-map', click: () => openRegionMap(root, 'canto1:z4_poor_quarter', signal) },
+      {
+        id: 'open-region-map',
+        click: () => openRegionMap(root, 'canto1:z4_poor_quarter', signal, worldStatus(api, signal)),
+      },
       t('ui.region_map.open'),
     ),
   );
@@ -874,11 +882,13 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       if (label && !life.signal.aborted) turn.textContent = label;
     };
     void report();
+    watchRegion(api, region, life.signal);
     playExpedition(
       {
         body: runBox,
         signal: life.signal,
         notesOwner: snap?.you ?? 'online',
+        cleared: journal.cleared,
         legacy: (id) => openLegacy(api, life.signal, roster, id),
         say,
         presentation: driver.presentation,
@@ -921,9 +931,11 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     let at = first;
     const leave = new AbortController();
     signal.addEventListener('abort', () => leave.abort(), { once: true });
+    watchRegion(api, region, leave.signal);
     const host = {
       body: runBox,
       notesOwner: first.account,
+      cleared: journal.cleared,
       legacy: (id: string) => openLegacy(api, leave.signal, roster, id.replace(/^\d+:/, '')),
       crewName: (account: string) => name(account, at.account),
       async walk(pose: import('../../render/dungeon').WalkingPose) {

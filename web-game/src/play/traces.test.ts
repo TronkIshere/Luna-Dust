@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { signs } from './traces';
+import { leadIn, signs } from './traces';
 import { CONTRACTS } from './story';
 import archive from '../../../game/assets/maps/canto_traces.json';
 import vi from '../../../game/i18n/canto1.vi.json';
@@ -36,11 +36,21 @@ describe('Canto I observations', () => {
     }
     expect(signs('hall', 'room-1', true)).toBeUndefined();
   });
+  it('uses a return line only after a clear and only when it is written', () => {
+    const none = () => false;
+    const all = () => true;
+    expect(leadIn('tidewarden', true, none)).toBe('canto1:boss.tidewarden.intro');
+    expect(leadIn('tidewarden', false, all)).toBe('canto1:boss.tidewarden.intro');
+    expect(leadIn('tidewarden', true, all)).toBe('canto1:boss.tidewarden.return');
+  });
   it('uses published dialogue keys in both languages and leaves other maps alone', () => {
     expect(signs('hall', 'b1', true)).toBeUndefined();
     for (const [name, item] of Object.entries(archive.traces)) {
       const id = 'family' in item ? 'canto1:boss.' + item.art + '.intro' : 'canto1:dlg.' + name + '.' + item.quote;
-      for (const locale of [vi, en]) expect(Object.hasOwn(locale.strings, id)).toBe(true);
+      for (const locale of [vi, en]) {
+        expect(Object.hasOwn(locale.strings, id)).toBe(true);
+        if ('family' in item) expect(Object.hasOwn(locale.strings, id.replace('.intro', '.return'))).toBe(true);
+      }
     }
   });
 });

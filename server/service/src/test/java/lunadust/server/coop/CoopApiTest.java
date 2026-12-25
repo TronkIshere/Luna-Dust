@@ -31,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"luna.test-endpoints=true", "luna.coop.fixture-seed=417", "luna.market.enabled=true",
-                "luna.market.mineral-lock-seconds=0"})
+                "luna.market.mineral-lock-seconds=0", "luna.director.effects=canto1:root_mother"})
 @Import(TestDatabase.class)
 class CoopApiTest {
     @Value("${local.server.port}") int port;
@@ -108,6 +108,14 @@ class CoopApiTest {
         List<String> coopParty = read(joined, "$.view.expedition.party[*].id");
         assertTrue(coopParty.contains(priestess));
         assertRod(joined, priestess, rod);
+        if ("canto1:root_mother".equals(route)) {
+            assertEquals(3, jdbc.sql("""
+                    SELECT count(*) FROM world_departures d
+                    JOIN world_departures solo ON solo.cycle_id=d.cycle_id
+                    WHERE solo.account_id=? AND solo.expedition_id=? AND solo.route=?
+                      AND (d.run_key=solo.run_key OR d.run_key=?)
+                    """).params(account,session,route,"party:"+read(started,"$.expedition_id")).query(Integer.class).single());
+        }
         var ownMetadata = ok(call(api, owner, "GET", base + "/presentation/v1?revision=0", null, key()));
         assertEquals(rod, read(ownMetadata, "$.metadata.equipment." + priestess + ".weapon.id"));
         assertEquals("canto1:priestess_holy_rod", read(ownMetadata, "$.metadata.equipment." + priestess + ".weapon.template_id"));
@@ -1188,6 +1196,49 @@ class CoopApiTest {
         assertEquals(403,call(api,b,"GET",chat+"?channel=party",null,key()).statusCode());
         lobby(api,a,b);
         assertFalse(ok(call(api,b,"GET",chat+"?channel=party",null,key())).body().contains(secret));
+    }
+
+    private void outbreak(boolean on) {
+        jdbc.sql("""
+                UPDATE world_cycles SET outbreak_at=CASE WHEN :on THEN now() END, outbreak_scale=CASE WHEN :on THEN 1 END,
+                    deadline=CASE WHEN :on THEN now()+interval '1 hour' END
+                WHERE route='canto1:root_mother' AND closed_at IS NULL
+                """).param("on",on).update();
+    }
+
+    @Test
+    void anOutbreakCostsLightOnlyWhileItLastsAndSurvivesAReplay() {
+        var api = new ApiClient(port);
+        String route = "canto1:root_mother";
+        var solo = present(api);
+        var a = present(api);
+        var b = present(api);
+        try {
+            var began = soloCommand(api,solo,"stirred",1,0,Map.of("type","start_run","scenario_id",route,"tier","easy",
+                    "party_ids",List.of("knight_1","rogue_2","barber_surgeon_3","dustreader_4"),"supplies",List.of()));
+            int light = read(began,"$.view.light");
+            outbreak(true);
+            var moved = soloCommand(api,solo,"stirred",2,1,Map.of("type","move","exit_id","east"));
+            assertEquals(light-5,(int)read(moved,"$.view.light"));
+            outbreak(false);
+            // The log is replayed after the outbreak ended. A different result would stop the run.
+            expeditions.evict(Long.parseLong(solo.id()));
+            soloCommand(api,solo,"stirred",3,2,Map.of("type","desperate_retreat"));
+
+            String lobby = lobby(api,a,b);
+            for (var player : List.of(a,b)) ok(call(api,player,"POST",lobby+"/ready",ROSTER,key()));
+            var started = ok(call(api,a,"POST",lobby+"/embark",Map.of("scenario_id",route,"tier","easy"),key()));
+            String run = "/coop/v1/expeditions/"+read(started,"$.expedition_id");
+            int before = read(started,"$.view.light");
+            outbreak(true);
+            walk(api,a,run,"east");
+            outbreak(false);
+            walk(api,b,run,"east");
+            assertEquals(before-5,(int)read(ok(call(api,a,"GET",run,null,key())),"$.view.light"));
+            assertEquals(before-4,(int)read(ok(call(api,b,"GET",run,null,key())),"$.view.light"));
+        } finally {
+            outbreak(false);
+        }
     }
 
     @Test

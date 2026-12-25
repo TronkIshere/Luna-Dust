@@ -74,7 +74,165 @@ final class CoopOssuaryTest {
         live = embark();
     }
 
-    public static void main(String[] args) throws Exception { verifyWell(Path.of(args[0])); }
+    public static void main(String[] args) throws Exception {
+        if (args.length > 2 && args[1].equals("outbreak")) outbreakStudy(Path.of(args[0]), Integer.parseInt(args[2]));
+        else verifyWell(Path.of(args[0]));
+    }
+
+    private static final Map<String, String> MAPS = new java.util.LinkedHashMap<>();
+    static {
+        MAPS.put(OssuaryDungeon.BOSS, "ossuary_well");
+        MAPS.put(MoonwatchDungeon.BOSS, "moonwatch_temple");
+        MAPS.put(RiptideDungeon.BOSS, "riptide_caverns");
+        MAPS.put(TidewardenDungeon.BOSS, "tidewarden_grotto");
+    }
+    // Crew levels 3, 5, 8 and 10, as in the solo study. Level L costs L(L-1) experience.
+    private static final Map<String, Integer> CREW = Map.of("easy", 6, "medium", 20, "hard", 56, "hell", 90);
+    private boolean study;
+
+    private record Trip(int cleared, int wiped, int deaths, int patrols) {}
+
+    private List<Long> alive() {
+        return java.util.stream.LongStream.rangeClosed(1, partySize).filter(id -> live.completion(id) == null).boxed().toList();
+    }
+
+    private void finishFight(HostedCoopExpedition.Encounter fight) {
+        for (int turn = 0; fight.window() != null; turn++) {
+            check(turn < 900, "Unfinished co-op fight");
+            fight = step(fight, false);
+        }
+    }
+
+    /** Everyone still in the run stands in one room and takes its encounter together. */
+    private void clearTogether(boolean outbreak) {
+        var crew = alive();
+        if (crew.isEmpty() || !"encounter".equals(rooms(crew.getFirst()).get("feature"))) return;
+        long lead = crew.getFirst();
+        boolean boss = scenario.equals(rooms(lead).get("foe_type_id"));
+        var opened = go(lead, boss ? Map.of("type", "boss_ready")
+                : Map.of("type", "approach", "member_id", member(lead), "initiative", "party"), outbreak).opened();
+        for (int round = 0; opened == null; round++) {
+            check(round < 6, "No agreed formation");
+            for (long owner : crew) {
+                if (opened != null) break;
+                try {
+                    opened = go(owner, Map.of("type", "formation_ready"), outbreak).opened();
+                } catch (HostedCoopExpedition.Refused refused) {
+                    // Three owners share four places. One of them has to field a second hero.
+                    if (!"formation_incomplete".equals(refused.getMessage())) throw refused;
+                    long extra = crew.get(round % crew.size());
+                    go(owner, Map.of("type", "formation_extra", "account", Long.toString(extra)), outbreak);
+                }
+            }
+        }
+        finishFight(opened);
+    }
+
+    private HostedCoopExpedition.Movement go(long owner, Map<String, Object> command, boolean outbreak) {
+        return live.explore(owner, command, now, outbreak);
+    }
+
+    private Trip travel(boolean outbreak) {
+        live.enableDeployment();
+        live.enableRaids();
+        var targets = new java.util.ArrayDeque<>(live.simulationTargets());
+        int patrols = 0;
+        for (int step = 0; !alive().isEmpty(); step++) {
+            check(step < 200, "Lost in " + scenario);
+            live.outbreak(outbreak);
+            clearTogether(outbreak);
+            var crew = new ArrayList<>(alive());
+            if (crew.isEmpty()) break;
+            for (long owner : crew) if (((Number) view(owner).get("light")).intValue() < 50
+                    && ((List<?>) rooms(owner).get("actions")).contains("use_oil")) go(owner, Map.of("type", "use_oil"), outbreak);
+            java.util.Collections.rotate(crew, step);
+            String room = (String) view(crew.getFirst()).get("room_id");
+            if (room.equals(targets.getFirst())) {
+                targets.removeFirst();
+                if (targets.isEmpty()) {
+                    for (long owner : crew) go(owner, Map.of("type", "extract"), outbreak);
+                    break;
+                }
+            }
+            String exit = live.simulationStep(crew.getFirst(), targets.getFirst());
+            for (long owner : crew) {
+                if (live.completion(owner) != null || !room.equals(view(owner).get("room_id"))) continue;
+                Object shift = rooms(owner).get("ossuary_shift");
+                var opened = go(owner, shift == null ? Map.of("type", "move", "exit_id", exit)
+                        : Map.of("type", "move", "exit_id", exit, "ossuary_shift", shift), outbreak).opened();
+                if (opened == null) continue;
+                check(outbreak && !tier.equals("easy") && owner == crew.getFirst(), "Only the first one in can meet a patrol");
+                patrols++;
+                finishFight(opened);
+            }
+            // A patrol can drive its finder back. The rest wait for them, and the known room is quiet next time.
+            for (long owner : crew) if (live.completion(owner) == null && room.equals(view(owner).get("room_id"))) {
+                Object shift = rooms(owner).get("ossuary_shift");
+                go(owner, shift == null ? Map.of("type", "move", "exit_id", exit)
+                        : Map.of("type", "move", "exit_id", exit, "ossuary_shift", shift), outbreak);
+            }
+        }
+        int cleared = 0, wiped = 0, deaths = 0;
+        for (long owner = 1; owner <= partySize; owner++) {
+            var receipt = live.completion(owner).receipt();
+            if ("full_extraction".equals(receipt.get("ending"))) cleared++;
+            if ("party_wipe".equals(receipt.get("ending"))) wiped++;
+            deaths += ((List<?>) receipt.get("deaths")).size();
+        }
+        check(cleared == 0 || live.bossAt() != null, "Cleared without the boss");
+        return new Trip(cleared, wiped, deaths, patrols);
+    }
+
+    private static CoopOssuaryTest crew(Path root, int seed, String tier, int size, String boss) throws Exception {
+        return new CoopOssuaryTest(root, seed, tier, size, boss, MAPS.get(boss), true);
+    }
+
+    static void checkOutbreak(Path root) throws Exception {
+        for (String boss : MAPS.keySet()) {
+            int patrols = 0;
+            for (int seed = 1; seed <= 6; seed++) {
+                var first = crew(root, seed, "medium", 2, boss).travel(true);
+                check(first.equals(crew(root, seed, "medium", 2, boss).travel(true)), "Co-op outbreak run is not deterministic");
+                patrols += first.patrols();
+            }
+            check(patrols > 0, "No co-op patrol in " + boss);
+            System.out.println("COOP OUTBREAK PASS " + boss + " patrols=" + patrols);
+        }
+    }
+
+    private static void outbreakStudy(Path root, int runs) throws Exception {
+        for (String boss : MAPS.keySet()) for (int size : List.of(2, 4)) for (String tier : ExpeditionContent.TIERS)
+            for (boolean outbreak : List.of(false, true)) {
+                var trips = java.util.stream.IntStream.rangeClosed(1, runs).parallel().mapToObj(seed -> {
+                    try {
+                        return crew(root, seed, tier, size, boss).travel(outbreak);
+                    } catch (Exception | AssertionError failed) {
+                        throw new IllegalStateException(boss + " seed " + seed + " " + tier + " size " + size, failed);
+                    }
+                }).toList();
+                double all = trips.size() / 100.0;
+                System.out.printf(java.util.Locale.ROOT,
+                        "COOP %s players=%d %s %s runs=%d cleared=%.1f%% wiped=%.1f%% with_death=%.1f%% hero_deaths=%.1f%% patrols/run=%.2f%n",
+                        boss, size, tier, outbreak ? "on " : "off", trips.size(),
+                        trips.stream().mapToInt(Trip::cleared).sum() / all / size, trips.stream().mapToInt(Trip::wiped).sum() / all / size,
+                        trips.stream().filter(t -> t.deaths() > 0).count() / all,
+                        trips.stream().mapToInt(Trip::deaths).sum() / all / size / 4,
+                        trips.stream().mapToInt(Trip::patrols).average().orElse(0));
+            }
+    }
+
+    private CoopOssuaryTest(Path root, int seed, String difficulty, int size, String boss, String map, boolean study) throws Exception {
+        this.study = study;
+        full = true;
+        partySize = size;
+        content = HostedAuthority.Content.load(root);
+        plans = (Map<?, ?>) lunadust.content.ContentJson.read(java.nio.file.Files.readString(root.resolve("game/assets/maps/"+map+".json")));
+        wellSeed = seed;
+        tier = difficulty;
+        scenario = boss;
+        procedural = false;
+        live = embark();
+    }
 
     private static void verifyWell(Path root) throws Exception {
         for (boolean ambush : List.of(false, true)) {
@@ -1070,11 +1228,11 @@ final class CoopOssuaryTest {
 
     private HostedCoopExpedition.Company company(long account, List<String> roles, List<String> roster) {
         var authority = new HostedAuthority(content, () -> 11);
-        if (tier.equals("hell") || !scenario.equals(OssuaryDungeon.BOSS) || partySize > 2 && !tier.equals("easy")) {
+        if (study || tier.equals("hell") || !scenario.equals(OssuaryDungeon.BOSS) || partySize > 2 && !tier.equals("easy")) {
             var members = java.util.stream.IntStream.range(0, roster.size()).mapToObj(i ->
                     new LocalSettlement.Character(roster.get(i), roles.get(i), 1, lunadust.rules.StressMind.initial(0), 0).stored()).toList();
             authority.restoreCoop(Map.of("session", "training-" + account, "roster", members,
-                    "receipt", Map.of("survivors", roster, "dust_awarded", 0), "experience", tier.equals("hell") ? 42 : 30));
+                    "receipt", Map.of("survivors", roster, "dust_awarded", 0), "experience", study ? CREW.get(tier) : tier.equals("hell") ? 42 : 30));
         }
         return new HostedCoopExpedition.Company(account, authority, roster);
     }

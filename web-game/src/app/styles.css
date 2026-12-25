@@ -394,7 +394,7 @@ select:focus-visible {
   inset: 0;
   z-index: 25;
   display: grid;
-  grid-template-rows: auto auto 1fr;
+  align-content: start;
   justify-items: center;
   gap: 0.5rem;
   padding: 1rem;
@@ -403,6 +403,44 @@ select:focus-visible {
 .region-map svg {
   width: min(100%, calc(580px * var(--scale, 3) / 2));
   height: auto;
+}
+/* News during a run stays in view while the page scrolls. */
+#run-region:not(:empty) {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 6;
+  width: fit-content;
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #615747;
+  background: #0c0b0ae6;
+}
+/* The region's unrest colours the dungeon. The lamp, the foes and the text keep their contrast. */
+.dungeon canvas {
+  transition: filter 2s;
+}
+[data-unrest='1'] .dungeon canvas {
+  filter: saturate(1.1) sepia(0.08);
+}
+[data-unrest='2'] .dungeon canvas {
+  filter: saturate(1.2) sepia(0.2) hue-rotate(-8deg);
+}
+[data-unrest='3'] .dungeon canvas {
+  filter: saturate(1.45) sepia(0.35) hue-rotate(-22deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dungeon canvas {
+    transition: none;
+  }
+}
+.world-status ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.world-status[data-stage='3'],
+.world-status [data-stage='3'] strong {
+  color: #dfab80;
 }
 .onboarding .row {
   display: flex;

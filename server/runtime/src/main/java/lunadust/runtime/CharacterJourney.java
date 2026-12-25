@@ -12,6 +12,8 @@ public record CharacterJourney(String member, String role, int level, String rou
         final Map<String, Set<String>> comrades = new TreeMap<>();
         final Map<String, Integer> wins = new TreeMap<>(), saved = new TreeMap<>(), recovered = new TreeMap<>();
         final Map<String, String> bosses = new TreeMap<>();
+        /** When the route's boss fell, on the authority's clock. Null until then. */
+        java.time.Instant bossAt;
         final Map<String, Integer> relief = new TreeMap<>();
 
         // Attribute a rescue only to an actual healing action on the unit leaving Last Breath.

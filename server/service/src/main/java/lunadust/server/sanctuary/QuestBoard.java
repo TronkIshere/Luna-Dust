@@ -118,8 +118,8 @@ final class QuestBoard {
         String language="vi".equals(locale)?"vi":"en";
         if ("hunt".equals(p.terms().get("objective"))) {
             contracts.refresh();
-            var replacement=jdbc.sql(VISIBLE+" AND p.issue_key LIKE 'hunt:%' AND p.status='open' AND p.subject_id=?")
-                    .params(actor,p.subject()).query(QuestBoard::paper).optional();
+            var replacement=jdbc.sql(VISIBLE+" AND p.issue_key LIKE split_part(?::text,':',1)||':%' AND p.status='open' AND p.subject_id=?")
+                    .params(actor,p.terms().get("version"),p.subject()).query(QuestBoard::paper).optional();
             if(replacement.isPresent() && !replacement.get().id().equals(id)){
                 var current=view(replacement.get(),language);
                 current.put("previous",QuestContracts.detail(p.subject(),p.terms(),p.expires(),language.equals("vi")));

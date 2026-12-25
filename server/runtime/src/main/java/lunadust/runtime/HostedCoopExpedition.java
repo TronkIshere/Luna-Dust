@@ -70,6 +70,7 @@ public final class HostedCoopExpedition {
         Map<String, RankedBattle.Unit> baseline;
         final List<RankedBattle.Skill> skills;
         final Map<Long, CoopDecisionPolicy.Receipt> receipts = new HashMap<>();
+        boolean hastened;
         CoopCombatDecision.Snapshot snapshot;
         CoopDecisionPolicy.Window window;
         Support pending;
@@ -909,6 +910,29 @@ public final class HostedCoopExpedition {
         return new Movement(List.copyOf(events), first.describe());
     }
 
+    public Instant bossAt() { return journey.bossAt; }
+
+    String simulationStep(long account, String target) { return ExpeditionSessions.simulationStep(player(account).run(), target); }
+
+    List<String> simulationTargets() {
+        var layout = players.values().iterator().next().run().layout;
+        return List.of(layout.objective(), layout.extraction());
+    }
+
+    /** The region's state for the next decision, which the caller records with it. Explore commands carry their own. */
+    public void outbreak(boolean active) {
+        for (var p : players.values()) p.run().outbreak = active;
+    }
+
+    /** {@code outbreak}: the region's state when the command was accepted. It is part of the recorded event. */
+    public Movement explore(long account, Map<?, ?> command, Instant at, boolean outbreak) {
+        var visited = new java.util.TreeSet<String>();
+        for (var p : players.values()) visited.addAll(p.state().visited());
+        outbreak(outbreak);
+        for (var p : players.values()) p.run().partyVisited = visited;
+        return explore(account, command, at);
+    }
+
     public Movement explore(long account, Map<?, ?> command, Instant at) {
         var movement = dispatch(account, command, at);
         if (loot != null && loot.open(at)) {
@@ -1259,6 +1283,10 @@ public final class HostedCoopExpedition {
         fight.retreatApprovals.clear();
         fight.snapshot = accepted.snapshot();
         applyWear(fight, accepted.events());
+        if (!fight.hastened && fight.raid == null && fight.initiator.run().hastens(fight.snapshot.battle())) {
+            fight.hastened = true;
+            fight.snapshot = fight.snapshot.withBattle(fight.battle.hasten(fight.snapshot.battle(), ExpeditionSessions.OUTBREAK_SPEED));
+        }
         fight.window = next;
         fight.receipts.put(receipt.decisionId(), receipt);
         journey.observe(accepted.events());
@@ -1401,6 +1429,8 @@ public final class HostedCoopExpedition {
 
     private void finish(Fight fight, Instant at) {
         var result = fight.snapshot;
+        if (journey.bossAt == null && scenario.equals(result.battle().encounterId())
+                && result.battle().outcome() == RankedBattle.Outcome.VICTORY) journey.bossAt = at;
         var after = journey.victory(result.battle(), fight.actors.stream().map(CoopPartyRules.Actor::id).toList(),
                 raidRoute(scenario) ? scenario : "", result.minds(), bonds);
         for (long account : fight.participants) {

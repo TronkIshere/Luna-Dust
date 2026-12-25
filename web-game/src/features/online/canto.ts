@@ -69,12 +69,16 @@ export function cantoPaper(plan: Plan, name: (id: string) => string, follow?: ()
   );
 }
 
+// CantoJournal.ROUTES: the story order. `cleared` in the journal counts from the start of it.
+const ORDER = ['root_mother', 'moonwatch_beast', 'tide_eye_matriarch', 'tidewarden'];
+
 export function cantoJournal(api: ApiClient, signal: AbortSignal, openGuild: () => void) {
   const vi = currentLocale() === 'vi';
   const summary = h('summary', {}, vi ? 'Nhật ký Canto I' : 'Canto I journal');
   const body = h('div');
   const root = h('details', { id: 'canto-journal' }, summary, body);
   let generation = 0;
+  let steps = 0;
   async function refresh(answer?: number) {
     const token = ++generation;
     const result =
@@ -89,6 +93,7 @@ export function cantoJournal(api: ApiClient, signal: AbortSignal, openGuild: () 
     }
     const data = result.value;
     const route = text(data['route']);
+    steps = Number(data['cleared'] ?? 0);
     root.dataset['route'] = route;
     if (data['status'] === 'guild_required') {
       body.append(
@@ -152,5 +157,5 @@ export function cantoJournal(api: ApiClient, signal: AbortSignal, openGuild: () 
       body.append(h('p', { 'data-entry': text(row['expedition']) }, display(text(row['route'])) + '  /  ' + label));
     }
   }
-  return { root, refresh };
+  return { root, refresh, cleared: (boss: string) => ORDER.indexOf(boss) >= 0 && ORDER.indexOf(boss) < steps };
 }

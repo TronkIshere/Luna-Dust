@@ -1,0 +1,40 @@
+{
+  "winReset": 5,
+  "lossReset": 40,
+  "graceHours": 42,
+  "graceRate": 0.12,
+  "growth": 0.69,
+  "scarHours": 96,
+  "scarRate": 2.2,
+  "ore": 0.48,
+  "oreCap": 4,
+  "hunt": 4,
+  "rescue": 3,
+  "popBase": 4,
+  "decay": 18,
+  "impact": 19,
+  "exponent": 0.5,
+  "repeat": 0.32,
+  "recentHours": 2,
+  "minHours": 3,
+  "maxHours": 12,
+  "lowHours": 20,
+  "lowDAU": 5,
+  "entry": 80,
+  "exit": 55,
+  "globalPause": 16,
+  "stages": {
+    "stir": 25,
+    "wake": 50,
+    "settle": 40,
+    "calm": 20
+  },
+  "opening": {
+    "minimum": 8,
+    "crowd": 30,
+    "presence": 1.5,
+    "from": 10,
+    "to": 18,
+    "zone": "Asia/Ho_Chi_Minh"
+  }
+}

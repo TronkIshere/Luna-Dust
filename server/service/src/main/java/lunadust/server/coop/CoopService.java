@@ -1,5 +1,6 @@
 package lunadust.server.coop;
 
+import lunadust.server.worldstate.WorldCycles;
 import lunadust.server.expeditions.CharacterLegacy;
 import java.io.IOException;
 import java.security.SecureRandom;
@@ -84,6 +85,7 @@ final class CoopService {
     private final lunadust.server.forge.Forge forge;
     private final Sanctuary sanctuary;
     private final QuestDeparture departure;
+    private final WorldCycles cycles;
     private final DeparturePlan plans;
     private final CantoJournal journal;
     private final CharacterLegacy legacy;
@@ -108,7 +110,7 @@ final class CoopService {
     private final boolean verifyKept;
 
     CoopService(JdbcClient jdbc, TransactionTemplate tx, SequencedCommands commands, Expeditions expeditions, Sanctuary sanctuary, CantoJournal journal, CharacterLegacy legacy,
-                Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties, QuestDeparture departure, lunadust.server.forge.Forge forge,
+                Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties, QuestDeparture departure, WorldCycles cycles, lunadust.server.forge.Forge forge,
                 @Value("${luna.test-endpoints:false}") boolean fixtureMode,
                 @Value("${luna.coop.fixture-seed:}") String fixedSeed,
                 @Value("${luna.coop.fixture-layout-version:}") String fixtureLayout,
@@ -121,6 +123,7 @@ final class CoopService {
         this.expeditions = expeditions;
         this.sanctuary = sanctuary;
         this.departure = departure;
+        this.cycles = cycles;
         this.journal = journal;
         this.legacy = legacy;
         plans = new DeparturePlan(jdbc, expeditions, departure, journal);
@@ -287,6 +290,7 @@ final class CoopService {
             departure.bind(paper,party.members(),session,difficulty);
             long run = embark.embark(party, actor, version, seed, pinned, choices, boundaries);
             party.members().forEach(account -> bounties.touch(run, account));
+            cycles.pin(scenario, party.members(), session, run);
             return response(new Run(run, version, 0, members, prepared), actor, List.of());
         });
     }
@@ -341,8 +345,10 @@ final class CoopService {
                 hint.put("bounty_warning", bounties.issue(id, warning).view());
                 return Map.copyOf(hint);
             }
-            var applied = run.authority().explore(actor, action, at);
+            boolean outbreak = cycles.stirs(actor, run.authority().sessionId());
+            var applied = run.authority().explore(actor, action, at, outbreak);
             var event = new HashMap<String, Object>(Map.of("account", actor, "at", at.toString(), "action", action));
+            if (outbreak) event.put("outbreak", true);
             if (!applied.nextMineralShare().isEmpty()) event.put("mineral_odd", applied.nextMineralShare());
             decisions.explore(id, run.revision(), event, applied.opened());
             if (applied.opened() != null)
@@ -351,6 +357,7 @@ final class CoopService {
             if (applied.transfer() != null) recovery.loot(id, run.authority().sessionId(), run.version(), applied.transfer());
             settleCompleted(run, applied.opened() == null ? null : applied.opened().id());
             var reply = response(new Run(id, run.version(), run.revision() + 1, run.members(), run.authority()), actor, applied.events());
+            if ("mine".equals(action.get("type"))) cycles.mined(actor, run.authority().sessionId(), action, reply);
             return reply;
         });
     }
@@ -386,6 +393,9 @@ final class CoopService {
         if (!Objects.equals(stored.window(), window(run.authority().encounter(encounter).window()))) {
             throw new IllegalStateException("Co-op replay and durable decision window differ");
         }
+        // Any member has the same departure, so a timeout reads the region like a manual action.
+        boolean outbreak = cycles.stirs(run.members().getFirst().account(), run.authority().sessionId());
+        run.authority().outbreak(outbreak);
         var result = actor == null ? run.authority().expire(encounter, decision, decisions::now)
                 : run.authority().decide(actor, encounter, decision, action, decisions::now);
         if (result.outcome().equals("applied")) {
@@ -393,6 +403,7 @@ final class CoopService {
             var event = new HashMap<String, Object>(Map.of("encounter", encounter, "decision", decision,
                     "at", result.decidedAt().toString(), "action", result.action()));
             if (next != null) event.put("next_deadline", next.deadline().toString());
+            if (outbreak) event.put("outbreak", true);
             decisions.resolve(stored, result.source(), event, next);
             if (next == null) {
                 var linked = run.authority().linkedEncounter(encounter);
@@ -423,7 +434,7 @@ final class CoopService {
             settlements.project(member.account(), Map.of("session_id", completion.effect().get("session"),
                     "view", Map.of("settlement", completion.receipt())), run.id(),
                     run.authority().mineralSources(member.account(), completion.receipt()),
-                    run.authority().journeys(member.account()));
+                    run.authority().journeys(member.account()), run.authority().bossAt());
             String session = (String) completion.effect().get("session");
             var origin = run.authority().recoveryOrigin(member.account());
             if (origin != null) recovery.open(member.account(), session, run.id(), run.version(), origin);
@@ -509,9 +520,10 @@ final class CoopService {
             var body = (Map<?, ?>) ContentJson.read(row.event());
             Instant at = Instant.parse((String) body.get("at"));
             if (row.source().equals("exploration")) {
-                authority.explore((long) body.get("account"), (Map<?, ?>) body.get("action"), at);
+                authority.explore((long) body.get("account"), (Map<?, ?>) body.get("action"), at, Boolean.TRUE.equals(body.get("outbreak")));
             } else {
                 Instant deadline = body.get("next_deadline") instanceof String next ? Instant.parse(next) : null;
+                authority.outbreak(Boolean.TRUE.equals(body.get("outbreak")));
                 authority.replay((long) body.get("encounter"), (long) body.get("decision"), row.source(), body.get("action"), at, deadline);
             }
         }
