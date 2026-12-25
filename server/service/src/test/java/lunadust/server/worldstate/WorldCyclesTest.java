@@ -117,7 +117,7 @@ class WorldCyclesTest {
         var cursor = cycles.current(WELL);
         assertEquals(1,cursor.revision());
         assertEquals("rescue",db.sql("SELECT kind FROM world_inputs").query(String.class).single());
-        var reloaded = new WorldCycles(db);
+        var reloaded = new WorldCycles(db,false);
         assertEquals(cursor,tx.execute(status -> reloaded.current(WELL)));
         assertTrue(checkpoint(WELL,cursor.id(),1,80));
         cycles.pin(WELL,List.of(a),"late",null);
@@ -263,6 +263,21 @@ class WorldCyclesTest {
         assertNotNull(regions.getFirst().get("deadline"));
         assertNull(regions.getLast().get("deadline"));
         assertFalse(regions.toString().contains("pressure"));
+    }
+
+    @Test
+    void aBossWinWithoutAPaperCountsOncePerPartyDuringAnOutbreak() {
+        var hero = new lunadust.runtime.CharacterJourney("knight_1","knight",1,WELL,"easy",List.of(),List.of(),1,WELL,0,0,0);
+        cycles.pin(WELL,List.of(a,b),"early",91L); // Left before the outbreak, so without its paper.
+        long id = cycles.current(WELL).id();
+        assertEquals(0,contracts.resolve(a,"early","full_extraction",List.of(hero)));
+        assertEquals(0,cycles.current(WELL).revision()); // A quiet region needs the paper.
+        assertTrue(checkpoint(WELL,id,0,80));
+        assertEquals(0,contracts.resolve(a,"early","partial_extraction",List.of(hero)));
+        assertEquals(1,cycles.current(WELL).revision());
+        for (long account : List.of(a,b)) assertEquals(0,contracts.resolve(account,"early","full_extraction",List.of(hero)));
+        assertEquals(1,db.sql("SELECT count(*) FROM world_inputs WHERE cycle_id=? AND kind='hunt'").param(id)
+                .query(Integer.class).single());
     }
 
     @Test

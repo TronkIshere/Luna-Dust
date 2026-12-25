@@ -9,6 +9,7 @@ describe('region state', () => {
     stage: 3,
     deadline: '2026-12-25T10:00:00Z',
     recovery: null,
+    effects: false,
     veins: 2,
     victories: 0,
   };

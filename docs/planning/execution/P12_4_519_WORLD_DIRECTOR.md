@@ -16,8 +16,28 @@ The owner will recheck the simulation later. Keep sparse outcomes and the 8-play
 - It pays the base 50 gold once per account and outbreak. A failed hunt can be retried on the same paper. The 519.3 bonus stays off.
 - Servers below 8 active players per day still have no outbreak.
 - `GET /sanctuary/world/v1` gives signed-in players each region's stage, deadline, recovery state and activity in the last 24 hours. Pressure stays on the server. The web client shows it on the region map and the Quest Board. While `luna.director.cron` is off, the reply has no regions and nothing is shown.
-- During a run in the Ossuary Well, solo or co-op, `GET /sanctuary/world/v1/run` gives the region state and the web client announces a new stage in text and sound. Cycle and revision order the states, so a late reply cannot wind the region back. This is news only. Patrols, light, risk in unvisited rooms and combat do not react yet: those effects need approved values and must be recorded in the run log so a replay gives the same result.
-- The approved simulation gives every expedition a hunt paper. With the real papers, the clear rate for 10 players making one trip a day falls from 56% to 23%, mostly because the party whose arrival opens the outbreak left without its paper. Counting every boss win settled during the outbreak brings it back to 51%. That changes the approved rule 4, so it waits for the owner. [Results](../../../tools/sim/world519/README.md).
+- During a run in the Ossuary Well, solo or co-op, `GET /sanctuary/world/v1/run` gives the region state and the web client announces a new stage in text and sound. Cycle and revision order the states, so a late reply cannot wind the region back. The news itself changes no rule.
+- The approved simulation gives every expedition a hunt paper. With the real papers, the clear rate for 10 players making one trip a day falls from 56% to 23%, mostly because the party whose arrival opens the outbreak left without its paper. So every boss win with a full extraction settled during the outbreak now counts, with or without a paper, once per run. This replaces the paper requirement in rule 4 of 519.1. It brings the simulated rate back to 51%. Pay does not change. [Results](../../../tools/sim/world519/README.md).
+
+## Trial effects during a run
+
+`luna.director.effects` is off by default. When it is on, an outbreak in the Ossuary Well has two effects on solo and co-op runs there:
+
+- Each move costs 1 more light.
+- A room that nobody in the party has entered has a 15% chance of a patrol. Rooms with an encounter, the camps, the objective and the exit are excluded. The opening is normal, not a surprise.
+
+Fights already under way, the boss, gold, Dust, the objective and the layout do not change. The region state is recorded with each command, so a replay after the outbreak gives the same run.
+
+Solo study with the competent simulator, 500 runs per cell, layout 0, crew levels 3, 5, 8 and 10. The cells show the share of runs with at least one death, without and with the outbreak.
+
+| Tier | Target | Direct route | Both wings | Wipes, both wings |
+| --- | ---: | --- | --- | --- |
+| Easy | 15% | 14.2% → 18.6% | 28.4% → 38.8% | 0.4% → 2.2% |
+| Medium | 40% | 8.4% → 16.2% | 17.4% → 24.8% | 0.4% → 1.8% |
+| Hard | 65% | 6.0% → 12.4% | 22.0% → 27.8% | 0.0% → 2.0% |
+| Hell | 80% | 6.2% → 12.0% | 19.4% → 41.8% | 0.0% → 5.2% |
+
+Easy is above its target on the longer route even without the outbreak, and the outbreak also takes the direct route over it. Decide the Easy values before enabling the effects. Co-op risk was not measured. To repeat: `OssuaryDungeonTest <root> outbreak 500`.
 
 ## Approved offline animation references
 

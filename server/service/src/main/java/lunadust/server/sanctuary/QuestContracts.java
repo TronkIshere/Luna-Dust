@@ -209,6 +209,7 @@ public class QuestContracts {
             WHERE account_id=? AND expedition_id=? AND paid IS NULL RETURNING paid
             """).params(boss,full,safe&&trace,account,session).query(Integer.class).optional().orElse(0);
         if (paid > 0) cycles.paidContract(account,session);
+        else if (full && !boss.isBlank()) cycles.bossWin(account,session,boss);
         return paid;
     }
 

@@ -909,6 +909,17 @@ public final class HostedCoopExpedition {
         return new Movement(List.copyOf(events), first.describe());
     }
 
+    /** {@code outbreak}: the region's state when the command was accepted. It is part of the recorded event. */
+    public Movement explore(long account, Map<?, ?> command, Instant at, boolean outbreak) {
+        var visited = new java.util.TreeSet<String>();
+        for (var p : players.values()) visited.addAll(p.state().visited());
+        for (var p : players.values()) {
+            p.run().outbreak = outbreak;
+            p.run().partyVisited = visited;
+        }
+        return explore(account, command, at);
+    }
+
     public Movement explore(long account, Map<?, ?> command, Instant at) {
         var movement = dispatch(account, command, at);
         if (loot != null && loot.open(at)) {

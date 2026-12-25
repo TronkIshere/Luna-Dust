@@ -15,6 +15,8 @@ export interface Region {
   readonly stage: number;
   readonly deadline: string | null;
   readonly recovery: string | null;
+  /** The outbreak also changes the rules of runs in this region. */
+  readonly effects: boolean;
   readonly veins: number;
   readonly victories: number;
 }
@@ -41,7 +43,17 @@ export function parseWorld(body: unknown): readonly Region[] | undefined {
       return undefined;
     if (deadline !== null && (typeof deadline !== 'string' || Number.isNaN(Date.parse(deadline)))) return undefined;
     if (recovery !== null && recovery !== 'grace' && recovery !== 'scar') return undefined;
-    regions.push({ route, cycle, revision, stage, deadline, recovery, veins, victories });
+    regions.push({
+      route,
+      cycle,
+      revision,
+      stage,
+      deadline,
+      recovery,
+      effects: row['effects'] === true,
+      veins,
+      victories,
+    });
   }
   return body['active'] ? regions : [];
 }
@@ -123,6 +135,11 @@ export function watchRegion(api: ApiClient, line: HTMLElement, signal: AbortSign
         line.textContent = shown
           ? tr(`${place} chuyển sang ${stageName(next.stage)}.`, `${place} is now: ${stageName(next.stage)}.`)
           : `${place}: ${stageName(next.stage)}`;
+        if (next.effects)
+          line.textContent += tr(
+            ' Đèn hao thêm mỗi bước. Có thể gặp tuần tra ở phòng chưa vào.',
+            ' The lantern burns faster. Patrols may wait in rooms you have not entered.',
+          );
         line.dataset['stage'] = String(next.stage);
         if (shown) audio().play('exploration/e12-light-drop.wav', -10);
       }

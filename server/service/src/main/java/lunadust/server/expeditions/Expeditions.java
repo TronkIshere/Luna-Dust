@@ -234,6 +234,7 @@ public class Expeditions {
             synchronized (lock(account)) {
                 int[] version = {0};
                 long[] acceptedAt = {0};
+                boolean[] outbreak = {false};
                 var layout = new java.util.HashMap<String, Object>();
                 boolean start = request.get("command") instanceof Map<?, ?> action && "start_run".equals(action.get("type"));
                 if (paper != null && !start) {
@@ -281,6 +282,8 @@ public class Expeditions {
                                 """).params(LOG_TYPE, Long.toString(account), historyKey).query(Long.class).single();
                         variant = DungeonRotation.pick(scenario, difficulty, "account:" + account, ordinal, rewardRandom.nextInt(), layoutVersion);
                     }
+                    outbreak[0] = cycles.stirs(account, sessionId);  // logged below: a replay must see the same region
+                    host.authority.outbreak(outbreak[0]);
                     Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion, true, true, true);
                     if (paper!=null && !knownSession && "command_result".equals(reply.get("type"))) {
                         var cmd=(Map<?,?>)request.get("command");
@@ -310,6 +313,7 @@ public class Expeditions {
                     return new StoredResponse(200, ContentJson.write(reply));
                 }, () -> "{\"pack_version\":" + version[0] + ",\"recovery_v1\":true"
                         + ",\"dust_drop_v1\":" + dustDrop + ",\"mining_v1\":true,\"forge_v1\":true,\"priestess_v1\":true,\"accepted_at_ms\":" + acceptedAt[0]
+                        + (outbreak[0] ? ",\"outbreak\":true" : "")
                         + (layout.containsKey("layout_variant") ? ",\"layout_variant\":" + layout.get("layout_variant")
                                 + ",\"layout_version\":" + layout.get("layout_version") : "")
                         + (layout.containsKey("layout_history_key") ? ",\"layout_history_key\":" + ContentJson.write(layout.get("layout_history_key")) : "")
@@ -450,6 +454,7 @@ public class Expeditions {
                 restoreEffect(account, rebuilt, events.removeFirst());
             }
             rebuilt.seeds.at(entry.seq());
+            rebuilt.authority.outbreak(Boolean.TRUE.equals(logged.get("outbreak")));
             Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"), Boolean.TRUE.equals(logged.get("recovery_v1")),
                     (Boolean) logged.get("dust_drop_v1"),
                     logged.get("accepted_at_ms") instanceof Number clock ? clock.longValue() : null,

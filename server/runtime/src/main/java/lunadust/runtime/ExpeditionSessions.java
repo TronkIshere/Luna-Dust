@@ -113,6 +113,11 @@ final class ExpeditionSessions {
         layoutOwner = owner;
     }
 
+    private boolean outbreak;
+
+    /** #519: the region state for the next solo command. The caller logs it with the command. */
+    synchronized void outbreak(boolean active) { outbreak = active; }
+
     synchronized void useSoloRoutes(CantoExpeditions routes) { canto = routes; }
 
     synchronized void useCantoRoster(CantoExpeditions source) {
@@ -373,6 +378,7 @@ final class ExpeditionSessions {
             accepted = new Transition(run.snapshot, List.copyOf(opening));
         } else {
             if (run == null) return error(id, "unknown_session", false);
+            run.outbreak = outbreak;
             Step result = advance(run, kind, command, true, null, now);
             if (result instanceof Rejected rejected) return rejection(id, rejected);
             accepted = (Transition) result;
@@ -712,6 +718,7 @@ final class ExpeditionSessions {
             }
         }
         if (action == null) return Rejected.INVALID;
+        if ("move".equals(kind)) state = run.engine.withLightDecay(state, Math.min(100, run.modifier.decay() + (run.outbreak ? OUTBREAK_LIGHT : 0)));
         var result = overflow != null && action instanceof Exploration.Interact interaction
                 ? run.engine.interactWithOverflow(state, interaction, mind, overflow) : run.engine.apply(state, action, mind);
         if (result instanceof Exploration.Rejected failure) return new Rejected(failure.code(), failure.retryable());
@@ -733,6 +740,7 @@ final class ExpeditionSessions {
                         (String) event.data().get("source"), (String) event.data().get("room_id"), null);
             }
         }
+        if ("move".equals(kind) && run.patrolWaits(next)) next = run.engine.meetPatrol(next, OssuaryDungeon.PATROL);
         if (next.pendingEncounter() == null || !openRankedBattle) {
             return new Transition(snapshot(run, next, null, mind, consequences, accepted.packBeforeEnding()), events);
         }
@@ -890,6 +898,10 @@ final class ExpeditionSessions {
         }
         return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough(), consequences, receipt, run.snapshot.ossuary());
     }
+
+    // #519 trial values, off unless luna.director.effects is set. Dust, gold, the boss and running fights do not change.
+    static final int OUTBREAK_LIGHT = 1;
+    static final int OUTBREAK_PATROL_PERCENT = 15;
 
     private static Step mineSolo(Run run, Exploration.State state, Object id) {
         if (state.pendingEncounter() != null || run.engine.encounterId(state) != null) {
@@ -1375,6 +1387,22 @@ final class ExpeditionSessions {
             return minerals == null ? List.of() : minerals.available(layout.rooms().get(state.roomId()).template(),
                     tier.id(), state.seed(), state.objectiveDone(), state.light());
         }
+        /** Whether the region is in outbreak for the command being applied. The caller records it for the replay. */
+        boolean outbreak;
+        /** Rooms any member of the party has entered. Empty for a solo run, which has its own list. */
+        Set<String> partyVisited = Set.of();
+
+        /** Only a room nobody has entered, without an encounter, objective or exit, can hide the extra patrol. */
+        boolean patrolWaits(Exploration.State entered) {
+            String room = entered.roomId();
+            return outbreak && route != null && route.formations().containsKey(OssuaryDungeon.PATROL) && snapshot.ossuary() == null
+                    && entered.pendingEncounter() == null && entered.ending() == null && engine.encounterId(entered) == null
+                    && !snapshot.exploration().visited().contains(room) && !partyVisited.contains(room)
+                    && !room.equals(layout.objective()) && !room.equals(layout.extraction()) && !sharedCamp(room)
+                    && !"camp".equals(engine.visibleFeature(entered)) && !(OssuaryDungeon.CAMPS.contains(room) && route.boss().equals(OssuaryDungeon.BOSS))
+                    && new CommandRandom(entered.seed() ^ 0x5190B4EA ^ room.hashCode(), 1).below(100) < OUTBREAK_PATROL_PERCENT;
+        }
+
         long embarkedAt;
         String annexEntry;
         private final Map<String, Long> patrolVictories = new HashMap<>();

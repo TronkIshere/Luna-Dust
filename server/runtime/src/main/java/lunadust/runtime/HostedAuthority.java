@@ -132,6 +132,9 @@ public final class HostedAuthority {
         return sessions.roles(session);
     }
 
+    /** Whether the run's region is in outbreak for the next {@link #reply}. Log it with the command: a replay needs it. */
+    public void outbreak(boolean active) { sessions.outbreak(active); }
+
     /** A v2 request envelope in, the authoritative v2 response envelope out (including rule rejections). */
     public Map<String, Object> reply(Object request) {
         return reply(request, null);

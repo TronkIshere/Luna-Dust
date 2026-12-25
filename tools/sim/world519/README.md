@@ -24,7 +24,7 @@ P11 nhắm 60–75 phút trên tuyến chính. #403 không lưu thời gian từ
 
 ## Kiểm tra lại với luật tờ săn thật (2026-12-25)
 
-Bản đã duyệt cho mọi chuyến một giấy săn. Máy chủ chỉ có một tờ xoay vòng sáu giờ và một tờ Bùng phát, mỗi tờ trả mỗi người một lần. `papers` trong simulate.js chọn luật: `all` là bản đã duyệt và vẫn là mặc định, `board` theo máy chủ, `credit` theo máy chủ nhưng mọi lần hạ boss và rút trọn vẹn được quyết toán trong đợt đều góp công, tiền không đổi. study.js ghi papers.csv. Bảng dưới là phần trăm số đợt ở Giếng được dập, 200 lần lặp.
+Bản đã duyệt cho mọi chuyến một giấy săn. Máy chủ chỉ có một tờ xoay vòng sáu giờ và một tờ Bùng phát, mỗi tờ trả mỗi người một lần. `papers` trong simulate.js chọn luật: `all` là bản đã duyệt và vẫn là mặc định, `board` chỉ tính chuyến có tờ, `credit` giống `board` nhưng mọi lần hạ boss và rút trọn vẹn được quyết toán trong đợt đều góp công, tiền không đổi. study.js ghi papers.csv. Bảng dưới là phần trăm số đợt ở Giếng được dập, 200 lần lặp.
 
 | Người | Chuyến/ngày | all | board | credit |
 |---:|---:|---:|---:|---:|
@@ -36,7 +36,7 @@ Bản đã duyệt cho mọi chuyến một giấy săn. Máy chủ chỉ có m�
 | 30 | 2 | 73,9 | 60,2 | 68,2 |
 | 100 | 1 | 90,5 | 86,3 | 89,2 |
 
-Dưới 30 người, đợt mở trong 90 phút sau khi có đội vào vùng. Đội đó xuất phát trước khi có tờ Bùng phát nên không góp công theo `board`. Chỉ tính thêm các chuyến xuất phát trong đợt của người đã nhận thưởng gần như không đổi kết quả khi mỗi người đi một chuyến. `credit` khác điều 4 ở trên vì không cần giấy săn, nên chờ chủ dự án quyết định. Mô phỏng vẫn giả định đội luôn nhận tờ có sẵn và không tính việc thử lại tờ xoay vòng sau khi thua cần tờ phát lại.
+Dưới 30 người, đợt mở trong 90 phút sau khi có đội vào vùng. Đội đó xuất phát trước khi có tờ Bùng phát nên không góp công theo `board`. Chỉ tính thêm các chuyến xuất phát trong đợt của người đã nhận thưởng gần như không đổi kết quả khi mỗi người đi một chuyến. `credit` thay yêu cầu giấy săn ở điều 4 và là luật máy chủ dùng từ 2026-12-25. Mô phỏng vẫn giả định đội luôn nhận tờ có sẵn và không tính việc thử lại tờ xoay vòng sau khi thua cần tờ phát lại.
 
 ## Đọc CSV
 

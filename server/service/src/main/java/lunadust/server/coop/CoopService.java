@@ -345,8 +345,10 @@ final class CoopService {
                 hint.put("bounty_warning", bounties.issue(id, warning).view());
                 return Map.copyOf(hint);
             }
-            var applied = run.authority().explore(actor, action, at);
+            boolean outbreak = cycles.stirs(actor, run.authority().sessionId());
+            var applied = run.authority().explore(actor, action, at, outbreak);
             var event = new HashMap<String, Object>(Map.of("account", actor, "at", at.toString(), "action", action));
+            if (outbreak) event.put("outbreak", true);
             if (!applied.nextMineralShare().isEmpty()) event.put("mineral_odd", applied.nextMineralShare());
             decisions.explore(id, run.revision(), event, applied.opened());
             if (applied.opened() != null)
@@ -514,7 +516,7 @@ final class CoopService {
             var body = (Map<?, ?>) ContentJson.read(row.event());
             Instant at = Instant.parse((String) body.get("at"));
             if (row.source().equals("exploration")) {
-                authority.explore((long) body.get("account"), (Map<?, ?>) body.get("action"), at);
+                authority.explore((long) body.get("account"), (Map<?, ?>) body.get("action"), at, Boolean.TRUE.equals(body.get("outbreak")));
             } else {
                 Instant deadline = body.get("next_deadline") instanceof String next ? Instant.parse(next) : null;
                 authority.replay((long) body.get("encounter"), (long) body.get("decision"), row.source(), body.get("action"), at, deadline);

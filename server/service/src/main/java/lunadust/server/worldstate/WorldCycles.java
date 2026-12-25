@@ -6,6 +6,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -17,11 +18,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorldCycles {
     static final Set<String> ROUTES = Set.of("canto1:root_mother", "canto1:moonwatch_beast",
             "canto1:tide_eye_matriarch", "canto1:tidewarden");
+    static final String PILOT = "canto1:root_mother";
     private final JdbcClient db;
     private final String settings;
+    private final boolean effects;
 
-    public WorldCycles(JdbcClient db) throws IOException {
+    public WorldCycles(JdbcClient db, @Value("${luna.director.effects:false}") boolean effects) throws IOException {
         this.db = db;
+        this.effects = effects;
         settings = new ClassPathResource("director/trial.json").getContentAsString(StandardCharsets.UTF_8);
     }
 
@@ -91,6 +95,26 @@ public class WorldCycles {
                 WHERE account_id=? AND expedition_id=? AND c.paid>0
                 """).params(account,session).query(String.class).optional()
                 .ifPresent(kind -> recordInput(account,session,kind,"contract"));
+    }
+
+    /** During an outbreak every boss win with a full extraction counts, with or without a paper. It pays nothing here. */
+    public void bossWin(long account, String session, String boss) {
+        db.sql("""
+                SELECT d.route FROM world_departures d JOIN world_cycles w ON w.id=d.cycle_id
+                WHERE d.account_id=? AND d.expedition_id=? AND d.route=? AND w.closed_at IS NULL
+                  AND w.outbreak_at IS NOT NULL AND w.deadline > clock_timestamp()
+                """).params(account,session,boss).query(String.class).optional()
+                // The paid hunt uses the same source, so one party's run counts once.
+                .ifPresent(route -> recordInput(account,session,"hunt","contract"));
+    }
+
+    /** 08A pilot: whether an outbreak changes the rules of this run's next command. Off unless luna.director.effects is set. */
+    public boolean stirs(long account, String session) {
+        return effects && db.sql("""
+                SELECT EXISTS (SELECT 1 FROM world_departures d JOIN world_cycles w ON w.route=d.route
+                WHERE d.account_id=? AND d.expedition_id=? AND d.route=? AND w.closed_at IS NULL
+                  AND w.outbreak_at IS NOT NULL AND w.deadline > clock_timestamp())
+                """).params(account,session,PILOT).query(Boolean.class).single();
     }
 
     private void recordInput(long account, String session, String kind, String source) {
