@@ -74,7 +74,8 @@ Easy has no patrols, so its differences are noise or the extra light cost. To re
 
 ## Still open
 
-- Boss returns. The team writes the lines. The approved Tidewarden return depends on whether the player soothed or destroyed it, but the rules have only one outcome, a defeat. "Calm" is a skill line in the fight. Until a second outcome is designed, every player who cleared it gets the destroyed version.
+- Boss returns: the text. An online player who cleared a boss in the story gets its return line instead of the intro, once per device, as soon as the line exists. The team writes these IDs in `game/i18n/canto1.en.json` and `canto1.vi.json`: `canto1:boss.root_mother.return`, `canto1:boss.moonwatch_beast.return`, `canto1:boss.tide_eye_matriarch.return` and `canto1:boss.tidewarden.return`. Until then the intro stays. The Tidewarden line is the memory kept in the Dust, for a player who destroyed it.
+- The stilled Tidewarden. [CANTO_I_PLAN](../../canon/CANTO_I_PLAN.md) §6 defines it: a Calm heart for two rounds in a row ends the fight as "stilled", with the same reward as a kill, and the Chronicle records which. The line `canto1:boss.tidewarden.stilled` and the flag `FLAG_TIDEWARDEN_STILLED` exist, but the rules never end the fight that way: in the last phase two calm rounds only trigger Quiet Heart. When it is built, players who stilled it need a second return line.
 
 ## Approved offline animation references
 

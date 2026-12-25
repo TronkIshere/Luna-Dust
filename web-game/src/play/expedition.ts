@@ -138,6 +138,8 @@ const LIGHT_BAND = (light: number) => (light > 75 ? 'bright' : light > 50 ? 'dim
 
 export interface ExpeditionHost {
   notesOwner?: string;
+  /** Whether this player cleared the boss in an earlier run (#519). */
+  cleared?: (boss: string) => boolean;
   legacy?: (id: string) => void;
   walk?: WalkSync;
   crewName?: (account: string) => string;
@@ -163,7 +165,7 @@ export interface ExpeditionPlay {
 
 /** Shows `reply` (a run in progress or just ended), then lets the player act until the run ends. */
 export function playExpedition(host: ExpeditionHost, first: Reply, animate: boolean): ExpeditionPlay {
-  const notes = fieldNotes(host.notesOwner ?? 'local', host.signal);
+  const notes = fieldNotes(host.notesOwner ?? 'local', host.signal, host.cleared);
   const warnings = roomSignals(notes);
   const timeline = new Timeline();
   const log = h('ol', { id: 'journal', class: 'journal', 'aria-label': t('ui.combat.journal') });

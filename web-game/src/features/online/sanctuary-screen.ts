@@ -888,6 +888,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
         body: runBox,
         signal: life.signal,
         notesOwner: snap?.you ?? 'online',
+        cleared: journal.cleared,
         legacy: (id) => openLegacy(api, life.signal, roster, id),
         say,
         presentation: driver.presentation,
@@ -934,6 +935,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     const host = {
       body: runBox,
       notesOwner: first.account,
+      cleared: journal.cleared,
       legacy: (id: string) => openLegacy(api, leave.signal, roster, id.replace(/^\d+:/, '')),
       crewName: (account: string) => name(account, at.account),
       async walk(pose: import('../../render/dungeon').WalkingPose) {
