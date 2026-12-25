@@ -10,6 +10,14 @@ Only one outbreak can run at a time. Enter at 80 and suppress at or below 55 aft
 
 The owner will recheck the simulation later. Keep sparse outcomes and the 8-player sensitivity case visible. Approval does not enable the scheduler or the separate 519.3 bonus.
 
+## Outbreak hunt and region status
+
+- While a region is in outbreak, the Quest Board carries a separate hunt for it beside the rotating six-hour hunt. Without it, the rotation could leave the region with no hunt until after its deadline. The paper expires at the outbreak deadline and closes when the outbreak is cleared.
+- It pays the base 50 gold once per account and outbreak. A failed hunt can be retried on the same paper. The 519.3 bonus stays off.
+- Servers below 8 active players per day still have no outbreak.
+- `GET /sanctuary/world/v1` gives signed-in players each region's stage, deadline, recovery state and activity in the last 24 hours. Pressure stays on the server. The web client shows it on the region map and the Quest Board. While `luna.director.cron` is off, the reply has no regions and nothing is shown.
+- The simulation gives every expedition a hunt paper. Here an account stops contributing after its first paid hunt in an outbreak, so the simulated clear rate is likely too high. Recheck it before enabling the clock.
+
 ## Approved offline animation references
 
 | Boss | Approved movie | SHA-256 of movie |

@@ -21,6 +21,7 @@ import { assistance, company, coop, street, type CoopRun, type Street, type Coop
 import { bountiesPanel, call, recoveryPanel, record, list, text, tradePanel, type Panel } from './services';
 import { forgePanel, hostedBoard, marketPanel, provisionsPanel } from './town';
 import { friendsPanel } from './friends';
+import { worldStatus } from './world';
 import { openQuestBoard, type Preparation } from '../../shared/quest-board';
 import { openRegionMap } from '../../play/region-map';
 
@@ -340,6 +341,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
                 ? cantoPaper({ ...plan, scenario: route }, (id) => name(id, snap?.you ?? ''))
                 : '',
             () => snap?.party?.id,
+            worldStatus(api, signal),
           );
         },
       },
@@ -370,7 +372,10 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     // shared_sanctuary.gd: the region map, with the player in the Sanctuary street.
     h(
       'button',
-      { id: 'open-region-map', click: () => openRegionMap(root, 'canto1:z4_poor_quarter', signal) },
+      {
+        id: 'open-region-map',
+        click: () => openRegionMap(root, 'canto1:z4_poor_quarter', signal, worldStatus(api, signal)),
+      },
       t('ui.region_map.open'),
     ),
   );

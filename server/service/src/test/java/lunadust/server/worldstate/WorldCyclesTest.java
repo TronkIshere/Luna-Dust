@@ -202,6 +202,69 @@ class WorldCyclesTest {
         assertEquals("scar",db.sql("SELECT recovery FROM world_cycles WHERE recovery IS NOT NULL").query(String.class).single());
     }
 
+    @Autowired lunadust.server.sanctuary.QuestContracts contracts;
+    @Autowired WorldStatusController status;
+
+    private List<UUID> outbreakPapers(String state) {
+        contracts.refresh();
+        return db.sql("SELECT id FROM quest_board_posts WHERE issue_key LIKE 'outbreak:%' AND status=? ORDER BY published_at")
+                .param(state).query(UUID.class).list();
+    }
+
+    private void bind(UUID paper, long account, String session) {
+        tx.executeWithoutResult(s -> contracts.bind(paper,List.of(account),session,"easy"));
+    }
+
+    private void refused(UUID paper, long account) {
+        assertThrows(lunadust.server.web.ApiException.class,() -> bind(paper,account,"refused"));
+    }
+
+    @Test
+    void outbreakAddsAHuntThatAllowsRetriesUntilItPays() {
+        db.sql("UPDATE quest_board_posts SET status='closed' WHERE issue_key LIKE 'outbreak:%'").update();
+        var cycle = cycles.current(TEMPLE);
+        assertTrue(outbreakPapers("open").isEmpty());
+        assertTrue(checkpoint(TEMPLE,cycle.id(),0,80));
+
+        var paper = outbreakPapers("open").getFirst();
+        assertEquals(1,outbreakPapers("open").size()); // A second read issues nothing.
+        assertEquals(TEMPLE,db.sql("SELECT subject_id FROM quest_board_posts WHERE id=?").param(paper).query(String.class).single());
+        assertEquals(1,db.sql("SELECT count(*) FROM quest_board_posts WHERE issue_key LIKE 'hunt:%' AND status='open'")
+                .query(Integer.class).single()); // The rotating hunt stays.
+
+        bind(paper,a,"lost");
+        refused(paper,a); // Still under way.
+        contracts.resolve(a,"lost","desperate_retreat",List.of());
+        bind(paper,a,"won");
+        var hero = new lunadust.runtime.CharacterJourney("knight_1","knight",1,TEMPLE,"easy",List.of(),List.of(),1,TEMPLE,0,0,0);
+        cycles.pin(TEMPLE,List.of(a),"won",null);
+        assertEquals(50,contracts.resolve(a,"won","full_extraction",List.of(hero)));
+        refused(paper,a);
+        assertEquals(1,db.sql("SELECT count(*) FROM world_inputs WHERE cycle_id=? AND kind='hunt'").param(cycle.id())
+                .query(Integer.class).single());
+
+        db.sql("UPDATE world_cycles SET deadline=clock_timestamp() WHERE id=?").param(cycle.id()).update();
+        refused(paper,b);
+        assertTrue(outbreakPapers("open").isEmpty());
+    }
+
+    @Test
+    void playersSeeStageDeadlineAndCauseOnlyWhileTheClockRuns() {
+        cycles.current(WELL);
+        var cycle = cycles.current(TEMPLE);
+        cycles.pin(TEMPLE,List.of(a),"ore",null);
+        hit(a,"ore",1,8);
+        assertTrue(checkpoint(TEMPLE,cycle.id(),cycles.current(TEMPLE).revision(),80));
+        assertEquals(Map.of("active",false,"regions",List.of()),status.status()); // The clock is off by default.
+        var regions = status.regions();
+        assertEquals(List.of(TEMPLE,WELL),regions.stream().map(r -> r.get("route")).toList());
+        assertEquals(3,regions.getFirst().get("stage"));
+        assertEquals(1,regions.getFirst().get("veins"));
+        assertNotNull(regions.getFirst().get("deadline"));
+        assertNull(regions.getLast().get("deadline"));
+        assertFalse(regions.toString().contains("pressure"));
+    }
+
     private static final java.time.OffsetDateTime NOON = java.time.OffsetDateTime.parse("2026-12-19T12:00:00+07:00");
 
     private void history(int players, int trips) {

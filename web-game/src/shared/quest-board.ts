@@ -75,6 +75,7 @@ export function openQuestBoard(
   onPrepare?: (prep: Preparation) => void,
   partyTerms?: (route: string) => HTMLElement | string,
   activeParty?: () => string | undefined,
+  note?: HTMLElement,
 ): void {
   if (parent.querySelector('#quest-board')) return;
   const local = new AbortController();
@@ -94,6 +95,7 @@ export function openQuestBoard(
   const list = h(
     'div',
     { class: 'board-list' },
+    note ?? '',
     h('div', { class: 'row' }, h('label', { for: 'board-filter' }, t('ui.quest_board.filter')), filter, refresh),
     grid,
     h('div', { class: 'row' }, prev, pageLine, next),

@@ -394,7 +394,7 @@ select:focus-visible {
   inset: 0;
   z-index: 25;
   display: grid;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto 1fr auto;
   justify-items: center;
   gap: 0.5rem;
   padding: 1rem;
@@ -403,6 +403,14 @@ select:focus-visible {
 .region-map svg {
   width: min(100%, calc(580px * var(--scale, 3) / 2));
   height: auto;
+}
+.world-status ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.world-status [data-stage='3'] strong {
+  color: #dfab80;
 }
 .onboarding .row {
   display: flex;

@@ -59,6 +59,7 @@ public class QuestContracts {
 
     @Transactional
     public void refresh(){
+        refreshOutbreak();
         var now=pulse();
         if (db.sql("SELECT EXISTS(SELECT 1 FROM quest_board_posts WHERE issue_key=?)")
                 .param(now.key()).query(Boolean.class).single()) return;
@@ -71,6 +72,23 @@ public class QuestContracts {
         int gold=50+(now.stirred()?10:0)+(now.oil()>0?15:0);
         issue(now.route(),null,now.key(),gold,now.oil(),now.stirred(),
                 Instant.ofEpochSecond((now.window()+1)*21600));
+    }
+
+    /** #519: the region in outbreak always has its own hunt beside the rotating one. Only a hunt there can end it. */
+    private void refreshOutbreak(){
+        var key=cycles.outbreak().map(WorldCycles.Outbreak::key).orElse("");
+        if (db.sql("""
+            SELECT (SELECT count(*) FROM quest_board_posts WHERE issue_key LIKE 'outbreak:%' AND status='open' AND issue_key<>?)=0
+                AND (?='' OR EXISTS (SELECT 1 FROM quest_board_posts WHERE issue_key=?))
+            """).params(key,key,key).query(Boolean.class).single()) return;
+        db.sql("SELECT pg_advisory_xact_lock(124518)").query((r,n)->true).single();
+        var now=cycles.outbreak();
+        db.sql("""
+            UPDATE quest_board_posts SET status='closed' WHERE issue_key LIKE 'outbreak:%'
+              AND status='open' AND issue_key<>?
+            """).param(now.map(WorldCycles.Outbreak::key).orElse("")).update();
+        // The base hunt pay. The separate outbreak bonus (519.3) is not enabled.
+        now.ifPresent(o->issue(o.route(),null,o.key(),50,0,false,o.deadline().toInstant()));
     }
 
     /** A real, owned death is required. Neither the casualty nor the lost equipment changes hands. */
@@ -95,14 +113,18 @@ public class QuestContracts {
             """).params(paper, actor).query(Boolean.class).single();
     }
 
-    /** The hunt is reissued when its terms change. One account is paid once per watch, but a failed hunt may be retried. */
+    /**
+     * The rotating hunt is reissued when its terms change. One account is paid once per watch, and may retry a failed
+     * hunt only on the reissued paper. An outbreak has one paper, which can be retried until it pays.
+     */
     boolean huntTaken(long actor, UUID paper) {
         return db.sql("""
             SELECT EXISTS (SELECT 1 FROM quest_board_posts p
-                JOIN quest_board_posts q ON q.issue_key LIKE 'hunt:%'
-                    AND split_part(q.issue_key,':',2)=split_part(p.issue_key,':',2)
-                JOIN quest_contracts c ON c.paper_id=q.id AND c.account_id=? AND c.paid IS DISTINCT FROM 0
-                WHERE p.id=? AND p.issue_key LIKE 'hunt:%')
+                JOIN quest_board_posts q ON q.id=p.id OR (q.issue_key LIKE 'hunt:%'
+                    AND split_part(q.issue_key,':',2)=split_part(p.issue_key,':',2))
+                JOIN quest_contracts c ON c.paper_id=q.id AND c.account_id=?
+                WHERE p.id=? AND (c.paid IS DISTINCT FROM 0 AND p.issue_key LIKE 'outbreak:%'
+                    OR (c.paid IS DISTINCT FROM 0 OR q.id=p.id) AND p.issue_key LIKE 'hunt:%'))
             """).params(actor, paper).query(Boolean.class).single();
     }
 
@@ -110,19 +132,21 @@ public class QuestContracts {
         var place=PLACES.get(route);
         boolean rescue=origin!=null;
         String type=rescue?"rescue":"hunt";
-        var terms=Map.of("objective",type,"reward",gold,"risk",oil+":"+stirred,"oil",oil,"stirred",stirred,"version",key);
-        var copy=Map.of("en",Map.of("title",(rescue?"The missing tag — ":"Hunt — ")+place.en(),
+        boolean outbreak=key.startsWith("outbreak:");
+        var terms=Map.of("objective",type,"reward",gold,"risk",outbreak?"outbreak":oil+":"+stirred,"oil",oil,"stirred",stirred,
+                "outbreak",outbreak,"version",key);
+        var copy=Map.of("en",Map.of("title",(rescue?"The missing tag — ":outbreak?"Outbreak hunt — ":"Hunt — ")+place.en(),
                 "summary",rescue?"Return a trace of the lost.":"Bring back proof of the kill.",
                 "body",rescue?"Someone tied a red thread to the last lamp. Its other end is torn.":place.clue()),
-            "vi",Map.of("title",(rescue?"Thẻ đồng thất lạc — ":"Lệnh săn — ")+place.vi(),
+            "vi",Map.of("title",(rescue?"Thẻ đồng thất lạc — ":outbreak?"Lệnh săn Bùng phát — ":"Lệnh săn — ")+place.vi(),
                 "summary",rescue?"Mang về dấu vết người mất tích.":"Mang về vật chứng sau khi hạ thủ lĩnh.",
                 "body",rescue?"Có người buộc một sợi chỉ đỏ vào chiếc đèn cuối cùng. Đầu kia đứt ngang.":place.trace()));
         return db.sql("""
-            INSERT INTO quest_board_posts(kind,audience,subject_id,content,terms,published_at,expires_at,issue_key,rescue_origin)
-            VALUES ('expedition','public',?,?::jsonb,?::jsonb,clock_timestamp(),?,?,?)
+            INSERT INTO quest_board_posts(kind,audience,subject_id,content,terms,published_at,expires_at,issue_key,rescue_origin,urgent)
+            VALUES ('expedition','public',?,?::jsonb,?::jsonb,clock_timestamp(),?,?,?,?)
             ON CONFLICT DO NOTHING RETURNING id
             """).param(route).param(ContentJson.write(copy)).param(ContentJson.write(terms))
-                .param(end.atOffset(ZoneOffset.UTC)).param(key).param(origin).query(UUID.class).optional()
+                .param(end.atOffset(ZoneOffset.UTC)).param(key).param(origin).param(outbreak).query(UUID.class).optional()
                 .orElseGet(()->db.sql("SELECT id FROM quest_board_posts WHERE issue_key=?").param(key).query(UUID.class).single());
     }
 
@@ -135,7 +159,7 @@ public class QuestContracts {
                 Map.entry("location",vi?place.vi():place.en()),Map.entry("publisher",vi?"Hội Quán":"Guild Hall"),
                 Map.entry("difficulty",vi?"Chọn khi chuẩn bị":"Choose in preparation"),
                 Map.entry("deadline",expiry.toString()),
-                Map.entry("hazard",oil>0?(vi?"Hao đèn mỗi bước  ":"Light per move  ")+oil:
+                Map.entry("hazard",Boolean.TRUE.equals(terms.get("outbreak"))?(vi?"Vùng đang Bùng phát":"Region in outbreak"):oil>0?(vi?"Hao đèn mỗi bước  ":"Light per move  ")+oil:
                     stirred?(vi?"Bụi vừa được đưa về":"Dust recovered"):(vi?"Quái tuần tra":"Roaming enemies")),
                 Map.entry("required",rescue?(vi?"Thắng một trận để tìm thẻ đồng rồi rút an toàn.":"Win a battle to find the tag and extract safely."):
                     (vi?"Hạ thủ lĩnh, lấy vật chứng và rời qua cửa chính.":"Slay the boss, recover evidence and take the main exit.")),
@@ -156,7 +180,8 @@ public class QuestContracts {
         if(spec.isEmpty())return;
         var key=spec.get().getKey();
         boolean rescue=key.startsWith("rescue:");
-        if(rescue && players.contains(spec.get().getValue()) || !rescue && !key.equals(pulse().key()))throw unavailable();
+        if(rescue && players.contains(spec.get().getValue()) || !rescue && !key.equals(key.startsWith("outbreak:")
+                ?cycles.outbreak().map(WorldCycles.Outbreak::key).orElse(""):pulse().key()))throw unavailable();
         // Check the deadline after acquiring the lock. All participants share the same instant.
         var instant=db.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single();
         for(long account:players){

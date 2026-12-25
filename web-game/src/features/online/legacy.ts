@@ -16,7 +16,7 @@ const routes: Record<string, [string, string]> = {
   'canto1:tide_eye_matriarch': ['Hang Triều Xoáy', 'Riptide Caverns'],
   'canto1:tidewarden': ['Hang sâu', 'Tidewarden’s Grotto'],
 };
-function location(route: string) {
+export function location(route: string) {
   const names = routes[route];
   return names ? tr(...names) : display(route);
 }

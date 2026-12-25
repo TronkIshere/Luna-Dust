@@ -43,6 +43,18 @@ public class WorldCycles {
         }
     }
 
+    public record Outbreak(long cycle, String route, OffsetDateTime deadline) {
+        public String key() { return "outbreak:" + cycle; }
+    }
+
+    /** The one running outbreak. A window past its deadline is over even if the clock has not closed it yet. */
+    public java.util.Optional<Outbreak> outbreak() {
+        return db.sql("""
+                SELECT id,route,deadline FROM world_cycles
+                WHERE closed_at IS NULL AND outbreak_at IS NOT NULL AND deadline > clock_timestamp()
+                """).query((r,n) -> new Outbreak(r.getLong(1),r.getString(2),r.getObject(3,OffsetDateTime.class))).optional();
+    }
+
     public void pin(String route, List<Long> accounts, String session, Long coopRun) {
         if (!ROUTES.contains(route)) return;
         var cursor = current(route);
