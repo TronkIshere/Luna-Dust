@@ -10,7 +10,14 @@ function rng(seed){
     v^=v+Math.imul(v^v>>>7,61|v);return ((v^v>>>14)>>>0)/4294967296};
 }
 const ticks=h=>Math.round(h*2), mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:NaN;
+// papers: 'all' (approved 519.1 study) gives every run a hunt paper. 'board' follows QuestContracts: one rotating
+// six-hour hunt plus one outbreak hunt, each paid once per party. 'credit' also counts every boss win
+// settled during an outbreak, with or without a paper. Pay does not change.
+// The watch turns at 01, 07, 13 and 19 h in Ho Chi Minh City (00, 06, 12 and 18 UTC).
+const watchAt=t=>Math.floor((t-2)/12);
 function simulate(n,mode,c,reps=60,days=90,slots=1,detail=null) {
+  const papers=c.papers??'all';
+  if(!['all','board','credit'].includes(papers))throw Error('Unknown paper rule');
   const runs=c.tripsPerDay??1, gate=c.opening, sparse=n<gate.crowd;
   if(!Number.isInteger(runs)||runs<1||runs>5||n%2)throw Error('Use 1–5 trips and an even population');
   const warm=48*21, end=warm+days*48, total=end+48*42;
@@ -18,9 +25,10 @@ function simulate(n,mode,c,reps=60,days=90,slots=1,detail=null) {
   let openings=[0,0,0,0],occupied=0,overlap=0,cleared=0,unseen=0;
   for(let r=0;r<reps;r++){
     const random=rng(519+971*r+n), events=Array.from({length:48},()=>[]);
+    const watchPaid=new Map();
     let next=0,serial=0,activeCount=0;
     const zones=Array.from({length:4},(_,id)=>({id,p:10+random()*55,start:-1,last:-1,ready:-1,
-      result:'',cycle:0,won:false,cap:0,people:0,lastParty:-100,week:new Int32Array(7),trips:new Int32Array(7),s:1,recent:[],pending:[],window:0}));
+      result:'',cycle:0,paid:new Set(),won:false,cap:0,people:0,lastParty:-100,week:new Int32Array(7),trips:new Int32Array(7),s:1,recent:[],pending:[],window:0}));
     for(let t=0;t<total;t++){
       const k=t%48;
       if(!k){
@@ -45,7 +53,7 @@ function simulate(n,mode,c,reps=60,days=90,slots=1,detail=null) {
           };
           start=reserve(start);
           events[start].push({choice:random(),pull:random(),delay:2+Math.floor(random()*3),
-            veins:1+Math.floor(random()*5),type:random(),win:random()<.6,farmer:i<n/2*.3,first:true});
+            veins:1+Math.floor(random()*5),type:random(),win:random()<.6,farmer:i<n/2*.3,first:true,party:i});
           // Repeated trips by the same party to the same zone.
           const one=events[start][events[start].length-1];
           for(let q=1;q<runs;q++){
@@ -75,7 +83,11 @@ function simulate(n,mode,c,reps=60,days=90,slots=1,detail=null) {
         const farming=mode==='farm'&&a.farmer;
         // First tick models all completed veins. Neither strikes nor team size multiply them.
         z.p=Math.min(100,z.p+c.ore*Math.min(c.oreCap,farming?5:a.veins)*(1-z.p/100)/z.s);
-        if(!farming&&a.win)z.pending.push({at:t+(c.minutes?Math.round(c.minutes/30):a.delay),cycle:z.cycle,urgent:z.start>=0,
+        // The outbreak paper first, then the rotating one if this region has it.
+        const paper=z.start>=0&&!z.paid.has(a.party)?'outbreak'
+          :watchAt(t)%4===z.id&&watchPaid.get(a.party)!==watchAt(t)?'watch':'';
+        const counted=papers==='all'||z.start<0&&a.type<.2||paper;
+        if(!farming&&a.win&&(counted||papers==='credit'))z.pending.push({party:a.party,paper,credit:!counted,watch:watchAt(t),at:t+(c.minutes?Math.round(c.minutes/30):a.delay),cycle:z.cycle,urgent:z.start>=0,
           rescue:z.start<0&&a.type<.2});
       }
       for(const z of zones){
@@ -83,6 +95,9 @@ function simulate(n,mode,c,reps=60,days=90,slots=1,detail=null) {
         for(let j=z.pending.length-1;j>=0;j--){
           const a=z.pending[j];if(a.at>t)continue;
           z.pending.splice(j,1);
+          if(a.paper==='watch'&&!a.rescue)watchPaid.set(a.party,a.watch);
+          if(a.paper==='outbreak'&&a.cycle===z.cycle)z.paid.add(a.party);
+          if(a.credit&&z.start<0)continue;
           if(a.cycle!==z.cycle)continue; // personal contract stands, no carry into another cycle
           if(a.urgent || (c.inFlight!==false && z.start>=0 && !a.rescue && a.at>=z.start))urgent++;else if(a.rescue)aid++;else hunt++;
         }
@@ -107,7 +122,7 @@ function simulate(n,mode,c,reps=60,days=90,slots=1,detail=null) {
               duration.push(age/2);if(ok)cleared++;
             }
             z.result=ok?'win':'loss';z.p=ok?c.winReset:c.lossReset;
-            z.last=t+1;z.start=-1;z.ready=-1;z.cycle++;activeCount--;
+            z.last=t+1;z.start=-1;z.ready=-1;z.cycle++;z.paid.clear();activeCount--;
             if(slots===1)next=t+1+ticks(c.globalPause);
           }
         }else if(z.p>=c.entry){if(z.ready<0)z.ready=t+1}

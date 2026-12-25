@@ -16,7 +16,7 @@ The owner will recheck the simulation later. Keep sparse outcomes and the 8-play
 - It pays the base 50 gold once per account and outbreak. A failed hunt can be retried on the same paper. The 519.3 bonus stays off.
 - Servers below 8 active players per day still have no outbreak.
 - `GET /sanctuary/world/v1` gives signed-in players each region's stage, deadline, recovery state and activity in the last 24 hours. Pressure stays on the server. The web client shows it on the region map and the Quest Board. While `luna.director.cron` is off, the reply has no regions and nothing is shown.
-- The simulation gives every expedition a hunt paper. Here an account stops contributing after its first paid hunt in an outbreak, so the simulated clear rate is likely too high. Recheck it before enabling the clock.
+- The approved simulation gives every expedition a hunt paper. With the real papers, the clear rate for 10 players making one trip a day falls from 56% to 23%, mostly because the party whose arrival opens the outbreak left without its paper. Counting every boss win settled during the outbreak brings it back to 51%. That changes the approved rule 4, so it waits for the owner. [Results](../../../tools/sim/world519/README.md).
 
 ## Approved offline animation references
 

@@ -25,6 +25,10 @@ if(!selected){
  for(const n of [10,30,100])for(const minutes of [60,90,120])
   duration.push({minutes,...simulate(n,'normal',{...base,minutes},100)});
  write('duration',duration);
+ const papers=[];
+ for(const rule of ['all','board','credit'])for(const n of [8,10,20,30,100])for(const tripsPerDay of trips)
+  papers.push({papers:rule,tripsPerDay,...simulate(n,'normal',{...base,papers:rule,tripsPerDay},200)});
+ write('papers',papers);
 }
 if(process.argv.includes('--full'))for(const tripsPerDay of selected?[selected]:trips){
  const results=[];

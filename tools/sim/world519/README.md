@@ -22,6 +22,22 @@ P11 nhắm 60–75 phút trên tuyến chính. #403 không lưu thời gian từ
 5. Tính từng bước 30 phút theo thứ tự thời gian. Máy chủ chặn ở deadline cả khi bộ chạy đến muộn. Mỗi lần chạy bù tối đa 48 bước, khóa toàn cục trước khóa vùng. Nếu chạy muộn thì lần sau tiếp tục từ mốc đã lưu. Mặc định lịch luna.director.cron tắt. Lần bật đầu chỉ xử lý bước 30 phút vừa khép, không tái hiện các đợt trước khi bật.
 6. Mỗi giờ ngoài đợt tăng 0,69 × (1 − áp lực/140). Sau thắng đặt 5 và tăng ở 12% tốc độ trong 42 giờ. Sau thua đặt 40 và tăng ở 220% tốc độ trong 96 giờ hoặc tới đợt kế. Trong đợt tự giảm 18 điểm trải đều cửa sổ. Dập khi có săn thắng, đủ 3 giờ và điểm ≤55. Săn sớm giảm theo 4/S, cứu hộ 3/S, săn trong đợt 19/√S, nhân áp lực/80. Hệ số giảm dần cho từng lần săn là 1/(1+0,32 × số lần săn gần đây trong 2 giờ). Mỗi mạch tăng 0,48 × (1 − áp lực/100)/S, tối đa 4 mạch có tác động mỗi chuyến. Luật 2 Dust mỗi mạch và ngân sách 10/30/60/110 không thay đổi.
 
+## Kiểm tra lại với luật tờ săn thật (2026-12-25)
+
+Bản đã duyệt cho mọi chuyến một giấy săn. Máy chủ chỉ có một tờ xoay vòng sáu giờ và một tờ Bùng phát, mỗi tờ trả mỗi người một lần. `papers` trong simulate.js chọn luật: `all` là bản đã duyệt và vẫn là mặc định, `board` theo máy chủ, `credit` theo máy chủ nhưng mọi lần hạ boss và rút trọn vẹn được quyết toán trong đợt đều góp công, tiền không đổi. study.js ghi papers.csv. Bảng dưới là phần trăm số đợt ở Giếng được dập, 200 lần lặp.
+
+| Người | Chuyến/ngày | all | board | credit |
+|---:|---:|---:|---:|---:|
+| 8 | 1 | 44,4 | 16,1 | 40,8 |
+| 10 | 1 | 56,0 | 23,1 | 50,7 |
+| 10 | 2 | 81,5 | 57,5 | 78,2 |
+| 20 | 1 | 74,5 | 46,3 | 71,8 |
+| 30 | 1 | 68,0 | 50,4 | 52,1 |
+| 30 | 2 | 73,9 | 60,2 | 68,2 |
+| 100 | 1 | 90,5 | 86,3 | 89,2 |
+
+Dưới 30 người, đợt mở trong 90 phút sau khi có đội vào vùng. Đội đó xuất phát trước khi có tờ Bùng phát nên không góp công theo `board`. Chỉ tính thêm các chuyến xuất phát trong đợt của người đã nhận thưởng gần như không đổi kết quả khi mỗi người đi một chuyến. `credit` khác điều 4 ở trên vì không cần giấy săn, nên chờ chủ dự án quyết định. Mô phỏng vẫn giả định đội luôn nhận tờ có sẵn và không tính việc thử lại tờ xoay vòng sau khi thua cần tờ phát lại.
+
 ## Đọc CSV
 
 Mỗi lần lặp có 21 ngày làm nóng, 90 ngày đo, 42 ngày theo dõi. Cùng hạt giống cho các biến thể trong một nhóm. Trong summary.csv mỗi dòng dùng 200 lần lặp. well, temple, cave, grotto là số đợt bắt đầu ở từng vùng. closed, cleared và clear_pct đo số đợt ở Giếng bắt đầu trong kỳ và phần được dập. any_region_pct là phần trăm thời gian của cả thế giới có ít nhất một vùng Bùng phát. Tỷ số lấy trung bình khoảng yên sau thắng chia trung bình sau thua, tính theo các đợt kết thúc trong kỳ ở Giếng, kể cả thời gian chờ. Ô trống là không đủ cả hai nhóm. Mỗi chuyến cơ bản là hai người, chọn đều giữa bốn vùng, lặp lại cùng vùng. Giả định 60% số chuyến thành công và mọi đội đều có giấy, 20% lượt trước đợt là cứu hộ. Mô phỏng gộp mạch vào lúc xuất phát, máy chủ chỉ ghi khi đào xong. Mô hình chưa đo hành vi thật hoặc đoàn 7–8 người.
