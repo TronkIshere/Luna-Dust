@@ -1262,8 +1262,9 @@ final class ExpeditionSessions {
     }
 
     /** For the outbreak study: the exit towards {@code target}, or towards the nearest unseen room when it is null. */
-    synchronized String simulationStep(String session, String target) {
-        var run = sessions.get(session);
+    synchronized String simulationStep(String session, String target) { return simulationStep(sessions.get(session), target); }
+
+    static String simulationStep(Run run, String target) {
         var state = run.snapshot.exploration();
         var layout = run.layout;
         var from = new HashMap<String, String>();

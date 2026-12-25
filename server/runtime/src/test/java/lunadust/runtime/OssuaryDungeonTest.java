@@ -92,6 +92,7 @@ public final class OssuaryDungeonTest {
         new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(false);
         checkDustVeins(root);
         checkOutbreak(root);
+        CoopOssuaryTest.checkOutbreak(root);
         var generated = new OssuaryDungeonTest(root, 0, ProceduralDungeon.VERSION, 7);
         generated.pinnedVariant = 0;
         generated.complete(root, true, "medium");

@@ -50,7 +50,22 @@ Solo study with the competent simulator, 500 runs per cell, layout 0, crew level
 | Tidewarden’s Grotto | Hard | 65% | 0.0% → 1.8% | 4.0% → 10.8% | 0.0% → 0.0% |
 | Tidewarden’s Grotto | Hell | 80% | 0.0% → 5.8% | 4.8% → 18.4% | 0.0% → 0.8% |
 
-The outbreak takes no cell over its target that was under it. Easy was already over 15% without an outbreak in the Riptide Caverns and when exploring the Well. That is a balance question for #521. An early version with patrols on Easy raised the direct Well route from 14.2% to 18.6%, so Easy has none. Co-op risk was not measured. To repeat: `OssuaryDungeonTest <root> outbreak 500`.
+The outbreak takes no cell over its target that was under it. Easy was already over 15% without an outbreak in the Riptide Caverns and when exploring the Well. That is a balance question for #521. An early version with patrols on Easy raised the direct Well route from 14.2% to 18.6%, so Easy has none. To repeat: `OssuaryDungeonTest <root> outbreak 500`.
+
+Co-op study, 300 runs per cell, direct route, the same crew levels. The party moves together and a different player enters first each time. The test policy takes the first legal attack, so it plays worse than the solo simulator. The cells show the share of expeditions with at least one hero death. Every account reached a full extraction, with and without the outbreak.
+
+| Dungeon | Players | Easy | Medium | Hard | Hell |
+| --- | ---: | --- | --- | --- | --- |
+| Ossuary Well | 2 | 4.7% → 4.7% | 2.0% → 3.3% | 1.3% → 2.7% | 1.0% → 5.3% |
+| Ossuary Well | 4 | 3.3% → 3.3% | 3.3% → 5.7% | 3.0% → 3.7% | 2.0% → 7.0% |
+| Moonwatch Temple | 2 | 0.0% → 0.0% | 0.3% → 0.0% | 0.3% → 0.3% | 0.3% → 3.0% |
+| Moonwatch Temple | 4 | 0.3% → 0.3% | 0.7% → 1.3% | 0.7% → 0.3% | 0.0% → 3.0% |
+| Riptide Caverns | 2 | 6.3% → 6.3% | 3.7% → 4.3% | 2.7% → 3.7% | 3.0% → 5.0% |
+| Riptide Caverns | 4 | 18.0% → 15.7% | 11.0% → 15.0% | 11.3% → 11.7% | 10.7% → 17.3% |
+| Tidewarden’s Grotto | 2 | 0.0% → 0.3% | 0.0% → 0.0% | 0.0% → 0.0% | 0.0% → 0.0% |
+| Tidewarden’s Grotto | 4 | 1.0% → 1.0% | 0.0% → 1.0% | 0.7% → 0.7% | 0.3% → 1.3% |
+
+Easy has no patrols, so its differences are noise or the extra light cost. To repeat: `CoopOssuaryTest <root> outbreak 300`. Parties of five to eight and players who split up were not measured.
 
 ## Outbreak bonus and presentation
 
@@ -59,8 +74,7 @@ The outbreak takes no cell over its target that was under it. Easy was already o
 
 ## Still open
 
-- Co-op risk with the effects on. Only the Well was tried in a browser.
-- Boss returns: the lead-in depends on each player's own ending. The Canto journal stores that the Tidewarden fell, not how, so the ending must be recorded first. The team writes the lines.
+- Boss returns. The team writes the lines. The approved Tidewarden return depends on whether the player soothed or destroyed it, but the rules have only one outcome, a defeat. "Calm" is a skill line in the fight. Until a second outcome is designed, every player who cleared it gets the destroyed version.
 
 ## Approved offline animation references
 

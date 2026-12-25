@@ -912,6 +912,13 @@ public final class HostedCoopExpedition {
 
     public Instant bossAt() { return journey.bossAt; }
 
+    String simulationStep(long account, String target) { return ExpeditionSessions.simulationStep(player(account).run(), target); }
+
+    List<String> simulationTargets() {
+        var layout = players.values().iterator().next().run().layout;
+        return List.of(layout.objective(), layout.extraction());
+    }
+
     /** The region's state for the next decision, which the caller records with it. Explore commands carry their own. */
     public void outbreak(boolean active) {
         for (var p : players.values()) p.run().outbreak = active;
