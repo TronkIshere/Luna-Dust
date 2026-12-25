@@ -25,6 +25,7 @@ public final class QuestDeparture {
     Map<String, Object> prepare(long actor, UUID id) {
         var paper = paper(id, false);
         if ("rescue".equals(paper.terms().get("objective")) && contracts.requestedBy(actor, id)) throw unavailable();
+        if (contracts.huntTaken(actor, id)) throw unavailable();
         var crew = crew(actor);
         if (paper.party() != null && !paper.party().equals(crew.party())) throw partyRequired();
         return Map.of("paper_id", id.toString(), "route", paper.route(),

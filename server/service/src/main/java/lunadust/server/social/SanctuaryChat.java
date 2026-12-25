@@ -6,6 +6,7 @@ import lunadust.server.sanctuary.Sanctuary;
 import lunadust.server.web.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -89,6 +90,15 @@ final class SanctuaryChat {
                     .query(Long.class).single();
             return Map.of("id",Long.toString(id));
         });
+    }
+
+    /** Chat is kept 7 days, like idempotency keys (#85). A reported message stays as moderation evidence. */
+    @Scheduled(cron = "0 27 3 * * *")
+    int removeExpired() {
+        return db.sql("""
+                DELETE FROM sanctuary_messages m WHERE m.sent_at < now() - interval '7 days'
+                AND NOT EXISTS (SELECT FROM sanctuary_chat_reports r WHERE r.message_id=m.id)
+                """).update();
     }
 
     @PostMapping("/moderation")

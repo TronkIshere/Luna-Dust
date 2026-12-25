@@ -92,6 +92,17 @@ public class QuestContracts {
             """).params(paper, actor).query(Boolean.class).single();
     }
 
+    /** The hunt is reissued when its terms change. One account is paid once per watch, but a failed hunt may be retried. */
+    boolean huntTaken(long actor, UUID paper) {
+        return db.sql("""
+            SELECT EXISTS (SELECT 1 FROM quest_board_posts p
+                JOIN quest_board_posts q ON q.issue_key LIKE 'hunt:%'
+                    AND split_part(q.issue_key,':',2)=split_part(p.issue_key,':',2)
+                JOIN quest_contracts c ON c.paper_id=q.id AND c.account_id=? AND c.paid IS DISTINCT FROM 0
+                WHERE p.id=? AND p.issue_key LIKE 'hunt:%')
+            """).params(actor, paper).query(Boolean.class).single();
+    }
+
     private UUID issue(String route,Long origin,String key,int gold,int oil,boolean stirred,Instant end){
         var place=PLACES.get(route);
         boolean rescue=origin!=null;
@@ -146,6 +157,7 @@ public class QuestContracts {
         // Check the deadline after acquiring the lock. All participants share the same instant.
         var instant=db.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single();
         for(long account:players){
+            if(huntTaken(account,paper))throw unavailable();
             int count=db.sql("""
                 INSERT INTO quest_contracts(account_id,expedition_id,paper_id,route,objective,amount,tier,departed_at)
                 SELECT ?,?,id,subject_id,terms->>'objective',(terms->>'reward')::int,?,?
