@@ -172,7 +172,7 @@ func _perform(path: String) -> void:
 	if result.get("status", 0) in [200, 201]:
 		await _refresh()
 		if is_inside_tree() and path == "/rescue":
-			_status.text = "Đã đăng tin cứu hộ." if Localization.language() == "vi" else "Rescue request posted."
+			_status.text = "ui.quest_board.rescue_posted"
 		if is_inside_tree() and path == "/parties":
 			_status.text = "ui.quest_board.party_created"
 	else:

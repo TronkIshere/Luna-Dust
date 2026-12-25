@@ -39,7 +39,9 @@ if (command === "post") {
 } else if (command === "watch") {
   const key = await attestationKey();
   let [after = "0", waitFor] = args;
-  for (let attempt = 0; attempt < 30; attempt++) {
+  // Exits by finishing: process.exit() right after fetch aborts Node 24 on Windows (libuv async.c assertion).
+  let done = false;
+  for (let attempt = 0; attempt < 30 && !done; attempt++) {
     const { events } = await call("GET", `/integrations/v1/public/settlements?after=${after}`);
     let seen = false;
     for (const envelope of events) {
@@ -49,10 +51,10 @@ if (command === "post") {
       if (String(event.order.id) === waitFor) seen = true;
       after = String(event.event_id);
     }
-    if (!waitFor || seen) process.exit(0);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    done = !waitFor || seen;
+    if (!done) await new Promise((resolve) => setTimeout(resolve, 1000));
   }
-  throw new Error(`no settlement for order ${waitFor}`);
+  if (!done) throw new Error(`no settlement for order ${waitFor}`);
 } else {
   console.error("usage: guild-order-bot.mjs post <item> <quantity> <price_minor> | watch [after] [order-id]");
   process.exit(2);
