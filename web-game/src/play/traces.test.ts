@@ -47,7 +47,10 @@ describe('Canto I observations', () => {
     expect(signs('hall', 'b1', true)).toBeUndefined();
     for (const [name, item] of Object.entries(archive.traces)) {
       const id = 'family' in item ? 'canto1:boss.' + item.art + '.intro' : 'canto1:dlg.' + name + '.' + item.quote;
-      for (const locale of [vi, en]) expect(Object.hasOwn(locale.strings, id)).toBe(true);
+      for (const locale of [vi, en]) {
+        expect(Object.hasOwn(locale.strings, id)).toBe(true);
+        if ('family' in item) expect(Object.hasOwn(locale.strings, id.replace('.intro', '.return'))).toBe(true);
+      }
     }
   });
 });

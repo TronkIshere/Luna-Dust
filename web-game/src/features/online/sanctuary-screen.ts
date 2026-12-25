@@ -147,7 +147,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const stories = h('div', {});
   let streetNotes: ReturnType<typeof fieldNotes> | undefined;
   function showStories(owner: string) {
-    streetNotes ??= fieldNotes(owner, signal);
+    streetNotes ??= fieldNotes(owner, signal, journal.cleared);
     stories.replaceChildren(streetNotes.town(), streetNotes.journal());
   }
   const memorial = h('button', { id: 'open-legacy', click: () => openLegacy(api, signal, roster) }, legacyLabel());

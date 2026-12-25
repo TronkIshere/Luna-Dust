@@ -72,9 +72,12 @@ Easy has no patrols, so its differences are noise or the extra light cost. To re
 - 519.3: a boss that falls inside the outbreak window, followed by a full extraction, pays 25 gold once per account and outbreak. The kill time decides, not the turn-in. It works in all four regions and needs no paper. V45 stores the claims.
 - During a run the web client warms the dungeon colours by stage and adds a quiet whisper bed. This needs no setting and changes no rule.
 
+## Boss returns
+
+An online player who cleared a boss in the story gets its return line instead of the intro, once per device. The IDs are `canto1:boss.<boss>.return` in both Canto I string tables. A missing line falls back to the intro. The four lines were drafted by Claude and approved for the game by @mingbugsman on 2026-12-25. The narrative team may replace them. Each one answers the line shown at the earlier defeat. The Tidewarden line is for a player who destroyed it.
+
 ## Still open
 
-- Boss returns: the text. An online player who cleared a boss in the story gets its return line instead of the intro, once per device, as soon as the line exists. The team writes these IDs in `game/i18n/canto1.en.json` and `canto1.vi.json`: `canto1:boss.root_mother.return`, `canto1:boss.moonwatch_beast.return`, `canto1:boss.tide_eye_matriarch.return` and `canto1:boss.tidewarden.return`. Until then the intro stays. The Tidewarden line is the memory kept in the Dust, for a player who destroyed it.
 - The stilled Tidewarden. [CANTO_I_PLAN](../../canon/CANTO_I_PLAN.md) §6 defines it: a Calm heart for two rounds in a row ends the fight as "stilled", with the same reward as a kill, and the Chronicle records which. The line `canto1:boss.tidewarden.stilled` and the flag `FLAG_TIDEWARDEN_STILLED` exist, but the rules never end the fight that way: in the last phase two calm rounds only trigger Quiet Heart. When it is built, players who stilled it need a second return line.
 
 ## Approved offline animation references
