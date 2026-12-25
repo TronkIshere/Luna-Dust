@@ -16,12 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 class WorldStatusController {
     private final JdbcClient db;
     private final boolean running;
-    private final boolean effects;
+    private final WorldCycles cycles;
 
     WorldStatusController(JdbcClient db, @Value("${luna.director.cron:-}") String cron,
-                          @Value("${luna.director.effects:false}") boolean effects) {
+                          WorldCycles cycles) {
         this.db = db;
-        this.effects = effects;
+        this.cycles = cycles;
         running = !"-".equals(cron);
     }
 
@@ -43,8 +43,7 @@ class WorldStatusController {
                     SELECT 1 FROM settlements s WHERE s.account_id=d.account_id AND s.expedition_id=d.expedition_id)
                 ORDER BY d.departed_at DESC LIMIT 1
                 """).param(account).query(String.class).optional().orElse("");
-        // 08A: only the Ossuary Well reacts during a run until the pilot is accepted.
-        return WorldCycles.PILOT.equals(route) ? regions().stream().filter(r -> route.equals(r.get("route"))).toList() : List.of();
+        return regions().stream().filter(r -> route.equals(r.get("route"))).toList();
     }
 
     List<Map<String,Object>> regions() {
@@ -66,7 +65,7 @@ class WorldStatusController {
                     row.put("deadline", deadline == null ? null : deadline.toInstant().toString());
                     row.put("recovery", r.getString("recovery"));
                     // Whether the outbreak changes the rules of a run there, so the client can say so.
-                    row.put("effects", effects && deadline != null && WorldCycles.PILOT.equals(row.get("route")));
+                    row.put("effects", deadline != null && cycles.reacts((String) row.get("route")));
                     row.put("veins", r.getInt("veins"));
                     row.put("victories", r.getInt("victories"));
                     return (Map<String,Object>) row;

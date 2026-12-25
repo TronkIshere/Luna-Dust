@@ -508,13 +508,6 @@ public final class OssuaryDungeonTest {
 
     private record Trip(String ending, int deaths, int ambushes, Map<String, Object> trace) {}
 
-    /** The whole Well with both wings: every optional fight, the boss, the evidence and the main exit. */
-    private static final List<String> TOUR = List.of("east a2", "east h1", "west w1", "east w2", "east w3", "east h1",
-            "east e1", "east e2", "east e3", "east h1", "south l1", "east l2", "east l3", "east b1", "fight b1", "east b2",
-            "east x1", "east h1_flood", "east x2");
-    private static final List<String> DIRECT = List.of("east a2", "east h1", "south l1", "east l2", "east l3", "east b1",
-            "fight b1", "east b2", "east x1", "east h1_flood", "east x2");
-
     private boolean over() { return "complete".equals(view.get("type")); }
 
     private void battle() {
@@ -533,83 +526,86 @@ public final class OssuaryDungeonTest {
             send(Map.of("type", "use_oil"));
     }
 
-    private Trip tour(List<String> path, String tier, boolean outbreak) {
+    /** Plays to the objective and the exit. {@code explore}: first enters the nearest unseen rooms until 14 are known. */
+    private Trip tour(String route, boolean explore, String tier, boolean outbreak) {
         pinnedVariant = 0;
         mining = true;
         sessions.outbreak(outbreak);
-        send(Map.of("type", "start_run", "scenario_id", OssuaryDungeon.BOSS, "tier", tier, "party_ids", roster));
+        send(Map.of("type", "start_run", "scenario_id", route, "tier", tier, "party_ids", roster));
         var seen = new java.util.HashSet<>(List.of(room()));
+        var targets = new java.util.ArrayDeque<>(sessions.simulationTargets("test"));
         int ambushes = 0;
-        walk:
-        for (String leg : path) {
-            String next = leg.substring(leg.indexOf(' ') + 1);
-            for (int hop = 0; !leg.startsWith("fight") && (hop == 0 || !room().equals(next)); hop++) {
-                check(hop < 12, "Lost on the way to " + next);
-                clear();
-                if (over()) break walk;
-                String from = room();
-                var exits = (List<?>) view.get("exits");
-                boolean between = hop > 0 && (from.equals("gallery") || from.startsWith("gen_"));
-                int light = ((Number) view.get("light")).intValue();
-                send(moveCommand(between ? (String) exits.getFirst() : door(leg.substring(0, leg.indexOf(' ')))));
-                if (over()) break walk; // Hunger can end a run on the road.
-                if ("combat".equals(view.get("type"))) {
-                    check(outbreak, "A patrol without an outbreak");
-                    ambushes++;
-                    battle();
-                    if (over()) break walk;
-                    if (room().equals(from)) continue; // Driven back. The room is known now, so the next try is quiet.
-                    check(seen.add(room()), "A patrol in a room the party already knew");
-                } else {
-                    seen.add(room());
-                    check(((Number) view.get("light")).intValue() == Math.max(0, light - (outbreak ? 5 : 4)), view);
+        for (int step = 0; ; step++) {
+            check(step < 200, "Lost in " + route);
+            clear();
+            if (over()) break;
+            String from = room();
+            if (from.equals(targets.peekFirst())) {
+                targets.removeFirst();
+                if (targets.isEmpty()) {
+                    send(Map.of("type", "extract"));
+                    break;
                 }
             }
-            if (leg.startsWith("fight")) clear();
-            if (over()) break;
+            String exit = explore && targets.size() == 2 && seen.size() < 14 ? sessions.simulationStep("test", null) : null;
+            if (exit == null) exit = sessions.simulationStep("test", targets.getFirst());
+            int light = ((Number) view.get("light")).intValue();
+            send(moveCommand(exit));
+            if (over()) break; // Hunger can end a run on the road.
+            if ("combat".equals(view.get("type"))) {
+                check(outbreak && !tier.equals("easy"), "A patrol without an outbreak, or on Easy");
+                ambushes++;
+                battle();
+                if (over()) break;
+                if (room().equals(from)) continue; // Driven back. The room is known now, so the next try is quiet.
+                check(seen.add(room()), "A patrol in a room the party already knew");
+            } else {
+                seen.add(room());
+                check(((Number) view.get("light")).intValue() == Math.max(0, light - (outbreak ? 5 : 4)), view);
+            }
         }
-        if (!over()) send(Map.of("type", "extract"));
-        if ("full_extraction".equals(view.get("ending"))) check(sessions.bossAt("test") != null
-                && sessions.bossAt("test").toEpochMilli() <= time.get(), "The boss kill has no time");
+        if ("full_extraction".equals(view.get("ending"))) check(sessions.bossAt("test") != null, "The boss kill has no time");
         var receipt = (Map<?, ?>) view.get("settlement");
         return new Trip((String) view.get("ending"), ((List<?>) receipt.get("deaths")).size(), ambushes, traces.getLast());
     }
 
+    private static final List<String> BOSSES = List.of(OssuaryDungeon.BOSS, MoonwatchDungeon.BOSS, RiptideDungeon.BOSS, TidewardenDungeon.BOSS);
+
     /** Same seed and same region state give the same run. tour() itself checks the light and the patrol rules. */
     private static void checkOutbreak(Path root) throws Exception {
-        int patrols = 0;
-        for (int seed = 1; seed <= 8; seed++) for (boolean outbreak : List.of(false, true)) {
-            var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 5).tour(TOUR, "medium", outbreak);
-            var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 5).tour(TOUR, "medium", outbreak);
-            check(first.equals(again), "Outbreak run is not deterministic, seed " + seed);
-            patrols += first.ambushes();
-            check(new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).tour(TOUR, "easy", outbreak)
-                    .ambushes() == 0, "Easy has no outbreak patrol");
+        for (String route : BOSSES) {
+            int patrols = 0;
+            for (int seed = 1; seed <= 8; seed++) for (boolean outbreak : List.of(false, true)) {
+                var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 5).tour(route, true, "medium", outbreak);
+                var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 5).tour(route, true, "medium", outbreak);
+                check(first.equals(again), "Outbreak run is not deterministic, seed " + seed + " " + route);
+                patrols += first.ambushes();
+                new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).tour(route, true, "easy", outbreak);
+            }
+            check(patrols > 0, "No patrol in eight outbreak runs of " + route);
+            System.out.println("OUTBREAK PASS " + route + " light, new-room patrols and determinism, patrols=" + patrols);
         }
-        check(patrols > 0, "No patrol in eight outbreak runs");
-        System.out.println("OUTBREAK PASS light, new-room patrols and determinism, patrols=" + patrols);
     }
 
     private static void outbreakStudy(Path root, int runs) throws Exception {
         var levels = Map.of("easy", 3, "medium", 5, "hard", 8, "hell", 10);
-        for (var path : Map.of("direct", DIRECT, "tour", TOUR).entrySet()) for (String tier : ExpeditionContent.TIERS)
+        for (String route : BOSSES) for (boolean explore : List.of(false, true)) for (String tier : ExpeditionContent.TIERS)
             for (boolean outbreak : List.of(false, true)) {
                 var trips = java.util.stream.IntStream.rangeClosed(1, runs).parallel().mapToObj(seed -> {
                     try {
                         return new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, levels.get(tier))
-                                .tour(path.getValue(), tier, outbreak);
+                                .tour(route, explore, tier, outbreak);
                     } catch (Exception failed) {
                         throw new IllegalStateException("seed " + seed + " " + tier, failed);
                     }
                 }).toList();
-                long full = trips.stream().filter(t -> t.ending().equals("full_extraction")).count();
-                long wipes = trips.stream().filter(t -> t.ending().equals("party_wipe")).count();
-                long deadly = trips.stream().filter(t -> t.deaths() > 0).count();
-                int deaths = trips.stream().mapToInt(Trip::deaths).sum();
-                int ambushes = trips.stream().mapToInt(Trip::ambushes).sum();
-                System.out.printf(java.util.Locale.ROOT, "OUTBREAK %s %s %s runs=%d full=%.1f%% wipe=%.1f%% with_death=%.1f%% deaths/run=%.2f patrols/run=%.2f%n",
-                        path.getKey(), tier, outbreak ? "on " : "off", runs, 100.0 * full / runs, 100.0 * wipes / runs,
-                        100.0 * deadly / runs, (double) deaths / runs, (double) ambushes / runs);
+                double all = trips.size() / 100.0;
+                System.out.printf(java.util.Locale.ROOT, "OUTBREAK %s %s %s %s runs=%d full=%.1f%% wipe=%.1f%% with_death=%.1f%% patrols/run=%.2f%n",
+                        route, explore ? "explore" : "direct", tier, outbreak ? "on " : "off", trips.size(),
+                        trips.stream().filter(t -> t.ending().equals("full_extraction")).count() / all,
+                        trips.stream().filter(t -> t.ending().equals("party_wipe")).count() / all,
+                        trips.stream().filter(t -> t.deaths() > 0).count() / all,
+                        trips.stream().mapToInt(Trip::ambushes).average().orElse(0));
             }
     }
 

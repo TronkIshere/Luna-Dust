@@ -1261,6 +1261,45 @@ final class ExpeditionSessions {
                 .filter(exit -> exit.getValue().equals(next)).map(Map.Entry::getKey).findFirst().orElseThrow();
     }
 
+    /** For the outbreak study: the exit towards {@code target}, or towards the nearest unseen room when it is null. */
+    synchronized String simulationStep(String session, String target) {
+        var run = sessions.get(session);
+        var state = run.snapshot.exploration();
+        var layout = run.layout;
+        var from = new HashMap<String, String>();
+        var queue = new java.util.ArrayDeque<>(List.of(state.roomId()));
+        from.put(state.roomId(), null);
+        while (!queue.isEmpty()) {
+            String room = queue.removeFirst();
+            boolean found = target == null ? !state.visited().contains(room) && !room.equals(layout.extraction()) : room.equals(target);
+            if (found && from.get(room) != null) {
+                String step = room;
+                while (!from.get(step).equals(state.roomId())) step = from.get(step);
+                String next = step;
+                return run.visibleExits(state, run.embarkedAt).entrySet().stream().filter(exit -> exit.getValue().equals(next))
+                        .map(Map.Entry::getKey).findFirst().orElseThrow();
+            }
+            // Exploring stops short of the boss, so the last leg is the same for both study paths.
+            if (target == null && run.route.boss().equals(encounterIn(run, room))) continue;
+            var exits = room.equals(state.roomId()) ? run.visibleExits(state, run.embarkedAt) : layout.exitsByRoom().get(room);
+            for (String next : exits.values()) if (!from.containsKey(next)) {
+                if (target == null && run.route.boss().equals(encounterIn(run, next))) continue;
+                from.put(next, room);
+                queue.add(next);
+            }
+        }
+        return null;
+    }
+
+    private static String encounterIn(Run run, String room) {
+        return run.route.features().get(room) instanceof Exploration.Encounter encounter ? encounter.id() : null;
+    }
+
+    synchronized List<String> simulationTargets(String session) {
+        var layout = sessions.get(session).layout;
+        return List.of(layout.objective(), layout.extraction());
+    }
+
     private static List<Map<String, Object>> packView(List<Exploration.PackItem> pack) {
         return pack.stream().map(item -> item.kind() == Exploration.ItemKind.MINERAL
                 ? Map.<String, Object>of("id", item.id(), "kind", token(item.kind()), "quantity", item.quantity())

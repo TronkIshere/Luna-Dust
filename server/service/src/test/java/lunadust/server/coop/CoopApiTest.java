@@ -31,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"luna.test-endpoints=true", "luna.coop.fixture-seed=417", "luna.market.enabled=true",
-                "luna.market.mineral-lock-seconds=0", "luna.director.effects=true"})
+                "luna.market.mineral-lock-seconds=0", "luna.director.effects=canto1:root_mother"})
 @Import(TestDatabase.class)
 class CoopApiTest {
     @Value("${local.server.port}") int port;

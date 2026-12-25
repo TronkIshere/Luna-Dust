@@ -117,7 +117,7 @@ class WorldCyclesTest {
         var cursor = cycles.current(WELL);
         assertEquals(1,cursor.revision());
         assertEquals("rescue",db.sql("SELECT kind FROM world_inputs").query(String.class).single());
-        var reloaded = new WorldCycles(db,false);
+        var reloaded = new WorldCycles(db,java.util.Set.of());
         assertEquals(cursor,tx.execute(status -> reloaded.current(WELL)));
         assertTrue(checkpoint(WELL,cursor.id(),1,80));
         cycles.pin(WELL,List.of(a),"late",null);
@@ -302,8 +302,20 @@ class WorldCyclesTest {
     }
 
     @Test
+    void effectsAreSwitchedPerRoute() throws Exception {
+        var onlyTemple = new WorldCycles(db,java.util.Set.of(TEMPLE,"canto1:tidewarden"));
+        cycles.pin(WELL,List.of(a),"well",null);
+        cycles.pin(TEMPLE,List.of(b),"temple",null);
+        assertTrue(checkpoint(TEMPLE,cycles.current(TEMPLE).id(),0,80));
+        assertTrue(onlyTemple.stirs(b,"temple"));
+        assertFalse(onlyTemple.stirs(a,"well"));
+        assertFalse(new WorldCycles(db,java.util.Set.of(WELL)).stirs(b,"temple"));
+    }
+
+    @Test
     void partyMembersInARunReadTheSameRegionStateInOrder() {
         cycles.pin(WELL,List.of(a,b),"together",77L);
+        cycles.current(TEMPLE);
         long id = cycles.current(WELL).id();
         assertEquals(status.during(a),status.during(b));
         assertTrue(checkpoint(WELL,id,0,60));
@@ -315,7 +327,10 @@ class WorldCyclesTest {
         long c = player();
         assertTrue(status.during(c).isEmpty()); // Not on a run.
         cycles.pin(TEMPLE,List.of(c),"elsewhere",null);
-        assertTrue(status.during(c).isEmpty()); // Outside the pilot region.
+        assertEquals(TEMPLE,status.during(c).getFirst().get("route"));
+        assertEquals(false,status.during(c).getFirst().get("effects"));
+        assertFalse(cycles.stirs(c,"elsewhere")); // No route is listed.
+        assertThrows(IllegalArgumentException.class,() -> new WorldCycles(db,java.util.Set.of("canto1:unknown")));
     }
 
     private static final java.time.OffsetDateTime NOON = java.time.OffsetDateTime.parse("2026-12-19T12:00:00+07:00");

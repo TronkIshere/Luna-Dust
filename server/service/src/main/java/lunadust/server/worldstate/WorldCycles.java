@@ -18,14 +18,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorldCycles {
     static final Set<String> ROUTES = Set.of("canto1:root_mother", "canto1:moonwatch_beast",
             "canto1:tide_eye_matriarch", "canto1:tidewarden");
-    static final String PILOT = "canto1:root_mother";
     private final JdbcClient db;
     private final String settings;
-    private final boolean effects;
+    private final Set<String> effects;
 
-    public WorldCycles(JdbcClient db, @Value("${luna.director.effects:false}") boolean effects) throws IOException {
+    public WorldCycles(JdbcClient db, @Value("${luna.director.effects:}") Set<String> effects) throws IOException {
+        if (!ROUTES.containsAll(effects)) throw new IllegalArgumentException("Unknown route in luna.director.effects");
         this.db = db;
-        this.effects = effects;
+        this.effects = Set.copyOf(effects);
         settings = new ClassPathResource("director/trial.json").getContentAsString(StandardCharsets.UTF_8);
     }
 
@@ -127,13 +127,16 @@ public class WorldCycles {
                 """).params(BONUS,at,account,session,at,at,at).update() * BONUS;
     }
 
-    /** 08A pilot: whether an outbreak changes the rules of this run's next command. Off unless luna.director.effects is set. */
+    /** Whether an outbreak changes the rules of runs on this route. luna.director.effects lists the routes; none by default. */
+    boolean reacts(String route) { return effects.contains(route); }
+
+    /** Whether an outbreak changes the rules of this run's next command. */
     public boolean stirs(long account, String session) {
-        return effects && db.sql("""
+        return !effects.isEmpty() && db.sql("""
                 SELECT EXISTS (SELECT 1 FROM world_departures d JOIN world_cycles w ON w.route=d.route
-                WHERE d.account_id=? AND d.expedition_id=? AND d.route=? AND w.closed_at IS NULL
+                WHERE d.account_id=? AND d.expedition_id=? AND d.route=ANY(string_to_array(?,',')) AND w.closed_at IS NULL
                   AND w.outbreak_at IS NOT NULL AND w.deadline > clock_timestamp())
-                """).params(account,session,PILOT).query(Boolean.class).single();
+                """).params(account,session,String.join(",",effects)).query(Boolean.class).single();
     }
 
     private void recordInput(long account, String session, String kind, String source) {
