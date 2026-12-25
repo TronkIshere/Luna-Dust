@@ -137,8 +137,8 @@ export function watchRegion(api: ApiClient, line: HTMLElement, signal: AbortSign
           : `${place}: ${stageName(next.stage)}`;
         if (next.effects)
           line.textContent += tr(
-            ' Đèn hao thêm mỗi bước. Có thể gặp tuần tra ở phòng chưa vào.',
-            ' The lantern burns faster. Patrols may wait in rooms you have not entered.',
+            ' Đèn hao thêm mỗi bước. Trừ độ Dễ, có thể gặp tuần tra ở phòng chưa vào.',
+            ' The lantern burns faster. Above Easy, patrols may wait in rooms you have not entered.',
           );
         line.dataset['stage'] = String(next.stage);
         if (shown) audio().play('exploration/e12-light-drop.wav', -10);

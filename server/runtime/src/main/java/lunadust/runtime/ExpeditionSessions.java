@@ -1392,10 +1392,10 @@ final class ExpeditionSessions {
         /** Rooms any member of the party has entered. Empty for a solo run, which has its own list. */
         Set<String> partyVisited = Set.of();
 
-        /** Only a room nobody has entered, without an encounter, objective or exit, can hide the extra patrol. */
+        /** Only a room nobody has entered, without an encounter, objective or exit, can hide the extra patrol. Never on Easy. */
         boolean patrolWaits(Exploration.State entered) {
             String room = entered.roomId();
-            return outbreak && route != null && route.formations().containsKey(OssuaryDungeon.PATROL) && snapshot.ossuary() == null
+            return outbreak && !tier.id().equals("easy") && route != null && route.formations().containsKey(OssuaryDungeon.PATROL) && snapshot.ossuary() == null
                     && entered.pendingEncounter() == null && entered.ending() == null && engine.encounterId(entered) == null
                     && !snapshot.exploration().visited().contains(room) && !partyVisited.contains(room)
                     && !room.equals(layout.objective()) && !room.equals(layout.extraction()) && !sharedCamp(room)

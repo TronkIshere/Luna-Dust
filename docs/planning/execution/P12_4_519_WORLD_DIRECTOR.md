@@ -24,7 +24,7 @@ The owner will recheck the simulation later. Keep sparse outcomes and the 8-play
 `luna.director.effects` is off by default. When it is on, an outbreak in the Ossuary Well has two effects on solo and co-op runs there:
 
 - Each move costs 1 more light.
-- A room that nobody in the party has entered has a 15% chance of a patrol. Rooms with an encounter, the camps, the objective and the exit are excluded. The opening is normal, not a surprise.
+- On Medium, Hard and Hell, a room that nobody in the party has entered has a 15% chance of a patrol. Easy has no extra patrol. Rooms with an encounter, the camps, the objective and the exit are excluded. The opening is normal, not a surprise.
 
 Fights already under way, the boss, gold, Dust, the objective and the layout do not change. The region state is recorded with each command, so a replay after the outbreak gives the same run.
 
@@ -32,12 +32,12 @@ Solo study with the competent simulator, 500 runs per cell, layout 0, crew level
 
 | Tier | Target | Direct route | Both wings | Wipes, both wings |
 | --- | ---: | --- | --- | --- |
-| Easy | 15% | 14.2% → 18.6% | 28.4% → 38.8% | 0.4% → 2.2% |
+| Easy | 15% | 14.2% → 14.2% | 28.4% → 28.8% | 0.4% → 0.8% |
 | Medium | 40% | 8.4% → 16.2% | 17.4% → 24.8% | 0.4% → 1.8% |
 | Hard | 65% | 6.0% → 12.4% | 22.0% → 27.8% | 0.0% → 2.0% |
 | Hell | 80% | 6.2% → 12.0% | 19.4% → 41.8% | 0.0% → 5.2% |
 
-Easy is above its target on the longer route even without the outbreak, and the outbreak also takes the direct route over it. Decide the Easy values before enabling the effects. Co-op risk was not measured. To repeat: `OssuaryDungeonTest <root> outbreak 500`.
+Easy is above its target on the longer route even without the outbreak, which is a separate balance question for #521. With patrols it rose to 18.6% and 38.8%, so they were removed there. Co-op risk was not measured. To repeat: `OssuaryDungeonTest <root> outbreak 500`.
 
 ## Approved offline animation references
 

@@ -577,10 +577,12 @@ public final class OssuaryDungeonTest {
     private static void checkOutbreak(Path root) throws Exception {
         int patrols = 0;
         for (int seed = 1; seed <= 8; seed++) for (boolean outbreak : List.of(false, true)) {
-            var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).tour(TOUR, "easy", outbreak);
-            var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).tour(TOUR, "easy", outbreak);
+            var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 5).tour(TOUR, "medium", outbreak);
+            var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 5).tour(TOUR, "medium", outbreak);
             check(first.equals(again), "Outbreak run is not deterministic, seed " + seed);
             patrols += first.ambushes();
+            check(new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).tour(TOUR, "easy", outbreak)
+                    .ambushes() == 0, "Easy has no outbreak patrol");
         }
         check(patrols > 0, "No patrol in eight outbreak runs");
         System.out.println("OUTBREAK PASS light, new-room patrols and determinism, patrols=" + patrols);
