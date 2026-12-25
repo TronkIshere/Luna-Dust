@@ -88,10 +88,17 @@ class QuestEnrollmentApiTest {
         String party = id(status(201,send(leader,"POST",BOARD+"/parties",null)));
         String post = recruitment(leader,party);
         String paperwork = BOARD+"/posts/"+post+"/applications";
+        for (int seat = 2; seat <= 7; seat++) {
+            var candidate = player(false);
+            String request = id(status(201,send(candidate,"POST",paperwork,null)));
+            status(200,action(leader,request,"approve"));
+            status(200,action(candidate,request,"confirm"));
+        }
+        assertEquals(7,countMembers(party));
         String a = id(status(201,send(first,"POST",paperwork,null)));
         String b = id(status(201,send(second,"POST",paperwork,null)));
         assertEquals(1, ((List<?>) read(status(200,send(first,"GET",paperwork,null)),"$.applications")).size());
-        assertEquals(2, ((List<?>) read(status(200,send(leader,"GET",paperwork,null)),"$.applications")).size());
+        assertEquals(8, ((List<?>) read(status(200,send(leader,"GET",paperwork,null)),"$.applications")).size());
         status(404, action(guest,a,"approve"));
         String invite = invite(leader,guest);
         var approveFirst = CompletableFuture.supplyAsync(() -> action(leader,a,"approve"));
@@ -104,6 +111,7 @@ class QuestEnrollmentApiTest {
         var holder = aHeld ? first : second;
         var next = aHeld ? second : first;
         assertEquals("held",state(aHeld ? result : approveSecond));
+        assertEquals("full",read(status(200,send(next,"GET",BOARD+"/applications",null)),"$.applications[0].status"));
         var reconnect = status(200, send(holder,"GET",BOARD+"/applications",null));
         assertEquals("held",read(reconnect,"$.applications[0].status"));
         Instant due = Instant.parse(read(reconnect,"$.applications[0].deadline_at"));
@@ -121,7 +129,7 @@ class QuestEnrollmentApiTest {
         var accepted = status(200,send(next,"POST",BOARD+"/applications/"+pending+"/confirm",null,confirmation));
         assertEquals(accepted.body(),status(200,send(next,"POST",BOARD+"/applications/"+pending+"/confirm",null,confirmation)).body());
         assertEquals("confirmed",state(accepted));
-        assertEquals(2,countMembers(party));
+        assertEquals(8,countMembers(party));
         status(409,send(guest,"POST","/sanctuary/invitations/"+invite+"/accept",null));
         status(200,send(leader,"POST","/parties/current/leave",null));
         assertEquals(0,countMembers(party));

@@ -5,3 +5,9 @@ public/generated
 package-lock.json
 node_modules
 rules/target
+
+src/render/world.json
+src/render/wind.json
+src/render/ripple.json
+src/render/grips.json
+src/render/roster.json

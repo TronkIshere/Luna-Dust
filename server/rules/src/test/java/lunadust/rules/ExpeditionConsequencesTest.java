@@ -104,7 +104,7 @@ public final class ExpeditionConsequencesTest {
 
     private static void verifyWipe(Home home, Run run) {
         var annihilated = recordDeath(run, "ada", "hunger", "room-8", null);
-        var result = settle(home, annihilated, PARTY_WIPE, List.of(RATION, RELIC, RATION, RECOVERED), List.of());
+        var result = settle(home, annihilated, PARTY_WIPE, List.of(RATION, RELIC, RATION, RECOVERED), List.of(), 110);
         var receipt = result.receipt();
         require(result.applied() && receipt.week() == 7 && receipt.lunaDustGained() == 0 && receipt.lunaDust() == 12,
                 "wipe advances Week without reward");

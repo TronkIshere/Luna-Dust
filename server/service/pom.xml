@@ -89,6 +89,18 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <resource>
+                <directory>${project.basedir}/../../game/assets/maps</directory>
+                <includes>
+                    <include>ossuary_well.json</include>
+                    <include>moonwatch_temple.json</include>
+                    <include>riptide_caverns.json</include>
+                    <include>tidewarden_grotto.json</include>
+                </includes>
+            </resource>
+        </resources>
         <finalName>luna-dust-service</finalName>
         <plugins>
             <plugin>

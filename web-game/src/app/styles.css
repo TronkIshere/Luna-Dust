@@ -1,3 +1,15 @@
+@font-face {
+  font-family: Dust;
+  src: url('../../../game/assets/fonts/luna_dust_pixel_regular.ttf');
+}
+@font-face {
+  font-family: DustTitle;
+  src: url('../../../game/assets/fonts/luna_dust_title_regular.ttf');
+}
+@font-face {
+  font-family: Viet;
+  src: url('../../../game/assets/fonts/be_vietnam_pro_regular.ttf');
+}
 /* The hidden attribute wins over any display rule below. */
 [hidden] {
   display: none !important;
@@ -165,21 +177,6 @@ select:focus-visible {
 .stress[data-tier='4'] {
   color: #ff9d9b;
 }
-.expedition .chart {
-  display: grid;
-  gap: 2px;
-  max-width: 14rem;
-}
-.expedition .chart .room {
-  aspect-ratio: 1;
-  border: 1px solid var(--edge);
-}
-.expedition .chart .visited {
-  background: var(--edge);
-}
-.expedition .chart .here {
-  background: #d9a441;
-}
 .expedition .pack ol {
   display: flex;
   flex-wrap: wrap;
@@ -195,39 +192,6 @@ select:focus-visible {
 }
 .expedition .scene {
   min-width: 0;
-}
-.expedition .field {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.expedition .side {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-}
-.expedition .unit .card {
-  display: grid;
-  gap: 0.1rem;
-  min-width: 6.5rem;
-  padding: 0.3rem;
-  border: 1px solid var(--edge);
-  font-size: 0.8rem;
-}
-.expedition .unit.active .card {
-  border-color: #d9a441;
-}
-.expedition .unit.dead {
-  opacity: 0.4;
-}
-.expedition .unit.last-breath .card,
-.expedition .unit.hit .card {
-  border-color: #ff9d9b;
-}
-.expedition .intent {
-  color: #ff9d9b;
 }
 .expedition .light[data-band='dark'],
 .expedition .light[data-band='pitch'] {
@@ -302,7 +266,8 @@ select:focus-visible {
 }
 .online .street {
   width: 100%;
-  aspect-ratio: 384 / 224;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
   border: 1px solid currentColor;
 }
 .online .players {
@@ -316,6 +281,16 @@ select:focus-visible {
   gap: 0.5rem;
   align-items: center;
   flex-wrap: wrap;
+}
+.online .roster-pick {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid #51493b;
+}
+.online .roster-pick label:last-child {
+  color: #d6b97b;
 }
 .online .coop-ready label {
   display: block;
@@ -413,32 +388,6 @@ select:focus-visible {
 .hub .muted {
   opacity: 0.75;
 }
-/* The expedition notebook (#450 R17) */
-.expedition .notebook {
-  position: absolute;
-  inset: 5% 10% auto;
-  z-index: 4;
-  max-height: 90%;
-  overflow: auto;
-}
-.notebook .tabs {
-  display: flex;
-  gap: 0.25rem;
-  flex-wrap: wrap;
-}
-.notebook [role='tab'][aria-selected='true'] {
-  outline: 2px solid var(--accent);
-}
-.notebook .stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(8rem, 1fr));
-  gap: 0.25rem 1rem;
-}
-.notebook .stat {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
 /* The region map (#450 R31) */
 .region-map {
   position: fixed;
@@ -455,62 +404,17 @@ select:focus-visible {
   width: min(100%, calc(580px * var(--scale, 3) / 2));
   height: auto;
 }
-.notebook {
-  background: #14131a;
-  box-shadow: 0 0 0 100vmax #050505b0;
-}
-.notebook .row,
 .onboarding .row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
-.notebook .row h3 {
-  margin: 0;
-}
 /* Quest Board (#450 R26/R27) and the town services */
-.quest-board {
-  position: fixed;
-  inset: 3% 6%;
-  z-index: 24;
-  overflow: auto;
-  background: #33251e;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.quest-board .row,
 .service .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-}
-.quest-board .papers {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(10rem, 1fr));
-  gap: 0.5rem;
-}
-.quest-board .paper {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
-  min-height: 5rem;
-  background: #dfc59a;
-  color: #39271c;
-  text-align: left;
-}
-.quest-board .paper-bounty {
-  background: #d8ab8b;
-}
-.quest-board .paper-event {
-  background: #cbd0a8;
-}
-.quest-board dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.2rem 1rem;
 }
 .service .lot {
   border-top: 1px solid #503b2c;
@@ -518,4 +422,92 @@ select:focus-visible {
 }
 .service .short {
   color: #dfab80;
+}
+
+.canto-map canvas {
+  width: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.campaign .canto-map {
+  margin: auto;
+  width: min(100%, 177.7778vh);
+}
+.campaign .region-open {
+  position: absolute;
+  right: 1rem;
+  top: 0.5rem;
+}
+.campaign #nearby {
+  position: absolute;
+  top: 3rem;
+  right: 1rem;
+  text-shadow: 1px 1px black;
+  list-style: none;
+}
+.campaign:has(#contract:not([hidden])) :is(#open-region-map, #nearby) {
+  display: none;
+}
+
+.expedition[data-mode='exploration'] .scene {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.dungeon {
+  position: relative;
+  width: min(100%, 165vh);
+  margin: auto;
+  background: #0b0c0d;
+}
+.dungeon canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.dungeon .near-action,
+.dungeon .oil,
+.dungeon .field-book {
+  position: absolute;
+  background: #100f0cde;
+  color: #ffdda1;
+  border: 1px solid #857251;
+  padding: 0.35rem 0.75rem;
+}
+.dungeon .near-action {
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 95%;
+}
+.dungeon .oil {
+  top: 3%;
+  left: 2%;
+}
+.dungeon .field-book {
+  top: 3%;
+  right: 2%;
+}
+
+.dungeon:focus {
+  outline: none;
+}
+.walking-hint,
+.dust-haul {
+  position: absolute;
+  pointer-events: none;
+  color: #efdaaf;
+  background: #100f0cdb;
+  padding: 0.25rem 0.6rem;
+  white-space: pre-wrap;
+}
+.walking-hint {
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.dust-haul {
+  left: 2%;
+  top: calc(3% + 2.65rem);
 }

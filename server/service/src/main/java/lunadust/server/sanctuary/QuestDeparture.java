@@ -10,34 +10,42 @@ import org.springframework.stereotype.Component;
 /** Rechecks the selected paper inside the existing embark transaction. */
 @Component
 public final class QuestDeparture {
-    private record Paper(String route, Long party) {}
+    private record Paper(String route, Long party, Map<?,?> terms) {}
     private record Crew(Long party, String revision) {}
 
     private final JdbcClient jdbc;
 
-    QuestDeparture(JdbcClient jdbc) { this.jdbc = jdbc; }
+    private final QuestContracts contracts;
+    QuestDeparture(JdbcClient jdbc,QuestContracts contracts) { this.jdbc = jdbc; this.contracts=contracts; }
+
+    public void bind(UUID paper,java.util.List<Long> players,String session,String tier) {
+        contracts.bind(paper,players,session,tier);
+    }
 
     Map<String, Object> prepare(long actor, UUID id) {
         var paper = paper(id, false);
+        if ("rescue".equals(paper.terms().get("objective")) && contracts.requestedBy(actor, id)) throw unavailable();
         var crew = crew(actor);
         if (paper.party() != null && !paper.party().equals(crew.party())) throw partyRequired();
         return Map.of("paper_id", id.toString(), "route", paper.route(),
                 "party_id", crew.party() == null ? "" : crew.party().toString(), "party_revision", crew.revision());
     }
 
-    public void solo(long actor, UUID id, Object route) {
+    public boolean solo(long actor, UUID id, Object route) {
         var paper = paper(id, true);
         if (!paper.route().equals(route)) throw unavailable();
         if (paper.party() != null) throw partyRequired();
         if (crew(actor).party() != null) throw partyChanged();
+        return paper.terms().containsKey("version");
     }
 
-    public void cooperative(long actor, long party, UUID id, String revision, String route) {
+    public Map<?,?> cooperative(long actor, long party, UUID id, String revision, String route) {
         var paper = paper(id, true);
         if (!paper.route().equals(route)) throw unavailable();
         if (paper.party() != null && paper.party() != party) throw partyRequired();
         var crew = crew(actor);
         if (!Long.valueOf(party).equals(crew.party()) || !crew.revision().equals(revision)) throw partyChanged();
+        return paper.terms();
     }
 
     public static UUID paperId(Object value) {
@@ -54,12 +62,12 @@ public final class QuestDeparture {
 
     private Paper paper(UUID id, boolean lock) {
         return jdbc.sql("""
-                SELECT CASE kind WHEN 'expedition' THEN subject_id ELSE terms->>'contract' END, party_id
+                SELECT CASE kind WHEN 'expedition' THEN subject_id ELSE terms->>'contract' END, party_id, terms::text
                 FROM quest_board_posts
                 WHERE id = ? AND audience = 'public' AND kind IN ('expedition', 'recruitment') AND status = 'open'
                 AND published_at <= clock_timestamp() AND expires_at > clock_timestamp()
-                """ + (lock ? " FOR SHARE" : "")).param(id)
-                .query((row, index) -> new Paper(row.getString(1), row.getObject(2, Long.class)))
+                """ + (lock ? " FOR UPDATE" : "")).param(id)
+                .query((row, index) -> new Paper(row.getString(1), row.getObject(2, Long.class), QuestBoardController.payload(row.getString(3))))
                 .optional().orElseThrow(QuestDeparture::unavailable);
     }
 

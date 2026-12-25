@@ -50,10 +50,12 @@ final class QuestBoard {
     private final Expeditions expeditions;
     private final BountyHunts bounties;
     private final PartySeats partySeats;
+    final QuestContracts contracts;
     // shortcut: snapshots live on this service instance; use shared storage before scaling out.
     private final LinkedHashMap<UUID, Snapshot> snapshots = new LinkedHashMap<>();
 
-    QuestBoard(JdbcClient jdbc, AuditLog audit, Expeditions expeditions, BountyHunts bounties, PartySeats partySeats) {
+    QuestBoard(JdbcClient jdbc, AuditLog audit, Expeditions expeditions, BountyHunts bounties, PartySeats partySeats, QuestContracts contracts) {
+        this.contracts=contracts;
         this.jdbc = jdbc;
         this.audit = audit;
         this.expeditions = expeditions;
@@ -64,6 +66,7 @@ final class QuestBoard {
     Map<String, Object> page(long actor, String kind, String requestedLocale, String token) {
         if (!kind.equals("all") && !KINDS.contains(kind)) throw bad("Unknown paper type.");
         String locale = "vi".equals(requestedLocale) ? "vi" : "en";
+        if (kind.equals("expedition") || kind.equals("all")) contracts.refresh();
         List<Paper> eligible = jdbc.sql(VISIBLE + """
                 AND p.status = 'open' AND (? = 'all' OR p.kind = ?)
                 ORDER BY pinned DESC, urgent DESC, published_at DESC, id
@@ -112,7 +115,22 @@ final class QuestBoard {
     Map<String, Object> detail(long actor, UUID id, String locale) {
         Paper p = jdbc.sql(VISIBLE + " AND p.id = ?").params(actor, id).query(QuestBoard::paper).optional()
                 .orElseThrow(QuestBoard::missing);
-        return view(p, "vi".equals(locale) ? "vi" : "en");
+        String language="vi".equals(locale)?"vi":"en";
+        if ("hunt".equals(p.terms().get("objective"))) {
+            contracts.refresh();
+            var replacement=jdbc.sql(VISIBLE+" AND p.issue_key LIKE 'hunt:%' AND p.status='open' AND p.subject_id=?")
+                    .params(actor,p.subject()).query(QuestBoard::paper).optional();
+            if(replacement.isPresent() && !replacement.get().id().equals(id)){
+                var current=view(replacement.get(),language);
+                current.put("previous",QuestContracts.detail(p.subject(),p.terms(),p.expires(),language.equals("vi")));
+                return current;
+            }
+        }
+        var result = view(p, language);
+        if ("rescue".equals(p.terms().get("objective")) && contracts.requestedBy(actor, id)) {
+            result.put("own_request", true);
+        }
+        return result;
     }
 
     // The controller runs writes and audit entries inside the Idempotency transaction.
@@ -174,6 +192,7 @@ final class QuestBoard {
     Map<String, Object> manage(long actor, UUID id, String action, Map<?, ?> fields) {
         Paper paper = jdbc.sql("SELECT * FROM quest_board_posts WHERE id = ?").param(id)
                 .query(QuestBoard::paper).optional().orElseThrow(QuestBoard::missing);
+        if(paper.terms().containsKey("version") && action.equals("edit")) throw locked();
         boolean publicPaper = paper.audience().equals("public");
         if (publicPaper && action.equals("pin")) staffAccess(actor);
         else if (!(publicPaper && Set.of("close", "cancel", "withdraw").contains(action) && isStaff(actor)))
@@ -273,6 +292,12 @@ final class QuestBoard {
         response.put("status",status);
         response.put("body",copy.get("body"));
         response.put("facts",facts);
+        response.put("deadline",p.expires().toString());
+        response.put("publisher",p.publisher()==0 ? (vi?"Hội Quán":"Guild Hall") : "#"+p.publisher());
+        if (p.terms().containsKey("version")) {
+            response.put("writ",QuestContracts.detail(p.subject(),p.terms(),p.expires(),vi));
+            response.put("facts",List.of());
+        }
         response.put("subject_id",p.kind().equals("event") ? p.id().toString() : p.subject());
         return response;
     }

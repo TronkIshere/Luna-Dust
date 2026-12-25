@@ -23,18 +23,20 @@ static func is_dust_vein(id: String) -> bool:
 	return id.begins_with(DUST_VEIN_PREFIX)
 
 
-static func geometry(template: String, exits: Array) -> Dictionary:
+static func geometry(template: String, exits: Array, match_directions := false) -> Dictionary:
 	var id: String = ROOMS.get(template, "")
 	var room: Dictionary = _geometry.get(id, {})
 	if room.is_empty() or exits.size() != room["doors"].size():
 		return {}
 	var physical: Array = room["doors"].keys()
+	if match_directions and not exits.all(func(id: String) -> bool: return id in physical):
+		return {}
 	var doors := {}
 	var arrival := {}
 	for logical: String in ORDER:
 		if logical not in exits:
 			continue
-		var side: String = physical.pop_front()
+		var side: String = logical if match_directions else physical.pop_front()
 		doors[logical] = _point(room["doors"][side])
 		arrival[logical] = doors[logical] + INWARD[side] * 16.0
 	return {"art": id, "floor": Rect2(Vector2.ZERO, _point(room["size"])),
@@ -59,21 +61,29 @@ static func make_layers(id: String) -> Node2D:
 	return room
 
 
-static func dust_marker(depleted: bool) -> AnimatedSprite2D:
+static func dust_marker(strikes: int) -> AnimatedSprite2D:
 	if _vein_frames == null:
 		_vein_frames = SpriteFrames.new()
-		_vein_frames.add_animation(&"pulse")
-		_vein_frames.set_animation_speed(&"pulse", 5.0)
-		for frame in 4:
-			_vein_frames.add_frame(&"pulse", load(PATH + "vein_calm-%d.png" % frame))
-		_vein_frames.add_animation(&"mined")
-		_vein_frames.add_frame(&"mined", preload(PATH + "vein_mined.png"))
+		var states := [&"whole", &"chipped", &"mined"]
+		for frame in states.size():
+			var atlas := AtlasTexture.new()
+			atlas.atlas = preload(PATH + "moon_vein.png")
+			atlas.region = Rect2(frame * 56, 0, 56, 48)
+			atlas.filter_clip = true
+			_vein_frames.add_animation(states[frame])
+			_vein_frames.add_frame(states[frame], atlas)
 	var marker := AnimatedSprite2D.new()
 	marker.sprite_frames = _vein_frames
 	marker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	marker.offset.y = -16.0
-	marker.scale = Vector2.ONE * 0.625
-	marker.play(&"mined" if depleted else &"pulse")
+	marker.offset.y = -24.0
+	marker.scale = Vector2.ONE * 0.5
+	marker.play(&"mined" if strikes >= DUST_STRIKES else (&"chipped" if strikes >= 4 else &"whole"))
+	if strikes < DUST_STRIKES:
+		var light := PointLight2D.new()
+		SceneLighting.configure_point(light, Vector2(0, -22), 98, false)
+		light.color = SceneLighting.source_colour("crystal")
+		light.energy = 0.58 - strikes * 0.043
+		marker.add_child(light)
 	return marker
 
 

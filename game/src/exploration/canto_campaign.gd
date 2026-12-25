@@ -13,15 +13,12 @@ const OPENING_BEATS := [
 const CONTRACTS := [
 	["canto1:quest_ruins", ["canto1:dlg_first_morning", "canto1:dlg_ruins_entry"]],
 	["canto1:quest_ruins_well", ["canto1:dlg_lamp_keepers"]],
-	["canto1:moonwatch_beast", ["canto1:dlg_moonwatch_temple"]],
-	["canto1:tide_eye_matriarch", ["canto1:dlg_julian_inn", "canto1:dlg_alice_chapel", "canto1:dlg_town_talk",
-		"canto1:dlg_tidecaves_entry", "canto1:dlg_tidecaves_deep"]],
-	["canto1:tidewarden", ["canto1:dlg_grotto_approach"]],
+	["canto1:moonwatch_beast", []],
+	["canto1:tide_eye_matriarch", []],
+	["canto1:tidewarden", []],
 ]
 const ROOM_DIALOGUE := {
 	"canto1:quest_ruins": {"room-6": "canto1:dlg_first_camp"},
-	"canto1:quest_ruins_well": {"room-1": "canto1:dlg_ossuary_well", "b1": "canto1:dlg_ossuary_well"},
-	"canto1:tide_eye_matriarch": {"room-1": "canto1:dlg_tide_pool", "b1": "canto1:dlg_tide_pool"},
 }
 const STORY_FONT := preload("res://assets/fonts/body_12.tres")
 const SPEED := 100.0
@@ -65,6 +62,7 @@ var guild_form: PanelContainer
 var pause_menu: PauseMenu
 var journal: Array = []
 var finished_room_dialogue: Dictionary = {}
+var _traces := preload("res://src/ui/canto_traces.gd").new()
 var guild_hall_only := false
 var guild_board_session: RemoteSession
 var quest_board: QuestBoard
@@ -73,6 +71,10 @@ var _region_map: CantoRegionMap
 
 
 func _ready() -> void:
+	$HUD.add_child(_traces)
+	_traces.position = Vector2(16, 280)
+	_traces.hide()
+	_traces.town()
 	avatar.sprite_frames = CharacterArt.frames("awakened", false)
 	var script_data: Variant = CantoMap.pack_file("triggers.json")
 	if not script_data is Dictionary:
@@ -110,6 +112,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_traces.visible = campaign and not story_busy and contract_index >= 3 and is_instance_valid(map) and map.data["zone"] == "Z4" and not _quest_board_visible()
+	if _traces.reader.visible:
+		return
 	if not is_instance_valid(map) or story_busy or is_instance_valid(pause_menu) or _quest_board_visible() \
 			or (is_instance_valid(_region_map) and _region_map.visible):
 		return
@@ -370,6 +375,8 @@ func _start_contract() -> void:
 	var row: Array = CONTRACTS[contract_index]
 	for id: String in row[1]:
 		await _dialogue(id)
+	if row[0] == "canto1:tide_eye_matriarch":
+		await _message(_traces._word(["Follow either tide channel to the pool. Defeat the Matriarch, finish the objective and extract.", "Theo một trong hai ngả triều đến hồ. Hạ Mẹ Mắt Triều, hoàn thành mục tiêu rồi rút trọn vẹn."]))
 	var result := await _play(row[0])
 	if result.get("ending") == "full_extraction":
 		contract_index += 1

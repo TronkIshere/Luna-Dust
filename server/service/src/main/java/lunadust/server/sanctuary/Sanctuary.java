@@ -67,6 +67,12 @@ public class Sanctuary {
 
     public record TradePresence(long senderVisit, long recipientVisit) {}
 
+    public boolean readyForDeparture(long party, List<Long> accounts) {
+        return seats.holds(party) == 0 && jdbc.sql("SELECT account_id FROM sanctuary_presence "
+                + "WHERE account_id IN (:members) AND " + LIVE + " ORDER BY account_id FOR UPDATE")
+                .param("members", accounts).query(Long.class).list().equals(accounts);
+    }
+
     public Optional<Long> currentVisit(long account) {
         return jdbc.sql("SELECT trade_visit FROM sanctuary_presence WHERE account_id = ? AND " + LIVE)
                 .param(account).query(Long.class).optional();
@@ -201,8 +207,14 @@ public class Sanctuary {
             jdbc.sql("""
                     UPDATE party_invitations SET status = 'cancelled', resolved_at = now() WHERE id IN (
                         SELECT id FROM party_invitations WHERE status='pending'
-                        AND (from_account_id IN (?, ?) OR to_account_id IN (?, ?)) FOR UPDATE SKIP LOCKED)
-                    """).params(row.from(), row.to(), row.from(), row.to()).update();
+                        AND (from_account_id = ? OR to_account_id IN (?, ?)) FOR UPDATE SKIP LOCKED)
+                    """).params(row.to(), row.from(), row.to()).update();
+            // A leader can have several outstanding invitations when the first guest accepts.
+            jdbc.sql("""
+                    UPDATE party_invitations SET party_id = ? WHERE id IN (
+                        SELECT id FROM party_invitations WHERE status='pending' AND party_id IS NULL
+                        AND from_account_id = ? FOR UPDATE SKIP LOCKED)
+                    """).params(party, row.from()).update();
             audit.record(account, "party.formed", "party:" + party, "{\"invitation\":" + invitation + "}");
             return party(account);
         });
@@ -216,13 +228,17 @@ public class Sanctuary {
                 throw new ApiException(HttpStatus.FORBIDDEN, "not_party_leader", "Only the party leader can embark the party.");
             }
             if (party.get("status").equals("forming")) {
-                if (((List<?>) party.get("members")).size() != PartySeats.CAPACITY)
-                    throw PartySeats.conflict("party_not_ready", "Two confirmed accounts are needed to embark.");
+                if (((List<?>) party.get("members")).size() < 2
+                        || seats.holds(Long.parseLong((String) party.get("id"))) > 0)
+                    throw PartySeats.conflict("party_not_ready", "Confirm the party before departure.");
                 for (Object member : (List<?>) party.get("members")) {
                     requirePresent(Long.parseLong((String) member), "player_not_present");
                 }
                 long id = Long.parseLong((String) party.get("id"));
-                jdbc.sql("UPDATE parties SET status = 'embarked', embarked_at = now() WHERE id = ?").param(id).update();
+                if (jdbc.sql("SELECT departure_plan IS NOT NULL FROM parties WHERE id=? FOR UPDATE")
+                        .param(id).query(Boolean.class).single())
+                    throw PartySeats.conflict("party_not_ready","Launch through the prepared expedition.");
+                jdbc.sql("UPDATE parties SET status = 'embarked' , embarked_at = now() WHERE id = ?").param(id).update();
                 jdbc.sql("UPDATE sanctuary_presence SET seen_at = '-infinity' WHERE account_id IN "
                         + "(SELECT account_id FROM party_members WHERE party_id = ? AND left_at IS NULL)").param(id).update();
                 audit.record(account, "party.embarked", "party:" + id);
@@ -231,10 +247,23 @@ public class Sanctuary {
         });
     }
 
-    /** Leaving a party of two disbands it, whether it is still forming or back from its expedition. */
+    /** A member leaving a larger party releases only their own seat. */
     public Map<String, Object> leaveParty(long account) {
         return tx.execute(s -> {
-            long id = Long.parseLong((String) requireParty(account).get("id"));
+            var current = requireParty(account);
+            long id = Long.parseLong((String) current.get("id"));
+            if (((List<?>) current.get("members")).size() > 2
+                    && (!current.get("leader").equals(Long.toString(account)) || "embarked".equals(current.get("status")))) {
+                jdbc.sql("UPDATE party_members SET left_at = now() WHERE party_id = ? AND account_id = ? AND left_at IS NULL")
+                        .params(id, account).update();
+                jdbc.sql("DELETE FROM coop_roster_choices WHERE party_id = ? AND account_id = ?").params(id, account).update();
+                if (current.get("leader").equals(Long.toString(account))) {
+                    jdbc.sql("UPDATE parties SET leader_account_id=(SELECT min(account_id) FROM party_members WHERE party_id=? AND left_at IS NULL) WHERE id=?")
+                            .params(id, id).update();
+                }
+                audit.record(account, "party.left", "party:" + id);
+                return Map.of("id", Long.toString(id), "status", "left");
+            }
             jdbc.sql("UPDATE party_members SET left_at = now() WHERE party_id = ? AND left_at IS NULL").param(id).update();
             jdbc.sql("UPDATE parties SET status = 'disbanded', disbanded_at = now() WHERE id = ?").param(id).update();
             audit.record(account, "party.disbanded", "party:" + id);

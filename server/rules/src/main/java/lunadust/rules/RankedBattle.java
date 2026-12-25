@@ -233,12 +233,16 @@ public final class RankedBattle {
 
     public sealed interface Result permits Accepted, Rejected { State state(); }
     public record Accepted(State state, List<Map<String, Object>> events,
-                           List<CharacterCombat.Signal> characterSignals) implements Result {
+                           List<CharacterCombat.Signal> characterSignals, Map<String, Fighter> withdrawn) implements Result {
+        public Accepted(State state, List<Map<String, Object>> events, List<CharacterCombat.Signal> signals) {
+            this(state, events, signals, Map.of());
+        }
         public Accepted(State state, List<Map<String, Object>> events) { this(state, events, List.of()); }
 
         public Accepted {
             events = List.copyOf(events);
             characterSignals = List.copyOf(characterSignals);
+            withdrawn = Map.copyOf(withdrawn);
         }
     }
     public record Rejected(State state, String code, boolean retryable) implements Result {}
@@ -406,12 +410,81 @@ public final class RankedBattle {
     }
 
     public Result command(State state, Action action, ExpeditionStress mind) {
+        return command(state, action, mind, null);
+    }
+
+    /** Only the hosted expedition can reserve allies. They enter before the next round begins. */
+    public record Reinforcements(List<Unit> units, Map<String, Integer> supplies, java.util.Set<String> withdraw, List<String> ranks) {
+        public Reinforcements(List<Unit> units, Map<String, Integer> supplies) {
+            this(units, supplies, java.util.Set.of(), List.of());
+        }
+        public Reinforcements(List<Unit> units, Map<String, Integer> supplies, java.util.Set<String> withdraw) {
+            this(units, supplies, withdraw, List.of());
+        }
+        public Reinforcements {
+            units = List.copyOf(units);
+            supplies = Map.copyOf(supplies);
+            withdraw = java.util.Set.copyOf(withdraw);
+            ranks = List.copyOf(ranks);
+            if (ranks.size() > 4 || ranks.stream().distinct().count() != ranks.size())
+                throw new IllegalArgumentException("Invalid deployment");
+        }
+    }
+
+    public Result command(State state, Action action, ExpeditionStress mind, Reinforcements allies) {
+        return command(state, action, mind, allies, null);
+    }
+
+    /** The expedition authority supplies the auxiliary target, never a client. */
+    public record RaidTurn(String target, int remaining, String bound) {
+        boolean broken() { return remaining == 0; }
+        public boolean cuts(Action action) {
+            return !target.isEmpty() && !broken() && action instanceof UseSkill use
+                    && "raid:break".equals(use.skillId()) && target.equals(use.targetId());
+        }
+    }
+
+    /** Import only the linked boss body. Both clocks, turn cursors, party effects and inventories stay local. */
+    public State syncRaid(State state, Fighter source, Outcome outcome) {
+        var local = state.fighter(source.id());
+        if (local == null || !modernBoss(local) || local.maxHp() != source.maxHp())
+            throw new IllegalArgumentException("Mismatched raid boss");
+        var run = new Run(state, null);
+        if (bossPhase(local) < bossPhase(source)) {
+            run.changePhase(local);
+            local = run.fighters.get(source.id());
+        }
+        if (bossPhase(local) != bossPhase(source)) throw new IllegalStateException("Raid phase drift");
+        run.fighters.put(local.id(), source.dead()
+                ? new Fighter(local.unit(), Side.ENEMY, 0, 0, List.of()) : local.health(source.hp()));
+        var updated = run.snapshot();
+        var intents = updated.intents();
+        var ahead = updated.nextIntents();
+        if (bossPhase(state.fighter(source.id())) != bossPhase(source)) {
+            intents = intents.stream().filter(i -> !i.enemyId().equals(source.id())).toList();
+            ahead = ahead.stream().filter(i -> !i.enemyId().equals(source.id())).toList();
+        }
+        return new State(state.rulesHash(), state.seed(), state.sequence(), state.encounterId(), state.light(),
+                state.retreatLightAdjustment(), state.sealed(), state.opening(), state.round(), state.order(),
+                state.turnIndex(), updated.fighters(), state.aging(), intents, state.items(), outcome,
+                outcome == Outcome.RETREAT ? retreatStress : 0, state.nextOrder(), ahead, updated.bosses());
+    }
+
+    public Result command(State state, Action action, ExpeditionStress mind, Reinforcements allies, RaidTurn raid) {
         if (!rulesHash.equals(state.rulesHash())) return new Rejected(state, "rules_mismatch", false);
         Fighter actor = state.fighter(state.actorId());
         if (actor == null || !duel && actor.side() != Side.PARTY) return new Rejected(state, "battle_inactive", false);
-        if (!valid(state, actor, action)) return new Rejected(state, "invalid_command", false);
+        boolean cut = raid != null && raid.cuts(action);
+        if (!cut && !valid(state, actor, action)) return new Rejected(state, "invalid_command", false);
+        if (raid != null && action instanceof Move move
+                && (actor.id().equals(raid.bound()) || move.targetId().equals(raid.bound())))
+            return new Rejected(state, "root_bound", false);
         var run = new Run(state, mind);
-        run.execute(actor, action);
+        run.allies = allies;
+        // The last hit must take effect before an enemy response in this very turn.
+        run.raid = cut ? new RaidTurn(raid.target(), raid.remaining() - 1, raid.bound()) : raid;
+        if (cut) run.emit("raid_objective_hit", "actor_id", actor.id(), "target_id", raid.target());
+        else run.execute(actor, action);
         if (action instanceof UseItem use && use.itemId().equals(ForgeSupplies.RAW)) {
             run.stock.put(MOONDEW_USED, 1);
             return run.accepted();
@@ -776,7 +849,7 @@ public final class RankedBattle {
             return result;
         }
 
-        Accepted accepted() { return new Accepted(snapshot(), events, characterSignals); }
+        Accepted accepted() { return new Accepted(snapshot(), events, characterSignals, withdrawn); }
 
         void bindOaths(List<Unit> party) {
             var partyIds = party.stream().map(Unit::id).toList();
@@ -892,13 +965,61 @@ public final class RankedBattle {
                 }
             }
             if (!party) outcome = Outcome.DEFEAT;
-            else if (!enemy) outcome = Outcome.VICTORY;
+            else if (!enemy || raid != null && fighters.values().stream().anyMatch(f -> modernBoss(f) && f.dead()))
+                outcome = Outcome.VICTORY;
             return outcome != Outcome.ACTIVE;
+        }
+
+        private Reinforcements allies;
+        private RaidTurn raid;
+        private final Map<String, Fighter> withdrawn = new TreeMap<>();
+
+        private void rotateOut() {
+            for (String id : allies.withdraw()) {
+                var fighter = fighters.remove(id);
+                if (fighter == null || fighter.side() != Side.PARTY) throw new IllegalStateException("Invalid reserve");
+                withdrawn.put(id, fighter);
+            }
+            int rank = 1;
+            for (var fighter : snapshot().living(Side.PARTY)) {
+                fighters.put(fighter.id(), new Fighter(fighter.unit(), Side.PARTY, rank, fighter.hp(), fighter.conditions()));
+                rank += fighter.size();
+            }
+            // The old plan can target a withdrawn hero. Replan once using the actual deployed ranks.
+            nextOrder = List.of();
+            nextIntents = List.of();
         }
 
         private void startRound() {
             if (round > 0) emit("round_ended", "round", round);
             round++;
+            // A death on the last action may invalidate the approved line. Do not swap or spend stock.
+            if (allies != null && allies.ranks().stream().anyMatch(id -> fighters.containsKey(id) && fighters.get(id).dead()))
+                allies = null;
+            if (allies != null) {
+                if (!allies.withdraw().isEmpty()) rotateOut();
+                int rank = 1 + fighters.values().stream().filter(f -> f.side() == Side.PARTY && !f.dead())
+                        .mapToInt(Fighter::size).sum();
+                var scheduled = new ArrayList<>(nextOrder);
+                for (var unit : allies.units()) {
+                    if (fighters.containsKey(unit.id())) throw new IllegalStateException("Duplicate reinforcement");
+                    fighters.put(unit.id(), new Fighter(unit, Side.PARTY, rank, unit.hp(), unit.conditions()));
+                    rank += unit.size();
+                    // Preserve the telegraphed order. New arrivals act last in their joining round.
+                    if (!nextOrder.isEmpty()) scheduled.add(unit.id());
+                }
+                nextOrder = List.copyOf(scheduled);
+                if (!allies.ranks().isEmpty()) {
+                    int position = 1;
+                    for (String id : allies.ranks()) {
+                        var f = fighters.get(id);
+                        fighters.put(id, new Fighter(f.unit(), f.side(), position, f.hp(), f.conditions()));
+                        position += f.size();
+                    }
+                }
+                allies.supplies().forEach((item, amount) -> stock.merge(item, amount, Math::addExact));
+                allies = null;
+            }
             turn = 0;
             aging = List.of();
             if (nextOrder.isEmpty()) planRound(round);
@@ -1075,6 +1196,9 @@ public final class RankedBattle {
                 case MATRIARCH -> "bite";
                 case WARDEN -> phase == 0 ? "undertow" : "current";
             };
+            // While the brood is loose it covers the heart's rest with an extra telegraphed sweep.
+            if (raid != null && !raid.broken() && kind == CantoBoss.Kind.ROOT && phase == 2
+                    && key.equals("rest")) key = "canopy";
             if (key.equals("rest")) {
                 if (t.burned > 0) t.burned--;
                 t.step++;
@@ -1088,6 +1212,12 @@ public final class RankedBattle {
                     && (t.burned > 0 || party.stream().noneMatch(p -> p.condition(Status.BLIGHT) != null))) key = fallback;
             if (List.of("sprout","brood_call").contains(key)
                     && (t.burned > 0 || spawnFor(kind.skill(key)) == null)) key = fallback;
+            if (raid != null && raid.broken()) {
+                if (kind == CantoBoss.Kind.ROOT && (key.equals("feed") || key.equals("sprout"))) key = fallback;
+                if (kind == CantoBoss.Kind.MOON && (key.equals("howl") || key.equals("lost_howl"))) key = fallback;
+                if (kind == CantoBoss.Kind.MATRIARCH && (key.equals("gaze") || key.equals("trace"))) key = fallback;
+                if (kind == CantoBoss.Kind.WARDEN && (key.equals("anchor") || key.equals("shell_wave"))) key = fallback;
+            }
             if (key.equals("corpse_pull") && far.rank() == 1) key = "lash";
             if (key.equals("anchor") && party.size() < 2) key = "undertow";
 
@@ -1172,7 +1302,10 @@ public final class RankedBattle {
             String key = id.substring(kind.skill("").length());
             List<Fighter> targets = bossTargets(pending, party);
             Skill skill = skills.get(id);
-            if (List.of("feed","feed_remnants").contains(key)) {
+            if (raid != null && raid.broken() && (key.equals("feed") || key.equals("anchor")
+                    || key.equals("shell_wave") || key.equals("trace"))) {
+                bossCue(actor, id, "interrupt", pending.ranks(), pending.targets());
+            } else if (List.of("feed","feed_remnants").contains(key)) {
                 if (t.burned > 0 || party.stream().noneMatch(h -> h.condition(Status.BLIGHT) != null)) {
                     bossCue(actor, id, "cleanse", List.of(), pending.targets());
                 } else {
@@ -1558,6 +1691,15 @@ public final class RankedBattle {
                     && actorBoss.mark.skill().endsWith("_trace") && target.id().equals(actorBoss.mark.target())) {
                 delta = delta * 120 / 100;
                 actorBoss.mark = null;
+            }
+            if (raid != null && delta < 0) {
+                if (actor.id().equals(raid.bound())) delta = Math.min(-1, delta / 2);
+                if (targetBoss != null && raid.broken() && CantoBoss.kind(target.id()) == CantoBoss.Kind.MATRIARCH)
+                    delta = delta * 125 / 100;
+                if (actorBoss != null && raid.broken() && (CantoBoss.kind(actor.id()) == CantoBoss.Kind.WARDEN
+                        || CantoBoss.kind(actor.id()) == CantoBoss.Kind.MOON
+                        || CantoBoss.kind(actor.id()) == CantoBoss.Kind.ROOT && phaseOf(actor) == 2))
+                    delta = Math.min(-1, delta * 3 / 4);
             }
             int next = healthAfter(target, delta);
             actionEvent(actor, skill, target, critical ? "critical" : "hit", next - target.hp());

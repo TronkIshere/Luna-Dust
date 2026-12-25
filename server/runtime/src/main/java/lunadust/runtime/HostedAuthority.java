@@ -66,6 +66,10 @@ public final class HostedAuthority {
         return sessions.tradeCompany(account);
     }
 
+    public boolean canDepart(List<String> roster) {
+        return sessions.canDepart(roster);
+    }
+
     public String rosterRole(String member) {
         return settlement.tradeBasis().roster().stream().filter(row -> row.id().equals(member))
                 .map(LocalSettlement.Character::role).findFirst().orElse(null);
@@ -120,6 +124,8 @@ public final class HostedAuthority {
         sessions.use(next.expedition(), new RankedSessions(next.ranked(), next.wire(), seeds, trace -> { }));
         sessions.useCantoRoster(cooperativeCanto);
     }
+
+    public List<CharacterJourney> journeys(String session) { return sessions.journeys(session); }
 
     /** The classes that embarked on {@code session} (telemetry, #112); empty for an unknown session. */
     public List<String> roles(String session) {

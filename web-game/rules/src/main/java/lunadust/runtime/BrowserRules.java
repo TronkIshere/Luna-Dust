@@ -157,6 +157,11 @@ public final class BrowserRules {
         return ContentJson.write(sessions.presentation(session, (long) revision, null, null));
     }
 
+    @JSExport
+    public static String targetInfo(String session, double revision, String skill, String target) {
+        return ContentJson.write(sessions.presentation(session, (long) revision, skill, target));
+    }
+
     /** Runs the JVM replay check (the same code as {@code rules.jar --expedition-replay}) on a trace file. */
     @JSExport
     public static String replay(String tracePath) {

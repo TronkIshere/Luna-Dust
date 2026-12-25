@@ -37,15 +37,56 @@ export interface Street {
 }
 
 /** GET /coop/v1/current, or any co-op expedition response. */
+export interface Plan {
+  canto?:
+    | { status: 'complete' }
+    | { status: 'guild_required' }
+    | { status: 'ready'; route: string; roles: Record<string, 'story' | 'support'> };
+  revision: string;
+  paper: string;
+  crew: string;
+  scenario: string;
+  tier: string;
+  available: boolean;
+  facts: Record<string, string>;
+  previous: Record<string, string>;
+}
+
+function parsePlan(input: unknown): Plan | undefined {
+  if (
+    !record(input) ||
+    !record(input['facts']) ||
+    !record(input['previous']) ||
+    !['revision', 'paper', 'crew', 'scenario', 'tier'].every((k) => typeof input[k] === 'string') ||
+    typeof input['available'] !== 'boolean' ||
+    ![...Object.values(input['facts']), ...Object.values(input['previous'])].every((v) => typeof v === 'string')
+  )
+    return undefined;
+  const canto = input['canto'];
+  if (canto !== undefined) {
+    if (!record(canto)) return undefined;
+    if (canto['status'] === 'ready') {
+      if (
+        typeof canto['route'] !== 'string' ||
+        !record(canto['roles']) ||
+        !Object.values(canto['roles']).every((role) => role === 'story' || role === 'support')
+      )
+        return undefined;
+    } else if (canto['status'] !== 'complete' && canto['status'] !== 'guild_required') return undefined;
+  }
+  return input as unknown as Plan;
+}
 export type Coop =
   | { readonly status: 'unavailable' }
   | {
       readonly status: 'forming';
+      readonly plan: Plan | undefined;
       readonly party_id: string;
       readonly leader: boolean;
       readonly routes: readonly string[];
       readonly ready_accounts: readonly string[];
       readonly roster: readonly string[];
+      readonly preferred: readonly string[];
     }
   | CoopRun;
 
@@ -136,10 +177,12 @@ export function parseCoop(body: unknown): Coop | undefined {
       return undefined;
     return {
       status: 'forming',
+      plan: parsePlan(body['plan']),
       party_id: body['party_id'],
       leader: body['leader'] === true,
       routes: body['routes'],
       ready_accounts: body['ready_accounts'],
+      preferred: strings(body['preferred']) ? body['preferred'] : [],
       roster: strings(body['roster']) ? body['roster'] : [],
     };
   }
@@ -181,18 +224,36 @@ export const street = {
 export const coop = {
   current: (api: ApiClient, signal: AbortSignal): Promise<Result<Coop>> =>
     api.request({ method: 'GET', path: '/coop/v1/current', signal, parse: parseCoop }),
-  /** _ready_coop: two Wayfarers and the personal supplies they carry ({id, quantity}, from provisions stock). */
+  plan: (
+    api: ApiClient,
+    party: string,
+    scenario: string,
+    tier: string,
+    signal: AbortSignal,
+    paper?: { quest_paper_id: string; party_revision: string | number },
+  ): Promise<Result<Coop>> =>
+    api.request({
+      method: 'POST',
+      path: `/coop/v1/parties/${party}/plan`,
+      body: { scenario_id: scenario, tier, ...paper },
+      idempotent: true,
+      signal,
+      parse: parseCoop,
+    }),
+  /** _ready_coop: expedition roster, preferred combat pair and the personal supplies they carry ({id, quantity}, from provisions stock). */
   ready: (
     api: ApiClient,
     party: string,
     roster: readonly string[],
+    preferred: readonly string[],
     supplies: readonly { id: string; quantity: number }[],
+    revision: string,
     signal: AbortSignal,
   ): Promise<Result<Coop>> =>
     api.request({
       method: 'POST',
       path: `/coop/v1/parties/${party}/ready`,
-      body: { roster, supplies },
+      body: { roster, supplies, preferred, plan_revision: revision },
       idempotent: true,
       signal,
       parse: parseCoop,
@@ -204,11 +265,12 @@ export const coop = {
     scenario: string,
     signal: AbortSignal,
     paper?: { quest_paper_id: string; party_revision: number | string },
+    tier = 'easy',
   ): Promise<Result<CoopRun>> =>
     api.request({
       method: 'POST',
       path: `/coop/v1/parties/${party}/embark`,
-      body: { scenario_id: scenario, tier: 'easy', ...paper },
+      body: { scenario_id: scenario, tier, ...paper },
       idempotent: true,
       signal,
       parse: run,
@@ -216,18 +278,27 @@ export const coop = {
   view: (api: ApiClient, id: string, signal: AbortSignal): Promise<Result<CoopRun>> =>
     api.request({ method: 'GET', path: `/coop/v1/expeditions/${id}`, signal, parse: run }),
   /** An exploration command, or (during a fight) the decision of the open window. */
-  send: (api: ApiClient, at: CoopRun, action: unknown, signal: AbortSignal): Promise<Result<CoopRun>> =>
-    api.request({
+  send: (api: ApiClient, at: CoopRun, action: unknown, signal: AbortSignal): Promise<Result<CoopRun>> => {
+    // Consent does not consume the active player's decision.
+    const explore =
+      at.decision_id === undefined ||
+      (record(action) &&
+        (String(action['type']).startsWith('formation_') ||
+          action['type'] === 'call_support' ||
+          action['type'] === 'recall_support' ||
+          action['type'] === 'allow_retreat' ||
+          action['type'] === 'accept_support'));
+    return api.request({
       method: 'POST',
-      path: `/coop/v1/expeditions/${at.expedition_id}/${at.decision_id === undefined ? 'explore' : 'decide'}`,
-      body:
-        at.decision_id === undefined
-          ? { revision: at.revision, action }
-          : { encounter_id: at.encounter_id, decision_id: at.decision_id, action },
+      path: `/coop/v1/expeditions/${at.expedition_id}/${explore ? 'explore' : 'decide'}`,
+      body: explore
+        ? { revision: at.revision, action }
+        : { encounter_id: at.encounter_id, decision_id: at.decision_id, action },
       idempotent: true,
       signal,
       parse: run,
-    }),
+    });
+  },
 };
 
 /** POST /bounties/v1/expeditions/{id}/assistance (ranked_combat.gd _signal_bounty_assistance). */

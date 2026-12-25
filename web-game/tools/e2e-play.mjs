@@ -182,6 +182,7 @@ async function clickCommand(command) {
     .catch(() => -1);
   assert(found >= 0, `no button sends ${JSON.stringify(command)}; offered ${JSON.stringify(await offered())}`);
   await page.locator('#run button[data-command]').nth(found).click();
+  if (command.type === 'retreat') await page.keyboard.press('e');
 }
 
 /** Makes the same choices a player makes for `command`, then sends it with its button. */
@@ -191,14 +192,20 @@ async function choose(command, { skip }) {
     const pick = await page.$(`[data-pick-member="${command.member_id}"]`);
     if (pick && (await pick.getAttribute('aria-pressed')) !== 'true') await pick.click();
   }
+  if (command.type === 'discard') await page.keyboard.press('i');
   if (command.type === 'discard') await page.click(`[data-slot="${command.slot}"]`);
   if (command.type === 'use_skill') await page.click(`[data-skill="${command.skill_id}"]`);
+  if (command.type === 'use_item') await page.keyboard.press('i');
   if (command.type === 'use_item') await page.click(`[data-item="${command.item_id}"]`);
   if (command.type === 'move_rank') await page.click('[data-move]');
   await clickCommand(command);
   if (skip) {
     const button = await page.waitForSelector('#skip', { timeout: 2000 }).catch(() => null);
     await button?.click().catch(() => undefined);
+  }
+  if (command.type === 'discard') {
+    await page.waitForFunction((b) => Number(document.querySelector('#run').dataset.revision) > b, before);
+    if (await page.$('#notebook')) await page.keyboard.press('Escape');
   }
   await settledAfter(before);
   const after = await revision();
@@ -334,6 +341,183 @@ for (const name of ['seed-11', 'seed-29', 'seed-47', 'seed-65', 'seed-83', 'desp
     return play(name, trace.seed, await reference(trace.seed, trace.commands), trace);
   };
 }
+// The desktop HUD projects a revision. Opening a tab, hovering or cancelling never spends a turn.
+scenarios['desktop-hud'] = async () => {
+  const trace = fixture('seed-11');
+  await open(11);
+  await startRun(trace.commands[0]);
+  await choose(trace.commands[1], { skip: false });
+  const roomRevision = await revision();
+  const press = (code) => page.keyboard.press(code);
+  const screenshot = async (selector, name) => {
+    const node = page.locator(selector);
+    await node.evaluate(async (el) => {
+      await document.fonts.ready;
+      await Promise.all([...el.querySelectorAll('img')].map((img) => img.decode()));
+    });
+    await node.screenshot({ path: join(OUT, name + '.png') });
+  };
+  await press('Tab');
+  await page.waitForSelector('#notebook-stats');
+  await page.mouse.move(5, 5);
+  await screenshot('#notebook', 'party');
+  await press('e');
+  await page.locator('.pack-grid button').nth(6).click();
+  assert(await page.isDisabled('#book-use'), 'a combat-only bandage was offered in the field');
+  await screenshot('#notebook', 'pack');
+  await press('m');
+  await page.waitForSelector('#chart canvas');
+  await screenshot('#notebook', 'expedition');
+  await page.keyboard.down('r');
+  await page.waitForTimeout(150);
+  await page.keyboard.up('r');
+  await page.waitForTimeout(950);
+  assert((await revision()) === roomRevision, 'brief retreat press left the expedition');
+  await press('Tab');
+  for (const cmd of trace.commands.slice(2, 6)) await choose(cmd, { skip: true });
+  const battleRevision = await revision();
+  await page.waitForSelector('.loadout span:not(:empty)');
+  await press('1');
+  await page.waitForSelector('.chance:not(:empty)');
+  const inspect = () => page.locator('.hud-target .engraved').innerText();
+  const name = await inspect();
+  await press('ArrowRight');
+  assert((await inspect()) !== name, 'keyboard aim did not move to the next legal target');
+  await page.waitForSelector('.chance:not(:empty)');
+  await page.waitForTimeout(600);
+  await screenshot('#run', 'combat');
+  await press('Escape');
+  await press('j');
+  await page.waitForSelector('#journal:visible');
+  await press('Escape');
+  assert(!(await page.$('#pause')) && (await revision()) === battleRevision, 'HUD browsing sent a command or paused');
+  await press('Escape');
+  await page.waitForSelector('#pause-resume');
+  await press('1');
+  await press('e');
+  assert(
+    (await page.$('#run .scene[inert]')) && !(await page.$('[data-target]')) && (await revision()) === battleRevision,
+    'pause did not block the combat controls',
+  );
+  await press('Escape');
+  await press('1');
+  await press('e');
+  await settledAfter(battleRevision);
+  assert((await revision()) === battleRevision + 1, 'confirm should send exactly one turn');
+  return { roomRevision, battleRevision };
+};
+scenarios['walk-door'] = async () => {
+  const trace = fixture('seed-11');
+  await open(11);
+  await startRun(trace.commands[0]);
+  const room = () => page.getAttribute('#run', 'data-room');
+  const origin = await room();
+  await choose(trace.commands[1], { skip: false });
+  const before = await revision();
+  assert((await room()) !== origin, 'did not enter the Ossuary');
+  await page.keyboard.down('KeyW');
+  try {
+    await page.waitForFunction(
+      () => document.querySelector('.near-action:not([hidden])')?.textContent.includes('north'),
+      null,
+      { timeout: 4000 },
+    );
+  } finally {
+    await page.keyboard.up('KeyW');
+  }
+  await page.keyboard.down('KeyE');
+  try {
+    await settledAfter(before);
+    await page.keyboard.down('KeyE');
+    await page.waitForTimeout(350);
+    assert((await room()) === origin && (await revision()) === before + 1, 'holding E bounced across the doorway');
+    assert(!(await page.$('.near-action:visible')), 'arrival overlaps an interaction');
+  } finally {
+    await page.keyboard.up('KeyE');
+  }
+  return { origin, before };
+};
+// Take a physical route to the first vein, without clicking any of the remote action buttons.
+async function reachSeam() {
+  const trace = fixture('seed-11');
+  await open(11);
+  await startRun(trace.commands[0]);
+  await choose(trace.commands[1], { skip: false });
+  const field = page.locator('.dungeon');
+  await field.scrollIntoViewIfNeeded();
+  await page.keyboard.press('Tab');
+  await page.click('#notebook-next');
+  await page.click('#notebook-lead');
+  await page.waitForSelector('.dungeon canvas[data-leader="rogue"]');
+  await page.keyboard.press('Escape');
+  // Seed 11, Ossuary. Stop above the seam at (176,272).
+  for (const [key, axis, end] of [
+    ['KeyA', 'x', 184],
+    ['KeyS', 'y', 240],
+  ]) {
+    await page.keyboard.down(key);
+    try {
+      await page.waitForFunction(
+        ([axis, end]) => {
+          const at = Number(document.querySelector('.dungeon canvas').dataset[axis]);
+          return axis === 'x' ? at <= end : at >= end;
+        },
+        [axis, end],
+        { timeout: 5000 },
+      );
+    } finally {
+      await page.keyboard.up(key);
+    }
+  }
+  await page.waitForSelector('.near-action:visible');
+  const fuel = async () => Number(await page.getAttribute('#run', 'data-light'));
+  const initial = await fuel();
+  return { field, fuel, initial };
+}
+scenarios['rapid-mining'] = async () => {
+  const { field, fuel, initial } = await reachSeam();
+  const before = await revision();
+  await page.keyboard.down('KeyE');
+  await page.keyboard.down('KeyE');
+  await page.keyboard.up('KeyE');
+  await settledAfter(before);
+  await page.waitForTimeout(400);
+  assert((await revision()) === before + 1, 'held E repeated the strike');
+  for (let i = 1; i < 8; i++) await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => document.querySelector('.dust-haul')?.textContent.includes('2 Luna Dust'), null, {
+    timeout: 10000,
+  });
+  assert(
+    (await revision()) === before + 8 && (await fuel()) === initial - 16,
+    'rapid strikes did not each resolve exactly once',
+  );
+  await field.screenshot({ path: join(OUT, 'rapid-dust.png') });
+  return { strikes: 8, dust: 2 };
+};
+scenarios['lantern-mining'] = async () => {
+  const { field, fuel, initial } = await reachSeam();
+  for (let i = 1; i <= 8; i++) {
+    const before = await revision();
+    await page.keyboard.press('KeyE');
+    await settledAfter(before);
+    assert(
+      (await revision()) === before + 1 && (await fuel()) === initial - 2 * i,
+      'strike ' + i + ' was not applied exactly once',
+    );
+    await page.waitForTimeout(300);
+  }
+  assert((await field.locator('.dust-haul').innerText()).includes('2 Luna Dust'), 'missing Dust credit');
+  const mined = await revision();
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(400);
+  assert((await revision()) === mined, 'depleted seam was mined again');
+  await field.screenshot({ path: join(OUT, 'play-mined.png') });
+  await page.keyboard.press('KeyO');
+  await settledAfter(mined);
+  const after = await fuel();
+  assert(after === initial - 16 + 25, 'refuel failed');
+  return { initial, after };
+};
 // AC4: reload in the middle of the first fight (after the Dustreader's opening bolt) and finish the fixture run.
 scenarios['reload-mid-turn'] = async () => {
   const trace = fixture('seed-11');

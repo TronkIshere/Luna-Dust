@@ -442,9 +442,21 @@ public final class OssuaryDungeonTest {
     private static void checkDustVeins(Path root) throws Exception {
         var routes = CantoExpeditions.load(root, CantoExpeditions.EXPLORE_AND_FIGHT);
         var budgets = Map.of("easy", 10, "medium", 30, "hard", 60, "hell", 110);
+        var sessions = new RankedSessions(routes.ranked(),new WireContract(root.resolve("contracts/wire/schema.json")),
+                () -> 11, ignored -> {});
+        var features = new lunadust.rules.CharacterCombat(Map.of(),Map.of());
+        var percentages = List.of(100,125,150,180,260,260,350,350);
         for (String boss : List.of(OssuaryDungeon.BOSS, MoonwatchDungeon.BOSS, RiptideDungeon.BOSS, TidewardenDungeon.BOSS)) {
             for (var tier : budgets.entrySet()) {
-                var layout = routes.route(boss, tier.getKey(), 11, 0).layout();
+                var route = routes.route(boss, tier.getKey(), 11, 0);
+                var solo = sessions.prepareBattle(route.formations().get(boss),features).enemies().stream()
+                        .filter(unit -> unit.id().equals("foe_"+boss)).findFirst().orElseThrow();
+                for (int i=0;i<percentages.size();i++) {
+                    var scaled = CoopBossRaid.scale(solo,boss,i+1);
+                    check(scaled.hp() == Math.round(solo.hp()*percentages.get(i)/100.0)
+                            && scaled.stats().maxHp() == scaled.hp(), "incorrect raid HP "+boss+" "+tier+" "+(i+1));
+                }
+                var layout = route.layout();
                 var veins = new DustVeins(layout, tier.getKey());
                 var unique = new java.util.HashSet<>();
                 var exits = layout.exitsByRoom();
@@ -455,9 +467,27 @@ public final class OssuaryDungeonTest {
                     String room = pending.removeFirst();
                     if (reachable.add(room)) pending.addAll(exits.get(room).values());
                 }
+                int[] carried = new int[8];
                 for (String room : reachable) {
-                    for (var vein : veins.view(room, null)) check(unique.add(vein.get("id")), vein);
+                    for (var vein : veins.view(room,null)) {
+                        Object id = vein.get("id");
+                        check(unique.add(id),vein);
+                        for (int hit=0;hit<DustVeins.STRIKES-1;hit++)
+                            check(veins.accept(veins.strike(room,id))==0,"premature payout");
+                        var winner = veins.strike(room,id);
+                        var concurrent = veins.strike(room,id);
+                        int carrier = unique.size()%carried.length;
+                        carried[carrier] += veins.accept(winner);
+                        try {
+                            veins.accept(concurrent);
+                            throw new AssertionError("stale strike paid twice");
+                        } catch (IllegalStateException expected) {
+                            check(veins.strike(room,id)==null,"exhausted vein reopened");
+                        }
+                    }
                 }
+                check(java.util.Arrays.stream(carried).sum()==tier.getValue(),"group Dust cap");
+                System.out.println("DRAIN "+boss+" "+tier.getKey()+" veins="+unique.size()+" LD="+tier.getValue());
                 check(unique.size() * DustVeins.YIELD == tier.getValue() && veins.budget == tier.getValue(),
                         boss + " " + tier + " reachable veins=" + unique.size());
             }
@@ -512,13 +542,18 @@ public final class OssuaryDungeonTest {
             move("east", "l2");
             move("east", "l3");
             move("east", "b1");
+            int before = revision;
+            long startMs = time.get();
             fight();
+            long elapsedMs = time.get()-startMs;
+            int turns = revision-before-1;
             move("east", "b2");
             move("east", "x1");
             move("east", "h1_flood");
             move("east", "x2");
             send(Map.of("type", "extract"));
             var receipt = (Map<?, ?>) view.get("settlement");
+            System.out.println("BALANCE solo size=1 actions="+turns+" simulated_seconds="+(elapsedMs/1000)+" deaths="+((List<?>)receipt.get("deaths")).size());
             check("full_extraction".equals(view.get("ending")) && receipt.get("dust_awarded").equals(2)
                     && ((Number) receipt.get("gold_awarded")).longValue() >= 100, view);
         }
@@ -589,6 +624,7 @@ public final class OssuaryDungeonTest {
         send(Map.of("type", "approach", "member_id", member(), "initiative", "party"));
         for (int turn = 0; "combat".equals(view.get("type")); turn++) {
             check(turn < 500, "Unfinished fight at " + encounter);
+            if (mining && encounter.equals("b1")) time.addAndGet(5000);
             send(ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, sessions, "test", revision));
         }
         check("exploration".equals(view.get("type")) && room().equals(encounter)

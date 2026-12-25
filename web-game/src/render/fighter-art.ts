@@ -4,6 +4,7 @@ export interface Fighter {
   readonly id: string;
   readonly side: 'party' | 'enemy';
   readonly rank: number;
+  readonly boss_phase?: number;
   readonly rank_size?: number;
   readonly type_id?: string;
   readonly hp: number;

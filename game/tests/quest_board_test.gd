@@ -161,6 +161,18 @@ func _run() -> void:
 	town.queue_free()
 	await _frames()
 	print("Godot quest board: ", "PASS" if failures == 0 else "FAIL")
+	for kind in ["hunt", "rescue"]:
+		var sheet := preload("res://src/ui/contract_paper.gd").new()
+		root.add_child(sheet)
+		sheet.size = Vector2(550, 200)
+		sheet.present({"subject_id": "canto1:root_mother", "title": "The well", "status": "open",
+			"body": "The bell fell silent.", "writ": {"type": kind, "publisher": "Guild",
+			"location": "Ossuary Well", "deadline": "2030-01-01T00:00:00Z", "reward": 30,
+			"difficulty": "Easy", "hazard": "Darkness", "required": "Extract", "optional": "Explore"}})
+		await _frames()
+		check(sheet.get_child_count() > 0 and sheet.size.x <= 550, "contract fits the reader")
+		sheet.queue_free()
+	await _frames()
 	quit(0 if failures == 0 else 1)
 
 

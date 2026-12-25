@@ -717,6 +717,9 @@ func _idle() -> bool:
 		if Time.get_ticks_msec() >= deadline:
 			return false
 		await get_tree().process_frame
+	var reader: PopupPanel = _controller.get("_traces").reader
+	if reader.visible:
+		reader.hide()
 	return not _failed
 
 
