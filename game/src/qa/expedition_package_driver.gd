@@ -567,6 +567,9 @@ func _canto_turn(boss_id: String) -> bool:
 ## Places the given company members in rank order on the Sanctuary screen and presses Embark (unless press is false).
 func _embark_ids(ids: Array, press := true) -> bool:
 	var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+	# Online, the town covers the Sanctuary notebook (#482): open it as a player would.
+	if not screen.visible:
+		_controller.call("_toggle_town_notebook")
 	if not screen.visible:
 		_fail("The Sanctuary is not open for Embark")
 		return false
