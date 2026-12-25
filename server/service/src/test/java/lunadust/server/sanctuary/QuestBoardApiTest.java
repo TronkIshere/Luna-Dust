@@ -96,6 +96,45 @@ class QuestBoardApiTest {
         }
     }
 
+    private UUID openHunt(ApiClient api,Player who){
+        check(200,get(api,who,BOARD+"?kind=expedition"));
+        return jdbc.sql("SELECT id FROM quest_board_posts WHERE issue_key LIKE 'hunt:%' AND status='open'")
+                .query(UUID.class).single();
+    }
+
+    @Test
+    void aReissuedHuntPaysAnAccountOncePerWatchButAllowsARetryAfterFailure(){
+        var api=new ApiClient(port);
+        var winner=player(api,false);
+        var loser=player(api,false);
+        var running=player(api,false);
+        var first=openHunt(api,winner);
+        String route=read(get(api,winner,POSTS+"/"+first),"$.subject_id");
+        for(var p:List.of(winner,loser,running))
+            tx.executeWithoutResult(s->contracts.bind(first,List.of(p.id()),"first","easy"));
+        settle(winner.id(),"first",route,"full_extraction",1,0);
+        settle(loser.id(),"first",route,"desperate_retreat",0,0);
+        jdbc.sql("INSERT INTO world_modifier_activations(region,definition) VALUES ('ruins','{\"light_decay_per_move\":8}')").update();
+        try{
+            var again=openHunt(api,winner);
+            assertNotEquals(first,again);
+            for(var p:List.of(winner,running)){
+                check(409,get(api,p,POSTS+"/"+again+"/preparation"));
+                org.junit.jupiter.api.Assertions.assertThrows(lunadust.server.web.ApiException.class,()->
+                        tx.executeWithoutResult(s->contracts.bind(again,List.of(p.id()),"again","easy")));
+            }
+            check(200,get(api,loser,POSTS+"/"+again+"/preparation"));
+            tx.executeWithoutResult(s->contracts.bind(again,List.of(loser.id()),"again","easy"));
+            settle(loser.id(),"again",route,"full_extraction",1,0);
+            for(var p:List.of(winner,loser))
+                assertEquals(1,jdbc.sql("SELECT count(*) FROM quest_contracts WHERE account_id=? AND paid>0")
+                        .param(p.id()).query(Integer.class).single());
+        }finally{
+            jdbc.sql("INSERT INTO world_modifier_activations(region,definition) VALUES ('ruins',NULL)").update();
+            contracts.refresh();
+        }
+    }
+
     @Test
     void onlyVerifiedLossCanIssueAnIndependentRescue(){
         var api=new ApiClient(port);
