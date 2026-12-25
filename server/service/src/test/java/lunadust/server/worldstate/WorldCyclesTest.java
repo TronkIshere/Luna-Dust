@@ -265,6 +265,23 @@ class WorldCyclesTest {
         assertFalse(regions.toString().contains("pressure"));
     }
 
+    @Test
+    void partyMembersInARunReadTheSameRegionStateInOrder() {
+        cycles.pin(WELL,List.of(a,b),"together",77L);
+        long id = cycles.current(WELL).id();
+        assertEquals(status.during(a),status.during(b));
+        assertTrue(checkpoint(WELL,id,0,60));
+        var seen = status.during(a);
+        assertEquals(seen,status.during(b));
+        assertEquals(2,seen.getFirst().get("stage"));
+        assertEquals(1L,seen.getFirst().get("revision"));
+        assertEquals(id,seen.getFirst().get("cycle"));
+        long c = player();
+        assertTrue(status.during(c).isEmpty()); // Not on a run.
+        cycles.pin(TEMPLE,List.of(c),"elsewhere",null);
+        assertTrue(status.during(c).isEmpty()); // Outside the pilot region.
+    }
+
     private static final java.time.OffsetDateTime NOON = java.time.OffsetDateTime.parse("2026-12-19T12:00:00+07:00");
 
     private void history(int players, int trips) {

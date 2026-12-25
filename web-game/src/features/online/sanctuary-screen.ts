@@ -21,7 +21,7 @@ import { assistance, company, coop, street, type CoopRun, type Street, type Coop
 import { bountiesPanel, call, recoveryPanel, record, list, text, tradePanel, type Panel } from './services';
 import { forgePanel, hostedBoard, marketPanel, provisionsPanel } from './town';
 import { friendsPanel } from './friends';
-import { worldStatus } from './world';
+import { watchRegion, worldStatus } from './world';
 import { openQuestBoard, type Preparation } from '../../shared/quest-board';
 import { openRegionMap } from '../../play/region-map';
 
@@ -155,9 +155,12 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const town = h('div', { class: 'town', id: 'town' }, streetBox, h('aside', {}, players, social, services));
   const assist = h('div', { id: 'coop-assist', class: 'coop-assist' });
   const turn = h('p', { id: 'coop-turn', class: 'coop-turn', role: 'status' });
+  const region = h('p', { id: 'run-region', class: 'world-status', role: 'status' });
   const runBox = h('div', { id: 'coop-run' });
   const back = h('button', { click: () => go('guild') }, t('ui.common.back'));
-  root.append(h('div', { class: 'online' }, h('h1', {}, t('ui.shared.tab')), notice, town, turn, assist, runBox, back));
+  root.append(
+    h('div', { class: 'online' }, h('h1', {}, t('ui.shared.tab')), notice, town, region, turn, assist, runBox, back),
+  );
   const say = (text: string) => {
     notice.textContent = text;
     announce(text);
@@ -879,6 +882,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       if (label && !life.signal.aborted) turn.textContent = label;
     };
     void report();
+    watchRegion(api, region, life.signal);
     playExpedition(
       {
         body: runBox,
@@ -926,6 +930,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     let at = first;
     const leave = new AbortController();
     signal.addEventListener('abort', () => leave.abort(), { once: true });
+    watchRegion(api, region, leave.signal);
     const host = {
       body: runBox,
       notesOwner: first.account,

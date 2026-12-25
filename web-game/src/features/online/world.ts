@@ -2,11 +2,15 @@
 import type { ApiClient } from '../../shared/api';
 import { h } from '../../shared/dom';
 import { currentLocale } from '../../shared/i18n';
+import { audio } from '../../render/audio';
 import { location } from './legacy';
 import { record } from './services';
 
 export interface Region {
   readonly route: string;
+  /** Together these order every state of a region: a later cycle, or a later revision in the same cycle. */
+  readonly cycle: number;
+  readonly revision: number;
   /** 0 calm, 1 stirring, 2 rising, 3 outbreak. */
   readonly stage: number;
   readonly deadline: string | null;
@@ -24,11 +28,20 @@ export function parseWorld(body: unknown): readonly Region[] | undefined {
   const regions: Region[] = [];
   for (const row of body['regions'] as unknown[]) {
     if (!record(row)) return undefined;
-    const { route, stage, deadline, recovery, veins, victories } = row;
-    if (typeof route !== 'string' || !count(stage) || stage > 3 || !count(veins) || !count(victories)) return undefined;
+    const { route, cycle, revision, stage, deadline, recovery, veins, victories } = row;
+    if (
+      typeof route !== 'string' ||
+      !count(cycle) ||
+      !count(revision) ||
+      !count(stage) ||
+      stage > 3 ||
+      !count(veins) ||
+      !count(victories)
+    )
+      return undefined;
     if (deadline !== null && (typeof deadline !== 'string' || Number.isNaN(Date.parse(deadline)))) return undefined;
     if (recovery !== null && recovery !== 'grace' && recovery !== 'scar') return undefined;
-    regions.push({ route, stage, deadline, recovery, veins, victories });
+    regions.push({ route, cycle, revision, stage, deadline, recovery, veins, victories });
   }
   return body['active'] ? regions : [];
 }
@@ -85,4 +98,45 @@ export function worldStatus(api: ApiClient, signal: AbortSignal): HTMLElement {
     box.hidden = false;
   });
   return box;
+}
+
+/** Whether `next` may replace `shown`: a late reply never winds the region back. */
+export function follows(next: Region, shown: Region | undefined): boolean {
+  return !shown || next.cycle > shown.cycle || (next.cycle === shown.cycle && next.revision >= shown.revision);
+}
+
+const WATCH_MS = 1500; // #521 asks for a world update within 2 s
+
+/**
+ * The region's state during a run, on one line. A new stage is announced once, in text and with a sound. It is news
+ * only: the run's rules, contract, objective and layout do not change.
+ */
+export function watchRegion(api: ApiClient, line: HTMLElement, signal: AbortSignal): void {
+  let shown: Region | undefined;
+  const tick = async (): Promise<void> => {
+    const reply = await api.request({ method: 'GET', path: '/sanctuary/world/v1/run', signal, parse: parseWorld });
+    if (signal.aborted) return;
+    const next = reply.ok ? reply.value[0] : undefined;
+    if (next && follows(next, shown)) {
+      if (next.stage !== shown?.stage) {
+        const place = location(next.route);
+        line.textContent = shown
+          ? tr(`${place} chuyển sang ${stageName(next.stage)}.`, `${place} is now: ${stageName(next.stage)}.`)
+          : `${place}: ${stageName(next.stage)}`;
+        line.dataset['stage'] = String(next.stage);
+        if (shown) audio().play('exploration/e12-light-drop.wav', -10);
+      }
+      shown = next;
+    }
+    setTimeout(() => void tick(), WATCH_MS);
+  };
+  void tick();
+  signal.addEventListener(
+    'abort',
+    () => {
+      line.textContent = '';
+      delete line.dataset['stage'];
+    },
+    { once: true },
+  );
 }

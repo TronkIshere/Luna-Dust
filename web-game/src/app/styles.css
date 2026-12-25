@@ -394,7 +394,7 @@ select:focus-visible {
   inset: 0;
   z-index: 25;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
   justify-items: center;
   gap: 0.5rem;
   padding: 1rem;
@@ -404,11 +404,23 @@ select:focus-visible {
   width: min(100%, calc(580px * var(--scale, 3) / 2));
   height: auto;
 }
+/* News during a run stays in view while the page scrolls. */
+#run-region:not(:empty) {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 6;
+  width: fit-content;
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #615747;
+  background: #0c0b0ae6;
+}
 .world-status ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.world-status[data-stage='3'],
 .world-status [data-stage='3'] strong {
   color: #dfab80;
 }
