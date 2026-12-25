@@ -33,7 +33,7 @@ public final class Exploration {
 
     public enum ItemKind { SUPPLY, FOUND_LOOT, RECOVERED_GEAR, MINERAL }
     public enum CampSkill { TEND, COMFORT }
-    public enum BattleOutcome { VICTORY, RETREAT, WIPE }
+    public enum BattleOutcome { VICTORY, RETREAT, WIPE, OVERRUN }
     public enum Reward { FULL, PARTIAL, NONE }
 
     public enum Ending {
@@ -96,7 +96,7 @@ public final class Exploration {
             }
         }
 
-        Member vitals(int hp, int stress, boolean dead) {
+        public Member vitals(int hp, int stress, boolean dead) {
             return new Member(id, maxHp, hp, stress, checkAttribute, stealthModifier, deathblowResistance, dead);
         }
 
@@ -408,6 +408,7 @@ public final class Exploration {
         if (state.pendingEncounter() == null || battle.outcome() == null || battle.acceptedSequence() < state.sequence()
                 || battle.acceptedSequence() == Long.MAX_VALUE
                 || battle.outcome() == BattleOutcome.RETREAT && (state.previousRoom() == null || state.pendingEncounter().sealed())
+                || battle.outcome() == BattleOutcome.OVERRUN && !state.pendingEncounter().sealed() && state.previousRoom() != null
                 || battle.light() < 0 || battle.light() > 100 || battle.pack().size() > MAX_PACK_SLOTS
                 || battle.party().size() != state.party().size()
                 || (battle.outcome() == BattleOutcome.WIPE) != battle.party().stream().allMatch(Member::dead)
@@ -655,6 +656,7 @@ public final class Exploration {
             if (battle.outcome() == BattleOutcome.VICTORY) {
                 if (features.get(roomId) instanceof Encounter) resolved.add(roomId);
             } else if (battle.outcome() == BattleOutcome.WIPE) finish(Ending.PARTY_WIPE);
+            else if (battle.outcome() == BattleOutcome.OVERRUN) finish(Ending.DESPERATE_RETREAT);
             else {
                 String encounterRoom = roomId;
                 roomId = previousRoom;

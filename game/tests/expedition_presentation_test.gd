@@ -540,6 +540,20 @@ func _check_descent_gate(room: ExplorationRoom, hud: ExplorationHud, baseline: D
 			check(room.lantern.energy > glow - 0.001
 				and (room._carried_lantern.material as ShaderMaterial).get_shader_parameter("flame") > flame,
 				"Refilling restores the glass flame and the glow")
+			data["expedition"]["dust_veins"][0]["strikes"] = 4
+			check(room.present(data) == OK and room._mineral_markers.get_child(0).animation == &"chipped"
+				and room._mineral_sites[dust_id] == vein, "The fourth strike chips the same vein in place")
+			var landed := true
+			for direction: String in CharacterArt.MAP_DIRECTIONS:
+				var angle := CharacterArt.MAP_DIRECTIONS.find(direction) * PI / 4.0
+				var target := room.player.global_position + Vector2.from_angle(angle) * 20 - Vector2(0, 8)
+				var hits := []
+				var fx := room._mining_fx
+				var contact := func() -> void: hits.append(fx._pick.to_global(fx.TOOTH))
+				await fx.swing(room.sprite, target, contact, room._place_player_lantern, false)
+				landed = landed and hits.size() == 1 and target.distance_to(hits[0]) < 0.1 \
+					and room.sprite.position == Vector2.ZERO and room.sprite.rotation == 0.0 and not fx.visible
+			check(landed, "All eight swing directions place one tooth on the seam and restore the foot pivot")
 			data["expedition"]["dust_veins"][0]["strikes"] = 8
 			check(room.present(data) == OK and room._mineral_in_reach.get("strikes") == 8
 				and room._mineral_markers.get_child(0).animation == &"mined", "The spent vein uses the broken sprite")

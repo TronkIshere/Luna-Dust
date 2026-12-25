@@ -5,6 +5,29 @@ extends SceneTree
 var failures := 0
 
 
+class MemorySession extends RemoteSession:
+	var shared := false
+
+	func _init() -> void:
+		super("http://127.0.0.1", "/fixture")
+
+	func call_api(method: int, path: String, body: Variant = null, _extra_header: String = "") -> Dictionary:
+		if method == HTTPClient.METHOD_POST:
+			assert(path == "/coop/v1/legacy/share" and body["member"] == "knight_5" and body["kind"] == "memorial")
+			shared = body["visible"]
+		var grave := {"route": "canto1:root_mother", "place": "a1", "cause": "combat", "at": "2026-12-22"}
+		if path == "/coop/v1/legacy/7":
+			var page := {"entry": grave, "kind": "memorial", "role": "knight"}
+			return {"status": 200, "response": {"published": [page] if shared else []}}
+		var stats := {"trips": 1, "victories": 2, "bosses": 0, "rescues": 1, "escapes": 1}
+		return {"status": 200, "response": {"characters": [
+			{"member": "knight_1", "stats": stats, "milestones": {}, "companions": [], "recent": []},
+			{"member": "knight_5", "stats": stats, "milestones": {"memorial": grave},
+				"shared": ["memorial"] if shared else [], "companions": [{"together": 1}],
+				"recent": [{"at": grave["at"], "route": grave["route"], "fallen": true}]}
+		]}}
+
+
 class TraceSession extends RemoteSession:
 	func _init() -> void:
 		super("http://127.0.0.1", "/fixture")
@@ -93,6 +116,21 @@ func _run() -> void:
 	check(embarked[0] and not town.opened, "the party embark is announced once and the town closes")
 	await process_frame
 	check(town.avatars().is_empty(), "players who left are removed")
+	var session := MemorySession.new()
+	root.add_child(session)
+	town.ledger.remote = session
+	await town.ledger.open("7:knight_5")
+	await process_frame
+	check(town.ledger.visible and town.ledger._selected == "knight_5" and town.ledger._nav.get_child_count() == 4,
+		"Party opens the right Knight while the street is hidden")
+	await town.ledger._share("memorial", true)
+	check(session.shared, "the selected memorial can be shared")
+	town.ledger.hide()
+	await town.ledger.open("", "7")
+	check(town.ledger._nav.get_child_count() == 1 and town.ledger._rows.get_child_count() == 3,
+		"public pages omit companions and roster")
+	town.ledger.hide()
+	session.queue_free()
 	town.queue_free()
 
 	var market := SanctuaryMarket.new()

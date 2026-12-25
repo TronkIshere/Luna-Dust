@@ -39,6 +39,13 @@ final class CoopExplorationBridge {
     static Exploration.Accepted resolve(Exploration engine, Exploration.State before, long account, RankedBattle.State battle,
                                         List<CoopPartyRules.Actor> owners, Map<String, StressMind.State> minds,
                                         int bandagesSpent, int oilSpent, Map<String, Integer> fieldSpent) {
+        return resolve(engine, before, account, battle, owners, minds, bandagesSpent, oilSpent, fieldSpent, Map.of());
+    }
+
+    static Exploration.Accepted resolve(Exploration engine, Exploration.State before, long account, RankedBattle.State battle,
+                                        List<CoopPartyRules.Actor> owners, Map<String, StressMind.State> minds,
+                                        int bandagesSpent, int oilSpent, Map<String, Integer> fieldSpent,
+                                        Map<String, RankedBattle.Fighter> withdrawn) {
         if (before.pendingEncounter() == null || battle.outcome() == RankedBattle.Outcome.ACTIVE || bandagesSpent < 0 || oilSpent < 0) {
             throw new IllegalArgumentException("A terminal battle and its originating expedition are required");
         }
@@ -49,10 +56,10 @@ final class CoopExplorationBridge {
                 continue;
             }
             var actor = owners.stream().filter(candidate -> candidate.account() == account && candidate.localId().equals(member.id()))
-                    .findFirst().orElseThrow();
-            var fighter = battle.fighter(actor.id());
-            party.add(new Exploration.Member(member.id(), member.maxHp(), fighter.hp(), minds.get(actor.id()).stress(),
-                    member.checkAttribute(), member.stealthModifier(), member.deathblowResistance(), fighter.dead()));
+                    .findFirst().orElse(null);
+            String id = account + ":" + member.id();
+            var fighter = actor == null ? withdrawn.get(id) : battle.fighter(actor.id());
+            party.add(fighter == null ? member : member.vitals(fighter.hp(), minds.get(id).stress(), fighter.dead()));
         }
         var pack = new ArrayList<>(before.pack());
         for (var iterator = pack.iterator(); iterator.hasNext() && bandagesSpent > 0;) {
@@ -75,7 +82,9 @@ final class CoopExplorationBridge {
                 : switch (battle.outcome()) {
                     case VICTORY -> Exploration.BattleOutcome.VICTORY;
                     case RETREAT -> Exploration.BattleOutcome.RETREAT;
-                    default -> throw new IllegalStateException("A defeated battle still has living allies");
+                    case DEFEAT -> before.pendingEncounter().sealed() || before.previousRoom() == null
+                            ? Exploration.BattleOutcome.OVERRUN : Exploration.BattleOutcome.RETREAT;
+                    default -> throw new IllegalStateException("Battle still active");
                 };
         long acceptedSequence = Math.max(before.sequence(), battle.sequence());
         var command = new Exploration.ResolveBattle(outcome, party, battle.light(), ForgeSupplies.spend(pack, fieldSpent), acceptedSequence);
@@ -93,6 +102,12 @@ final class CoopExplorationBridge {
         var pack = new ArrayList<>(explorer.pack());
         pack.addAll(loot);
         return copy(explorer, pack, resolved, explorer.pendingEncounter());
+    }
+
+    static Exploration.State light(Exploration.State s, int value) {
+        return new Exploration.State(s.rulesHash(), s.seed(), s.sequence(), s.roomId(), s.previousRoom(), value,
+                s.lightDecay(), s.transitions(), s.party(), s.pack(), s.visited(), s.resolved(), s.discoveredHidden(),
+                s.objectiveDone(), s.pendingEncounter(), s.ending());
     }
 
     static Exploration.State replacePack(Exploration.State state, List<Exploration.PackItem> items) {

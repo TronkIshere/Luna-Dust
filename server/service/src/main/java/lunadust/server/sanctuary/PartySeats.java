@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /** A forming party's row is the seat lock for direct invitations and board applications. */
 @Component
 final class PartySeats {
-    static final int CAPACITY = 2;
+    static final int CAPACITY = lunadust.runtime.HostedCoopExpedition.MAX_ACCOUNTS;
 
     record Party(long id, long leader) {}
     private final JdbcClient jdbc;
@@ -46,12 +46,15 @@ final class PartySeats {
     }
 
     int openSeats(long party) {
-        int holds = jdbc.sql("""
+        return Math.max(0, CAPACITY - members(party) - holds(party));
+    }
+
+    int holds(long party) {
+        return jdbc.sql("""
                 SELECT count(*) FROM quest_party_applications a JOIN quest_board_posts p ON p.id = a.paper_id
                 WHERE a.party_id = ? AND a.state = 'held' AND a.deadline_at > statement_timestamp()
                 AND p.status = 'open' AND p.expires_at > statement_timestamp()
                 """).param(party).query(Integer.class).single();
-        return Math.max(0, CAPACITY - members(party) - holds);
     }
 
     void join(Party party, long actor, Long ownHold) {

@@ -32,6 +32,100 @@ class QuestBoardApiTest {
     @Value("${local.server.port}") int port;
     @Autowired JdbcClient jdbc;
 
+    @Autowired QuestContracts contracts;
+    @Autowired lunadust.server.expeditions.Settlements settlements;
+    @Autowired org.springframework.transaction.support.TransactionTemplate tx;
+
+    private void settle(long account,String session,String route,String ending,int wins,int dust){
+        var lost = ending.equals("party_wipe");
+        var deaths=lost?List.of(Map.of("member_id","knight_1","place","a1","cause","combat")):List.of();
+        var receipt=Map.of("ending",ending,"gold_awarded",0,"dust_awarded",dust,"deaths",deaths,"burns",List.of());
+        var hero=new lunadust.runtime.CharacterJourney("knight_1","knight",1,route,"easy",List.of(),List.of(),
+                wins,wins>0&&"full_extraction".equals(ending)?route:"",0,0,0);
+        tx.executeWithoutResult(s->settlements.project(account,Map.of("session_id",session,
+                "view",Map.of("settlement",receipt)),null,List.of(),List.of(hero)));
+    }
+
+    @Test
+    void worldHuntLocksTermsBeforeExpiryAndPaysOnlyOnce(){
+        var api=new ApiClient(port);
+        var a=player(api,false);
+        var b=player(api,false);
+        check(200,get(api,a,BOARD+"?kind=expedition"));
+        var id=jdbc.sql("SELECT id FROM quest_board_posts WHERE issue_key LIKE 'hunt:%' AND status='open'")
+                .query(UUID.class).single();
+        var offer=check(200,get(api,a,POSTS+"/"+id+"?locale=vi"));
+        String route=read(offer,"$.subject_id");
+        int gold=read(offer,"$.writ.reward");
+        tx.executeWithoutResult(s->contracts.bind(id,List.of(a.id(),b.id()),"accepted","easy"));
+        assertEquals("active",read(get(api,a,BOARD+"/contracts"),"$.contracts[0].status"));
+        jdbc.sql("UPDATE quest_board_posts SET published_at=now()-interval '1 hour',expires_at=clock_timestamp(),terms=terms || '{\"reward\":999}' WHERE id=?")
+                .param(id).update();
+        check(409,get(api,a,POSTS+"/"+id+"/preparation"));
+        org.junit.jupiter.api.Assertions.assertThrows(lunadust.server.web.ApiException.class,()->
+                tx.executeWithoutResult(s->contracts.bind(id,List.of(999L),"late","easy")));
+        for(int i=0;i<2;i++)settle(a.id(),"accepted",route,"full_extraction",1,0);
+        settle(b.id(),"accepted",route,"partial_extraction",1,2);
+        assertEquals(gold,jdbc.sql("SELECT amount FROM gold_expedition_awards WHERE account_id=?").param(a.id()).query(Integer.class).single());
+        assertEquals(0,jdbc.sql("SELECT count(*) FROM gold_expedition_awards WHERE account_id=?").param(b.id()).query(Integer.class).single());
+        assertEquals(2,jdbc.sql("SELECT dust_awarded FROM settlements WHERE account_id=?").param(b.id()).query(Integer.class).single());
+        assertEquals("paid",read(get(api,a,BOARD+"/contracts"),"$.contracts[0].status"));
+        assertEquals("failed",read(get(api,b,BOARD+"/contracts"),"$.contracts[0].status"));
+        jdbc.sql("UPDATE quest_board_posts SET expires_at=now()+interval '1 hour',terms=jsonb_set(terms,'{reward}',to_jsonb(?::integer)) WHERE id=?").params(gold,id).update();
+    }
+
+    @Test
+    void newWorldLightDemandChangesTheOfferButLeavesTheOriginalLocked(){
+        var api=new ApiClient(port);
+        var a=player(api,false);
+        check(200,get(api,a,BOARD));
+        var id=jdbc.sql("SELECT id FROM quest_board_posts WHERE issue_key LIKE 'hunt:%' AND status='open'")
+                .query(UUID.class).single();
+        var original=check(200,get(api,a,POSTS+"/"+id));
+        tx.executeWithoutResult(s->contracts.bind(id,List.of(a.id()),"original","easy"));
+        jdbc.sql("INSERT INTO world_modifier_activations(region,definition) VALUES ('ruins','{\"light_decay_per_move\":7}')").update();
+        try{
+            var revised=check(200,get(api,a,POSTS+"/"+id));
+            assertNotEquals(id.toString(),id(revised));
+            assertEquals(ApiClient.<Integer>read(original,"$.writ.reward"),ApiClient.<Integer>read(revised,"$.previous.reward"));
+            assertEquals(ApiClient.<Integer>read(original,"$.writ.reward"),ApiClient.<Integer>read(get(api,a,BOARD+"/contracts"),"$.contracts[0].reward"));
+            check(409,get(api,a,POSTS+"/"+id+"/preparation"));
+        }finally{
+            jdbc.sql("INSERT INTO world_modifier_activations(region,definition) VALUES ('ruins',NULL)").update();
+            contracts.refresh();
+        }
+    }
+
+    @Test
+    void onlyVerifiedLossCanIssueAnIndependentRescue(){
+        var api=new ApiClient(port);
+        var a=player(api,false);
+        var b=player(api,false);
+        String route="canto1:root_mother";
+        String endpoint=BOARD+"/rescue";
+        String auth="Bearer "+a.token();
+        check(400,api.post(endpoint,"{\"gold\":999}","Authorization",auth,"Idempotency-Key",key()));
+        check(409,api.post(endpoint,"{}","Authorization",auth,"Idempotency-Key",key()));
+        settle(a.id(),"lost",route,"party_wipe",0,0);
+        String post=id(check(201,api.post(endpoint,"{}","Authorization",auth,"Idempotency-Key",key())));
+        check(409,api.post(endpoint,"{}","Authorization",auth,"Idempotency-Key",key()));
+        var id=UUID.fromString(post);
+        var detail=check(200,get(api,b,POSTS+"/"+id));
+        assertEquals("rescue",read(detail,"$.writ.type"));
+        assertFalse(detail.body().contains("knight_1"));
+        assertFalse(detail.body().contains("own_request"));
+        assertEquals(Boolean.TRUE, read(get(api,a,POSTS+"/"+id),"$.own_request"));
+        check(409,get(api,a,POSTS+"/"+id+"/preparation"));
+        org.junit.jupiter.api.Assertions.assertThrows(lunadust.server.web.ApiException.class,()->
+                tx.executeWithoutResult(s->contracts.bind(id,List.of(a.id()),"self","easy")));
+        tx.executeWithoutResult(s->contracts.bind(id,List.of(b.id()),"search","easy"));
+        check(409,get(api,b,POSTS+"/"+id+"/preparation"));
+        settle(b.id(),"search",route,"partial_extraction",1,0);
+        assertEquals(30,jdbc.sql("SELECT paid FROM quest_contracts WHERE account_id=?").param(b.id()).query(Integer.class).single());
+        assertEquals("party_wipe",jdbc.sql("SELECT ending FROM settlements WHERE account_id=?").param(a.id()).query(String.class).single());
+        assertEquals(1,jdbc.sql("SELECT count(*) FROM chronicle_entries WHERE account_id=?").param(a.id()).query(Integer.class).single());
+    }
+
     @Test
     void enforceCurrentAudienceAndKeepOrderedSnapshotsAcrossNewPosts() {
         var api = new ApiClient(port);
@@ -80,7 +174,7 @@ class QuestBoardApiTest {
         var recruit = id(result.statusCode() == 201 ? result : second);
         var detail = get(api,stranger,POSTS+"/"+recruit);
         assertEquals(Long.toString(party),read(check(200,detail),"$.subject_id"));
-        assertEquals("full",read(detail,"$.status"));
+        assertEquals("open",read(detail,"$.status")); // Two members leave six open seats.
         check(403,manage(api,leader,recruit,"pin",Map.of("pinned",true,"reason","Pinned")));
         check(200,manage(api,staff,recruit,"pin",Map.of("pinned",true,"reason","Pinned")));
 

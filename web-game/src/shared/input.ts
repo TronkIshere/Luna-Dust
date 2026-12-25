@@ -90,7 +90,22 @@ export const matches = (action: Action, event: KeyboardEvent): boolean => bindin
 
 // Held keys, for continuous actions (walking). Cleared when the window loses focus so no key sticks.
 const held = new Set<string>();
-addEventListener('keydown', (event) => held.add(event.code));
+addEventListener('keydown', (event) => {
+  if (
+    event.repeat ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    event.target instanceof HTMLInputElement ||
+    event.target instanceof HTMLTextAreaElement ||
+    event.target instanceof HTMLSelectElement
+  )
+    return;
+  held.add(event.code);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) held.clear();
+});
 addEventListener('keyup', (event) => held.delete(event.code));
 addEventListener('blur', () => held.clear());
 
@@ -98,11 +113,27 @@ addEventListener('blur', () => held.clear());
 // and every onAction handler see it), and held buttons join `held`. Confirm on a focused control clicks it, and the
 // d-pad moves focus between controls when nothing on screen is walking, as Godot's focus neighbours do.
 const padDown = new Set<string>();
-let walking = false;
+const walking = new Set<() => boolean>();
 /** Screens with a walking avatar claim the d-pad while they are open. */
-export function claimWalking(signal: AbortSignal): void {
-  walking = true;
-  signal.addEventListener('abort', () => (walking = false), { once: true });
+export function claimWalking(signal: AbortSignal, active: () => boolean): void {
+  walking.add(active);
+  signal.addEventListener('abort', () => walking.delete(active), { once: true });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.code.startsWith('Arrow') &&
+        active() &&
+        !(
+          event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLSelectElement ||
+          event.target instanceof HTMLTextAreaElement
+        )
+      )
+        event.preventDefault();
+    },
+    { signal },
+  );
 }
 let polling = false;
 function pollPads(): void {
@@ -129,7 +160,7 @@ function padDefault(code: string, target: Element): void {
       : binding('walk_up').includes(code) || binding('walk_left').includes(code)
         ? -1
         : 0;
-  if (step === 0 || walking) return;
+  if (step === 0 || [...walking].some((active) => active())) return;
   const controls = [...document.querySelectorAll<HTMLElement>('button:not([disabled]), select, input, a[href]')].filter(
     (e) => e.offsetParent !== null,
   );

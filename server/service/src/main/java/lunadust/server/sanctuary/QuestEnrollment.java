@@ -258,7 +258,7 @@ final class QuestEnrollment {
                 state = "closed";
             } else if (state.equals("held") && !a.deadline().isAfter(now)) {
                 state = "expired";
-            } else if (state.equals("pending") && seats.members(a.party()) >= PartySeats.CAPACITY) {
+            } else if (state.equals("pending") && seats.openSeats(a.party()) == 0) {
                 state = "full";
             }
         }

@@ -86,6 +86,14 @@ final class ProceduralDungeon {
     static boolean generated(Room room) { return !LANDMARKS.contains(room.id()); }
 
     static Map<String, Object> plan(Room room, int variant, long epoch, Set<String> activeExits) {
+        return build(room, variant, epoch, activeExits, null);
+    }
+
+    static Map<String, Object> travelPlan(Room room, int variant, long epoch, Set<String> activeExits, String tier) {
+        return build(room, variant, "hell".equals(tier) ? epoch : 0, activeExits, tier);
+    }
+
+    private static Map<String, Object> build(Room room, int variant, long epoch, Set<String> activeExits, String travelTier) {
         boolean entry = room.kind() == Kind.ENTRY;
         var random = new Random(variant * 0x6A09E667L ^ ((long) room.template().hashCode() << 32) ^ room.id().hashCode() ^ (epoch * 0x9E3779B97F4A7C15L));
         var grid = entry ? entryGrid(variant) : new Grid(23 + 2 * random.nextInt(4), 15 + 2 * random.nextInt(3));
@@ -105,6 +113,18 @@ final class ProceduralDungeon {
             grid.box(bend.x() - 2, bend.y() - 1, bend.x() + 2, bend.y() + 1);
             grid.connect(left, bend, true);
             if (random.nextBoolean() || room.id().endsWith("_junction")) grid.connect(bend, right, false);
+            // On Hard a narrow gallery runs behind the far wall. On Hell its return
+            // opens into a different wing when the authority changes the room epoch.
+            if ("hard".equals(travelTier) || "hell".equals(travelTier)) {
+                int y = bend.y() < centerY ? grid.height() - 3 : 1;
+                int west = left.x() - 2;
+                int east = right.x() + 2;
+                if ("hell".equals(travelTier)) {
+                    if ((epoch & 1) == 0) east = centerX + 1;
+                    else west = centerX - 1;
+                }
+                grid.gallery(west, east, y, left.y(), right.y());
+            }
 
             if (room.template().contains("riptide") || room.template().contains("grotto")) grid.fillPools();
         }
@@ -123,6 +143,27 @@ final class ProceduralDungeon {
             if (!entry) grid.connect(position, direction == WEST ? left : direction == EAST ? right : middle, direction != SOUTH);
             String key = direction.name().toLowerCase(Locale.ROOT);
             if (activeExits.contains(key)) doors.put(key, point(position));
+        }
+        if (travelTier != null) {
+            if ("hard".equals(travelTier) || "hell".equals(travelTier)) {
+                // Leave a continuous aisle around each pier and keep the eastern encounter clear.
+                grid.pier(left.x() - 1, left.y(), left.x(), left.y());
+                grid.pier(right.x() + 1, right.y(), right.x() + 2, right.y());
+            }
+            if ("hell".equals(travelTier)) {
+                // The central crossing bends around the same masonry, changing sides on re-entry.
+                int side = ((variant ^ epoch ^ room.id().hashCode()) & 1) == 0 ? 1 : -1;
+                int outer = centerY + 4 * side;
+                grid.box(centerX - 3, Math.min(outer, centerY), centerX + 3, Math.max(outer, centerY));
+                if (entry) {
+                    // Only the entry has no north/south branches to preserve.
+                    grid.block(centerX - 1, centerY - 1, centerX + 1, centerY + 1);
+                } else {
+                    grid.pier(centerX - 1, centerY - 1, centerX + 1, centerY + 1);
+                }
+            }
+            return Map.of("rows", grid.rows(), "doors", doors, "spawn", point(spawn), "foe", point(right),
+                    "stations", List.of(), "relays", List.of(), "resonators", List.of(), "current", List.of());
         }
         return Map.of("rows", grid.rows(), "doors", doors, "spawn", point(spawn),
                 "stations", List.of(point(left), point(right), point(middle)),
@@ -174,6 +215,21 @@ final class ProceduralDungeon {
             var bend = acrossFirst ? new Cell(b.x(), a.y()) : new Cell(a.x(), b.y());
             carve(a, bend);
             carve(bend, b);
+        }
+
+        void pier(int x1, int y1, int x2, int y2) {
+            box(x1 - 1, y1 - 1, x2 + 1, y2 + 1);
+            block(x1, y1, x2, y2);
+        }
+
+        void gallery(int west, int east, int y, int leftY, int rightY) {
+            box(west, y, east, y + 1);
+            box(west, Math.min(y, leftY), west + 1, Math.max(y, leftY));
+            box(east - 1, Math.min(y, rightY), east, Math.max(y, rightY));
+        }
+
+        void block(int x1, int y1, int x2, int y2) {
+            for (int y = y1; y <= y2; y++) Arrays.fill(cells[y], x1, x2 + 1, '#');
         }
 
         private void carve(Cell a, Cell b) {

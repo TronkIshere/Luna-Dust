@@ -282,7 +282,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
         signal,
         say,
         send: (command) => game.command(session, command),
-        presentation: (revision) => game.presentation(session, revision),
+        presentation: (revision, skill, target) => game.presentation(session, revision, skill, target),
         done: () => void drawSanctuary(),
       },
       reply,

@@ -9,6 +9,7 @@ interface Rules {
   saveFiles(): string;
   start(seed: number): string;
   reply(envelope: string): string;
+  targetInfo(session: string, revision: number, skill: string, target: string): string;
   presentation(session: string, revision: number): string;
   setClock(ms: number): void;
   setCantoLayout(version: number): void;
@@ -101,7 +102,12 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     } else if (!rules) {
       throw new Error('rules_not_started');
     } else if (request.op === 'presentation') {
-      value = { presentation: rules.presentation(request.session, request.revision) };
+      value = {
+        presentation:
+          request.skill && request.target
+            ? rules.targetInfo(request.session, request.revision, request.skill, request.target)
+            : rules.presentation(request.session, request.revision),
+      };
     } else {
       value = send(rules, request.envelope, request.at ?? Date.now());
     }

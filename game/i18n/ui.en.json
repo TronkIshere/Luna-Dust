@@ -522,6 +522,7 @@
   "ui.quest_board.my_applications": "My party applications",
   "ui.quest_board.my_events": "My event registrations",
   "ui.quest_board.party_created": "Forming party created.",
+  "ui.quest_board.rescue_posted": "Rescue request posted.",
   "ui.quest_board.register": "Sign up",
   "ui.quest_board.reject": "Reject",
   "ui.quest_board.state_already_held": "The player has another seat on hold.",

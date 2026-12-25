@@ -49,8 +49,11 @@ final class DustVeins {
         return current == STRIKES ? null : new Hit(id, current + 1);
     }
 
-    void accept(Hit hit) {
+    int accept(Hit hit) {
+        if (hit.strikes() > STRIKES || progress.getOrDefault(hit.id(), 0) + 1 != hit.strikes())
+            throw new IllegalStateException("Duplicate or out-of-order Dust strike");
         progress.put(hit.id(), hit.strikes());
+        return hit.strikes() == STRIKES ? YIELD : 0;
     }
 
     List<Map<String, Object>> view(String room, Hit pending) {

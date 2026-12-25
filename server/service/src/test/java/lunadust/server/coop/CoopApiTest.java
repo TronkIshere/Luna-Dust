@@ -200,6 +200,359 @@ class CoopApiTest {
     }
 
     @Test
+    void acceptingOneInvitationDoesNotCancelOtherSeatsOrReuseOldReadiness() {
+        var api = new ApiClient(port);
+        var host = present(api);
+        var one = present(api);
+        var two = present(api);
+        var invite = ok(call(api,host,"POST","/sanctuary/invitations",Map.of("to",two.id()),key()));
+        var path = lobby(api,host,one);
+        String id = read(invite,"$.id");
+        var accepted = ok(call(api,two,"POST","/sanctuary/invitations/"+id+"/accept",null,key()));
+        assertEquals(3,((List<?>)read(accepted,"$.members")).size());
+        ok(call(api,two,"POST",path+"/ready",ROSTER,key()));
+        ok(call(api,two,"POST","/parties/current/leave",null,key()));
+        assertEquals(path,lobby(api,host,two));
+        var view = ok(call(api,two,"GET","/coop/v1/current",null,key()));
+        assertEquals(List.of(),read(view,"$.roster"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {3, 4, 5, 6, 7, 8})
+    void largeWellRosterReconnectAndUnanimousWithdrawal(int count) {
+        var api = new ApiClient(port);
+        var host = present(api);
+        var crew = new java.util.ArrayList<Player>();
+        crew.add(host);
+        String path = null;
+        for (int i = 1; i < count; i++) {
+            var guest = present(api);
+            crew.add(guest);
+            var joined = lobby(api, host, guest);
+            if (path == null) path = joined;
+            assertEquals(path, joined);
+        }
+        var ids = List.of("knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4");
+        var choice = Map.of("roster", ids, "preferred", ids.subList(0, 2));
+        for (var p : crew) ok(call(api, p, "POST", path + "/ready", choice, key()));
+        var launch = ok(call(api, host, "POST", path + "/embark",
+                Map.of("scenario_id", "canto1:root_mother", "tier", "easy"), key()));
+        String run = read(launch, "$.expedition_id");
+        String explore = "/coop/v1/expeditions/" + run + "/explore";
+        assertEquals(count * 4, jdbc.sql("SELECT sum(jsonb_array_length(roster)) FROM coop_expedition_members WHERE expedition_id=?")
+                .param(Long.parseLong(run)).query(Integer.class).single());
+        int rev = 0;
+        var last = crew.getLast();
+        for (var cmd : List.of(Map.of("type","toggle_lamp"), Map.of("type","change_group","group","8"))) {
+            ok(call(api,last,"POST",explore,Map.of("revision",rev++,"action",cmd),key()));
+        }
+        var resume = ok(call(api,last,"GET","/coop/v1/current",null,key()));
+        assertEquals(run,read(resume,"$.expedition_id"));
+        assertEquals(4,((List<?>)read(resume,"$.view.expedition.party")).size());
+        assertEquals(false,(boolean) read(resume,"$.view.expedition.well.lit"));
+        assertEquals(count,((List<?>)read(resume,"$.view.expedition.well.crew")).size());
+        assertEquals(8,(int) read(resume,"$.view.expedition.well.crew["+(count-1)+"].group"));
+        ok(call(api,last,"POST",explore,Map.of("revision",rev++,"action",Map.of("type","desperate_retreat")),key()));
+        assertEquals(0L,active(last));
+        ok(call(api, last, "POST", "/parties/current/leave", null, key()));
+        assertEquals(1L,active(host));
+        for (int i = 0; i < count - 1; i++) {
+            assertEquals(1L,active(host));
+            ok(call(api,crew.get(i),"POST",explore,Map.of("revision",rev++,
+                    "action",Map.of("type",i==0 ? "withdraw_offer" : "withdraw_accept")),key()));
+        }
+        for (var p : crew) assertEquals(0L,active(p));
+    }
+
+    private void nameGuild(ApiClient api, Player p) {
+        ok(call(api,p,"PUT","/sanctuary/guild",Map.of("name","Voyage "+key().substring(0,8),"emblem","royal"),key()));
+    }
+
+    // Earlier clears on independent settled runs, never data from the player or a local save.
+    private void previousStory(Player p, int count) {
+        long account = Long.parseLong(p.id());
+        for (var route : CantoJournal.ROUTES.subList(0,count)) {
+            long party = jdbc.sql("INSERT INTO parties(leader_account_id,status) VALUES (?,'embarked') RETURNING id")
+                    .param(account).query(Long.class).single();
+            long run = jdbc.sql("""
+                    INSERT INTO coop_expeditions(sanctuary_party_id,content_version,layout_seed,pinned_inputs,phase)
+                    VALUES (?,1,1,'{}','settled') RETURNING id
+                    """).param(party).query(Long.class).single();
+            jdbc.sql("""
+                    INSERT INTO coop_expedition_members VALUES (?,?,'["knight_1","rogue_2"]',0,0,now())
+                    """).params(run,account).update();
+            jdbc.sql("""
+                    INSERT INTO canto_journal(account_id,expedition_id,route,story,boss_defeated,objective_done,ending,advanced,first_gold)
+                    VALUES (?,?,?,true,true,true,'full_extraction',true,50)
+                    """).params(account,run,route).update();
+        }
+    }
+
+    @Test
+    void legacySeparatesTwoKnightsAndOnlyPublishesOneChosenMemory() {
+        var api = new ApiClient(port);
+        var a = present(api);
+        var b = present(api);
+        long account=Long.parseLong(a.id());
+        String peer=b.id()+":rogue_2";
+        var trial=new lunadust.server.expeditions.CharacterLegacy(jdbc,true);
+        var owners=List.of(account,Long.parseLong(b.id()));
+        for (int i=0;i<2;i++) {
+            String trip="knights-"+i;
+            jdbc.sql("INSERT INTO settlements(account_id,expedition_id,ending,dust_awarded,receipt) VALUES (?,?,'full_extraction',0,'{}')")
+                    .params(account,trip).update();
+            jdbc.sql("""
+                    INSERT INTO character_journeys(account_id,expedition_id,member_id,role,route,tier,boss,rescues,fought_together)
+                    VALUES (?,?,'knight_1','knight','canto1:root_mother','easy','canto1:root_mother',1,jsonb_build_array(?::text)),
+                           (?,?,'knight_5','knight','canto1:root_mother','easy','',0,'[]')
+                    """).params(account,trip,peer,account,trip).update();
+            assertEquals(i==1,trial.bonds(owners).containsKey(account+":knight_1"));
+        }
+        assertTrue(new lunadust.server.expeditions.CharacterLegacy(jdbc,false).bonds(owners).isEmpty());
+        assertTrue(trial.bonds(List.of(account)).isEmpty());
+        String path="/coop/v1/legacy";
+        var mine=ok(call(api,a,"GET",path,null,key()));
+        assertEquals(2,(int)read(mine,"$.characters[0].stats.bosses"));
+        assertEquals(0,(int)read(mine,"$.characters[1].stats.bosses"));
+        assertFalse(mine.body().contains(peer));
+        String publicPath=path+"/"+account;
+        assertTrue(((List<?>)read(ok(call(api,b,"GET",publicPath,null,key())),"$.published")).isEmpty());
+        var publish=Map.of("member","knight_1","kind","boss","visible",true);
+        assertEquals(404,call(api,b,"POST",path+"/share",publish,key()).statusCode());
+        for(int i=0;i<2;i++) ok(call(api,a,"POST",path+"/share",publish,key()));
+        var page=ok(call(api,b,"GET",publicPath,null,key()));
+        assertEquals(1,((List<?>)read(page,"$.published")).size());
+        assertEquals("boss",read(page,"$.published[0].kind"));
+        for(String hidden:List.of("knight_1","rogue_2","companions","rescue","recent")) assertFalse(page.body().contains(hidden));
+        ok(call(api,a,"POST",path+"/share",Map.of("member","knight_1","kind","boss","visible",false),key()));
+        assertTrue(((List<?>)read(ok(call(api,b,"GET",publicPath,null,key())),"$.published")).isEmpty());
+    }
+
+    @Test
+    void cantoRequiresGuildAndKeepsDialoguePrivate() {
+        var api = new ApiClient(port);
+        var a=present(api);
+        var b=present(api);
+        nameGuild(api,a);
+        previousStory(a,3);
+        lobby(api,a,b);
+        assertEquals("guild_required",read(ok(call(api,b,"GET","/coop/v1/current",null,key())),"$.plan.canto.status"));
+        var locked=ok(call(api,b,"GET","/coop/v1/canto",null,key()));
+        assertEquals("guild_required",read(locked,"$.status"));
+        assertFalse(locked.body().contains("tidewarden"));
+        String path="/coop/v1/canto/choice";
+        var choice=Map.of("scene","dlg_merchant_settle.1","answer",0);
+        assertEquals(409,call(api,b,"POST",path,choice,key()).statusCode());
+        nameGuild(api,b);
+        ok(call(api,a,"POST",path,choice,key()));
+        ok(call(api,b,"POST",path,Map.of("scene","dlg_merchant_settle.1","answer",1),key()));
+        ok(call(api,b,"POST",path,choice,key()));
+        assertEquals(400,call(api,b,"POST",path,Map.of("scene","dlg_merchant_settle.1","answer",1,"gold",900),key()).statusCode());
+        assertEquals(0,(int)read(ok(call(api,a,"GET","/coop/v1/canto",null,key())),"$.choices['dlg_merchant_settle.1']"));
+        assertEquals(1,(int)read(ok(call(api,b,"GET","/coop/v1/canto",null,key())),"$.choices['dlg_merchant_settle.1']"));
+        var common=ok(call(api,b,"GET","/coop/v1/current",null,key()));
+        assertEquals("canto1:root_mother",read(common,"$.plan.canto.route"));
+        assertEquals("support",read(common,"$.plan.canto.roles['"+a.id()+"']"));
+        assertEquals("story",read(common,"$.plan.canto.roles['"+b.id()+"']"));
+        previousStory(b,1);
+        assertEquals("canto1:moonwatch_beast",read(ok(call(api,a,"GET","/coop/v1/current",null,key())),"$.plan.scenario"));
+    }
+
+    @Test
+    void twoRaidFrontsRaceThroughBothThresholdsAndOneFinish() {
+        var api = new ApiClient(port);
+        var crew = new java.util.ArrayList<Player>();
+        var host = present(api);
+        crew.add(host);
+        String lobby = null;
+        for (int i = 1; i < 8; i++) {
+            var guest = present(api);
+            crew.add(guest);
+            lobby = lobby(api, host, guest);
+        }
+        var ids = List.of("knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4");
+        for (var p : crew) nameGuild(api,p);
+        previousStory(host,1);
+        previousStory(crew.getLast(),4);
+        var lobbyView=ok(call(api,host,"GET","/coop/v1/current",null,key()));
+        String plan=read(lobbyView,"$.plan.revision");
+        for (var p : crew) ok(call(api,p,"POST",lobby+"/ready",
+                Map.of("roster",ids,"preferred",ids.subList(0,2),"plan_revision",plan),key()));
+        var launch = ok(call(api, host, "POST", lobby+"/embark",
+                Map.of("scenario_id","canto1:root_mother","tier","easy"),key()));
+        String run = read(launch,"$.expedition_id");
+        String path = "/coop/v1/expeditions/" + run;
+        for (var p : crew) {
+            for (var direction : List.of("east","east","south","east","east","east")) {
+                var step = command(api,p,path,Map.of("type","move","exit_id",direction));
+                if (p == host && !"b1".equals(read(step,"$.view.room_id"))
+                        && "encounter".equals(read(step,"$.view.expedition.feature"))) {
+                    var state = command(api,p,path,Map.of("type","approach","member_id","knight_1","initiative","party"));
+                    for (int i=0;i<60 && "combat".equals(read(state,"$.view.type"));i++) state=battle(api,p,path,false);
+                    assertEquals("exploration",read(state,"$.view.type"));
+                }
+            }
+        }
+        command(api,host,path,Map.of("type","boss_ready"));
+        for (int i=0;i<crew.size();i++) command(api,crew.get(i),path,
+                Map.of("type","formation_pick","first",ids.get(i%4),"second","none"));
+        for (var p : crew) command(api,p,path,Map.of("type","formation_ready"));
+        int phase = 0;
+        long expectedRevision = -1;
+        java.util.function.Supplier<HttpResponse<String>> late = null;
+        for (int turn=0;turn<90;turn++) {
+            var a = ok(call(api,host,"GET",path,null,key()));
+            var b = ok(call(api,crew.getLast(),"GET",path,null,key()));
+            long revision = ((Number)read(a,"$.revision")).longValue();
+            if (expectedRevision >= 0) assertEquals(expectedRevision, revision);
+            if (!"combat".equals(read(a,"$.view.type"))) {
+                assertEquals("exploration",read(b,"$.view.type"));
+                break;
+            }
+            assertEquals("A",read(a,"$.view.raid.front"));
+            assertEquals("B",read(b,"$.view.raid.front"));
+            int next = read(a,"$.view.raid.phase");
+            if (next != phase) assertEquals(++phase,next);
+            assertEquals(phase-1,(int)read(b,"$.view.raid.transitions"));
+            assertEquals((int)read(a,"$.view.raid.hp"),(int)read(b,"$.view.raid.hp"));
+            var requests = new java.util.ArrayList<java.util.function.Supplier<HttpResponse<String>>>();
+            for (var side : List.of(a,b)) {
+                String owner = read(side,"$.turn_owner");
+                var player = crew.stream().filter(p -> p.id().equals(owner)).findFirst().orElseThrow();
+                var own = ok(call(api,player,"GET",path,null,key()));
+                var request = battleCommand(own,false);
+                requests.add(() -> call(api,player,"POST",path+"/decide",request,key()));
+            }
+            var first = CompletableFuture.supplyAsync(requests.getFirst());
+            var second = requests.getLast().get();
+            var replies = List.of(first.join(),second);
+            expectedRevision = revision;
+            late = requests.getFirst();
+            for (var reply : replies) {
+                if (reply.statusCode()==409) {
+                    assertTrue(reply.body().contains("coop_stale"),reply.body());
+                    late = requests.get(replies.indexOf(reply));
+                } else {
+                    ok(reply);
+                    expectedRevision++;
+                }
+            }
+            // Both decisions can land when the second hit is the lethal one.
+            assertTrue(expectedRevision > revision);
+        }
+        assertEquals(3,phase);
+        var retry = java.util.Objects.requireNonNull(late).get();
+        assertTrue(retry.statusCode()==200 || retry.statusCode()==409);
+        assertEquals(expectedRevision, ((Number)read(ok(call(api,host,"GET",path,null,key())),"$.revision")).longValue());
+        assertEquals(2,jdbc.sql("SELECT count(*) FROM coop_encounters WHERE expedition_id=? AND decision_id IS NULL AND room_id='b1'")
+                .param(Long.parseLong(run)).query(Integer.class).single());
+        for (var p : crew) {
+            var resumed = ok(call(api,p,"GET","/coop/v1/current",null,key()));
+            assertEquals("exploration",read(resumed,"$.view.type"));
+            assertFalse("encounter".equals(read(resumed,"$.view.expedition.feature")));
+            assertEquals(8, (int)read(resumed,"$.view.expedition.well.loot.total"));
+        }
+        var vote = Map.of("revision",expectedRevision,"action",Map.of("type","loot_vote","choice","greed"));
+        var voteKey = key();
+        var voted = ok(call(api,host,"POST",path+"/explore",vote,voteKey));
+        assertEquals(voted.body(),ok(call(api,host,"POST",path+"/explore",vote,voteKey)).body());
+        long revision = expectedRevision+1;
+        for (var p : crew.subList(1,crew.size())) {
+            var reply=ok(call(api,p,"POST",path+"/explore",Map.of("revision",expectedRevision,
+                    "action",Map.of("type","loot_vote","choice","pass")),key()));
+            assertEquals(++revision,((Number)read(reply,"$.revision")).longValue());
+            if (p==crew.getLast()) assertEquals(host.id(),read(reply,"$.view.expedition.well.loot.winner"));
+        }
+        for (var p : crew) {
+            for (int step=0;step<4;step++) ok(call(api,p,"POST",path+"/explore",
+                    Map.of("revision",revision++,"action",Map.of("type","move","exit_id","east")),key()));
+            var extractKey = key();
+            var extract = Map.of("revision",revision++,"action",Map.of("type","extract"));
+            var receipt = ok(call(api,p,"POST",path+"/explore",extract,extractKey));
+            assertEquals(receipt.body(),ok(call(api,p,"POST",path+"/explore",extract,extractKey)).body());
+            assertEquals("full_extraction", read(receipt,"$.view.settlement.ending"));
+            assertEquals(0,(int)read(receipt,"$.view.settlement.dust_awarded"));
+            assertTrue((int)read(receipt,"$.view.settlement.gold_awarded")>0);
+            boolean first=p!=host && p!=crew.getLast();
+            var journal=ok(call(api,p,"GET","/coop/v1/canto",null,key()));
+            assertEquals(first,read(journal,"$.history[0].advanced"));
+            assertEquals(first?50:0,(int)read(journal,"$.history[0].first_gold"));
+            assertEquals(p==crew.getLast()?"":"canto1:moonwatch_beast",read(journal,"$.route"));
+            assertEquals(1,jdbc.sql("SELECT count(*) FROM canto_journal WHERE account_id=? AND route='canto1:root_mother' AND advanced")
+                    .param(Long.parseLong(p.id())).query(Integer.class).single());
+            assertEquals((int)read(receipt,"$.view.settlement.gold_awarded"),jdbc.sql("SELECT amount FROM gold_expedition_awards WHERE account_id=?")
+                    .param(Long.parseLong(p.id())).query(Integer.class).single());
+            assertEquals(1L,count("coop_company_settlements",p));
+            assertEquals(4L,count("character_journeys",p));
+            var profiles=ok(call(api,p,"GET","/coop/v1/legacy",null,key()));
+            assertEquals(List.of(1,1,1,1),read(profiles,"$.characters[*].stats.trips"));
+            tx.executeWithoutResult(status -> {
+                long account=Long.parseLong(p.id());
+                var gear=expeditions.detachedCompany(account,0).tradeCompany(account).inventory().gear();
+                var prizes=gear.entrySet().stream().filter(entry->entry.getKey().contains(":forge:boss:")).toList();
+                assertEquals(p==host?1:0,prizes.size());
+                if(p==host) {
+                    assertEquals(read(receipt,"$.view.settlement.boss_loot.id"),prizes.getFirst().getKey());
+                    assertTrue(prizes.getFirst().getValue().condition().durability()>0);
+                }
+            });
+        }
+    }
+
+    @Test
+    void twoIndependentTurnsPermitRemoteMovementButNotDuplicateCommands() {
+        var api = new ApiClient(port);
+        var host = present(api);
+        var east = present(api);
+        var scout = present(api);
+        String lobby = lobby(api, host, east);
+        assertEquals(lobby, lobby(api, host, scout));
+        var ids = List.of("knight_1","rogue_2","barber_surgeon_3","dustreader_4");
+        for (var p : List.of(host, east, scout))
+            ok(call(api,p,"POST",lobby+"/ready", Map.of("roster",ids,"preferred",ids.subList(0,2)),key()));
+        var launched = ok(call(api,host,"POST",lobby+"/embark",
+                Map.of("scenario_id","canto1:root_mother","tier","easy"),key()));
+        String path = "/coop/v1/expeditions/" + read(launched,"$.expedition_id");
+        var approach = Map.<String,Object>of("type","approach","member_id","knight_1","initiative","party");
+        walk(api,host,path,"east");
+        var current = command(api,host,path,approach);
+        for(int i=0;i<60 && "combat".equals(read(current,"$.view.type"));i++) current=battle(api,host,path,false);
+        assertEquals("exploration",read(current,"$.view.type"));
+        for (var direction : List.of("east","west","east","east")) walk(api,host,path,direction);
+        command(api,host,path,approach);
+        for(int i=0;i<4;i++) walk(api,east,path,"east");
+        command(api,east,path,approach);
+        var before = command(api,host,path,Map.of("type","call_support"));
+        Number revision = read(before,"$.revision");
+        var move = Map.of("revision",revision,"action",Map.of("type","move","exit_id","east"));
+        var first = java.util.concurrent.CompletableFuture.supplyAsync(() -> battle(api,host,path,true));
+        battle(api,east,path,true);
+        first.join();
+        var arrived = ok(call(api,scout,"POST",path+"/explore",move,key()));
+        assertEquals("a2",read(arrived,"$.view.room_id"));
+        assertEquals("w3",read(arrived,"$.view.expedition.well.calls[0].room"));
+        assertEquals(409,call(api,scout,"POST",path+"/explore",move,key()).statusCode());
+    }
+
+    @Test
+    void fourHeroesAndTheirPreferredPairAreValidatedBeforeReady() {
+        var api = new ApiClient(port);
+        var host = present(api);
+        var guest = present(api);
+        String path = lobby(api, host, guest) + "/ready";
+        var roster = List.of("knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4");
+        var pair = roster.subList(2, 4);
+        for (var invalid : List.of(List.of("rogue_2", "rogue_2"), List.of("other:rogue_2", "knight_1"))) {
+            assertEquals(400, call(api, host, "POST", path, Map.of("roster", roster, "preferred", invalid), key()).statusCode());
+        }
+        assertEquals(409, call(api, host, "POST", path, Map.of("roster",
+                List.of("missing", "rogue_2", "barber_surgeon_3", "dustreader_4"), "preferred", pair), key()).statusCode());
+        var response = ok(call(api, host, "POST", path, Map.of("roster", roster, "preferred", pair), key()));
+        assertEquals(roster, (List<?>) read(response, "$.roster"));
+        assertEquals(pair, (List<?>) read(response, "$.preferred"));
+    }
+
+    @Test
     void partyChecksTwoRostersThenBothClientsReconstructOneRunAndEachCompanySettlesOnce() {
         var api = new ApiClient(port);
         var host = present(api);
@@ -435,6 +788,19 @@ class CoopApiTest {
         assertEquals(1L, active(guest));
         assertEquals(2L, count("chronicle_entries", host));
         assertEquals(0L, count("chronicle_entries", guest));
+        for(int retry=0;retry<2;retry++) {
+            var memorial=ok(call(api,host,"GET","/coop/v1/legacy",null,key()));
+            assertEquals(2,((List<?>)read(memorial,"$.characters[*].milestones.memorial.place")).size());
+            assertEquals(List.of(1,1),read(memorial,"$.characters[*].stats.trips"));
+        }
+        assertEquals(0L,count("character_journeys",guest));
+        ok(call(api,host,"POST","/coop/v1/legacy/share",
+                Map.of("member","knight_1","kind","memorial","visible",true),key()));
+        var grave=ok(call(api,guest,"GET","/coop/v1/legacy/"+host.id(),null,key()));
+        assertEquals(1,((List<?>)read(grave,"$.published")).size());
+        assertEquals("memorial",read(grave,"$.published[0].kind"));
+        assertFalse(grave.body().contains("rogue"));
+        assertEquals(0L,active(host));
         assertEquals(1L, count("coop_company_settlements", host));
         assertEquals(0L, count("coop_company_settlements", guest));
         assertEquals(0, ((List<?>) read(ok(call(api, host, "GET", "/recovery/v1/contracts", null, key())), "$.contracts")).size());
@@ -630,6 +996,10 @@ class CoopApiTest {
 
     private HttpResponse<String> battle(ApiClient api, Player player, String path, boolean pass) {
         var state = ok(call(api, player, "GET", path, null, key()));
+        return ok(call(api, player, "POST", path + "/decide", battleCommand(state, pass), key()));
+    }
+
+    private static Map<String,Object> battleCommand(HttpResponse<String> state, boolean pass) {
         Number encounter = read(state, "$.encounter_id");
         Number decision = read(state, "$.decision_id");
         List<Map<String, Object>> actions = read(state, "$.view.actions");
@@ -642,8 +1012,7 @@ class CoopApiTest {
                 break;
             }
         }
-        return ok(call(api, player, "POST", path + "/decide", Map.of("encounter_id", encounter, "decision_id", decision,
-                "action", action), key()));
+        return Map.of("encounter_id", encounter, "decision_id", decision, "action", action);
     }
 
     @Test
@@ -780,6 +1149,93 @@ class CoopApiTest {
 
     private long count(String table, Player player) {
         return jdbc.sql("SELECT count(*) FROM " + table + " WHERE account_id = ?").param(Long.parseLong(player.id())).query(Long.class).single();
+    }
+
+    @Test
+    void sanctuaryChatScopesModerationAndFloodControl() {
+        var api = new ApiClient(port);
+        var a = present(api);
+        var b = present(api);
+        var c = present(api);
+        var d = present(api);
+        String path = lobby(api,a,b);
+        String party = path.substring(path.lastIndexOf("/")+1);
+        lobby(api,c,d);
+        String chat = "/social/v1/chat";
+        String secret = key();
+        var sent = ok(call(api,a,"POST",chat,Map.of("channel","party","party",party,"body",secret),key()));
+        String id = read(sent,"$.id");
+        assertTrue(ok(call(api,b,"GET",chat+"?channel=party",null,key())).body().contains(secret));
+        for (String channel : List.of("world","area","party"))
+            assertFalse(ok(call(api,c,"GET",chat+"?channel="+channel,null,key())).body().contains(secret));
+        assertEquals(400,call(api,c,"POST",chat+"/moderation",Map.of("action","report","message",id),key()).statusCode());
+        for (String action : List.of("report","block"))
+            ok(call(api,b,"POST",chat+"/moderation",Map.of("action",action,"message",id),key()));
+        assertFalse(ok(call(api,b,"GET",chat+"?channel=party",null,key())).body().contains(secret));
+        assertEquals(1,jdbc.sql("SELECT count(*) FROM sanctuary_chat_reports WHERE message_id=?")
+                .param(Long.parseLong(id)).query(Integer.class).single());
+        ok(call(api,b,"POST",chat+"/moderation",Map.of("action","unblock","message",a.id()),key()));
+        for (String channel : List.of("world","area")) {
+            String word = key();
+            ok(call(api,a,"POST",chat,Map.of("channel",channel,"body",word),key()));
+            assertTrue(ok(call(api,c,"GET",chat+"?channel="+channel,null,key())).body().contains(word));
+        }
+        ok(call(api,a,"POST",chat,Map.of("channel","party","party",party,"danger",true),key()));
+        assertEquals(429,call(api,a,"POST",chat,Map.of("channel","party","party",party,"danger",true),key()).statusCode());
+        ok(call(api,a,"POST",chat,Map.of("channel","party","party",party,"body","fifth"),key()));
+        assertEquals(429,call(api,a,"POST",chat,Map.of("channel","area","body","sixth"),key()).statusCode());
+        ok(call(api,b,"POST","/parties/current/leave",null,key()));
+        assertEquals(403,call(api,b,"GET",chat+"?channel=party",null,key()).statusCode());
+        lobby(api,a,b);
+        assertFalse(ok(call(api,b,"GET",chat+"?channel=party",null,key())).body().contains(secret));
+    }
+
+    @Test
+    void sanctuaryRechecksTermsBeforeAnyPacking() {
+        var api = new ApiClient(port);
+        var a = present(api);
+        var b = present(api);
+        String path = lobby(api,a,b);
+        long account = Long.parseLong(a.id());
+        long bank = ledger.open("system:ready-fixture", "system", null, "gold");
+        long gold = ledger.open("player:gold:" + account,"player",account,"gold");
+        ledger.post("ready-fixture:" + account,"ready fixture",List.of(new Ledger.Leg(bank,-20),new Ledger.Leg(gold,20)));
+        String provisions = "/sanctuary/provisions/v1";
+        ok(call(api,a,"POST",provisions,Map.of("item","lantern_oil","quantity",1),key()));
+        String route = "canto1:root_mother";
+        UUID paper = jdbc.sql("""
+                INSERT INTO quest_board_posts(publisher_id,kind,audience,subject_id,content,terms,published_at,expires_at)
+                VALUES (?,'expedition','public',?,'{}','{"reward":20}',now(),now()+interval '1 hour') RETURNING id
+                """).params(Long.parseLong(a.id()),route).query(UUID.class).single();
+        String revision = read(ok(call(api,a,"GET","/sanctuary/quest-board/v1/posts/"+paper+"/preparation",null,key())),"$.party_revision");
+        var body = Map.of("scenario_id",route,"tier","easy","quest_paper_id",paper.toString(),"party_revision",revision);
+        assertEquals(404,call(api,b,"POST",path+"/plan",body,key()).statusCode());
+        String plan = read(ok(call(api,a,"POST",path+"/plan",body,key())),"$.plan.revision");
+        var ids = List.of("knight_1","rogue_2","barber_surgeon_3","dustreader_4");
+        var vote = Map.of("roster",ids,"preferred",ids.subList(0,2),"plan_revision",plan);
+        var packed = new java.util.HashMap<String,Object>(vote);
+        packed.put("supplies",List.of(Map.of("id","lantern_oil","quantity",1)));
+        ok(call(api,a,"POST",path+"/ready",packed,key()));
+        ok(call(api,b,"POST",path+"/ready",vote,key()));
+        jdbc.sql("UPDATE quest_board_posts SET content=jsonb_build_object('title','New art') WHERE id=?").param(paper).update();
+        var unchanged = ok(call(api,b,"GET","/coop/v1/current",null,key()));
+        assertEquals(2,((List<?>)read(unchanged,"$.ready_accounts")).size());
+        jdbc.sql("UPDATE quest_board_posts SET terms=jsonb_build_object('reward',35) WHERE id=?").param(paper).update();
+        assertEquals("coop_conditions_changed",read(boardEmbark(api,a,path,body,key()),"$.code"));
+        assertEquals(0,active(a)+active(b));
+        assertEquals(1,(int)read(ok(call(api,a,"GET",provisions,null,key())),"$.stock.lantern_oil"));
+        var changed = ok(call(api,b,"GET","/coop/v1/current",null,key()));
+        assertEquals("20",read(changed,"$.plan.previous.reward"));
+        assertEquals("35",read(changed,"$.plan.facts.reward"));
+        assertEquals(0,((List<?>)read(changed,"$.ready_accounts")).size());
+        assertEquals(409,call(api,a,"POST",path+"/ready",vote,key()).statusCode());
+        var revised = new java.util.HashMap<String,Object>(vote);
+        revised.put("plan_revision",ApiClient.<String>read(changed,"$.plan.revision"));
+        packed.put("plan_revision",revised.get("plan_revision"));
+        ok(call(api,a,"POST",path+"/ready",packed,key()));
+        assertEquals(409,boardEmbark(api,a,path,body,key()).statusCode());
+        ok(call(api,b,"POST",path+"/ready",revised,key()));
+        ok(boardEmbark(api,a,path,body,key()));
     }
 
     private static String lobby(ApiClient api, Player host, Player guest) {

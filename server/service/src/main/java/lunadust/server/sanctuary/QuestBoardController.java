@@ -44,6 +44,19 @@ final class QuestBoardController {
         return board.page(account(token), kind, locale, cursor);
     }
 
+    @GetMapping("/contracts")
+    Map<String,Object> history(@AuthenticationPrincipal Jwt token) {
+        return board.contracts.history(account(token));
+    }
+
+    @PostMapping("/rescue")
+    ResponseEntity<String> rescue(@AuthenticationPrincipal Jwt token,@RequestBody(required=false) String body,
+            @RequestHeader(value="Idempotency-Key",required=false) String key) {
+        if(body!=null && !payload(body).isEmpty())throw QuestBoard.bad("Only the guild specifies reward and objective.");
+        long actor=account(token);
+        return once(actor,key,"rescue",201,()->board.contracts.request(actor));
+    }
+
     @GetMapping("/posts/{id}")
     Map<String, Object> post(@AuthenticationPrincipal Jwt token, @PathVariable UUID id,
                              @RequestParam(defaultValue = "en") String locale) {

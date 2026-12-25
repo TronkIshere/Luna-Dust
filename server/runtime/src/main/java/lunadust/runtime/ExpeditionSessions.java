@@ -189,6 +189,11 @@ final class ExpeditionSessions {
     }
 
     /** The classes that embarked on {@code session}, in party order; empty for an unknown session. */
+    synchronized List<CharacterJourney> journeys(String session) {
+        Run run = sessions.get(session);
+        return run == null ? List.of() : run.journey.report(run, run.rewardScenario, "");
+    }
+
     synchronized List<String> roles(String session) {
         Run run = sessions.get(session);
         if (run == null) return List.of();
@@ -402,6 +407,7 @@ final class ExpeditionSessions {
         run.acceptDust(accepted.dustHit());
         run.commands.add(Map.copyOf(command));
         if (run.snapshot.ossuary() != null || run.variant != null) run.operationTimes.add(now);
+        run.journey.observe(accepted.events());
         run.events.addAll(accepted.events());
         run.receipts.put(key, new Receipt(expected, Map.copyOf(command), Map.copyOf(response)));
         sessions.putIfAbsent(session, run);
@@ -447,7 +453,7 @@ final class ExpeditionSessions {
     synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto, Integer variant,
                                  boolean forgeEnabled, boolean sharedPriestessRules) throws IOException, LocalSettlement.Refused {
         boolean isCanto = !"expedition".equals(scenario);
-        if (selected.size() != CoopPartyRules.MEMBERS_PER_ACCOUNT || hasActiveRun()
+        if (selected.size() != CoopPartyRules.JOINT_MEMBERS && selected.size() != CoopPartyRules.COMBAT_RANKS || hasActiveRun()
                 || isCanto && (cooperativeCanto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
             throw new LocalSettlement.Refused("invalid_party");
         }
@@ -565,6 +571,17 @@ final class ExpeditionSessions {
     }
 
     /** Characters on an expedition that has not ended cannot be embarked or serviced. */
+    synchronized boolean canDepart(List<String> roster) {
+        try {
+            settlement.embark(roster, away());
+            return true;
+        } catch (LocalSettlement.Refused refused) {
+            return false;
+        } catch (IOException failure) {
+            throw new java.io.UncheckedIOException(failure);
+        }
+    }
+
     private Set<String> away() {
         var away = new TreeSet<String>();
         sessions.values().stream().filter(run -> run.embarked != null && run.snapshot.exploration().ending() == null)
@@ -630,6 +647,10 @@ final class ExpeditionSessions {
                 return new Rejected("ossuary_passage_shifted", true);
             }
             routedDestination = run.visibleExits(state, now).get(command.get("exit_id"));
+            // A closed door can still exist in the static layout. Never fall back to a
+            // static Move for a hidden exit in an explore-and-fight expedition.
+            if (routedDestination == null && run.route != null && run.route.version() >= CantoExpeditions.EXPLORE_AND_FIGHT)
+                return Rejected.INVALID;
         }
         if (progress != null) {
             String room = state.roomId();
@@ -805,6 +826,9 @@ final class ExpeditionSessions {
             case ACTIVE -> throw new IllegalStateException("Cannot settle an active battle");
         };
         if (outcome == Exploration.BattleOutcome.VICTORY) {
+            if (run.embarked != null) run.journey.victory(battle, run.embarked.stream()
+                    .map(LocalSettlement.Character::id).toList(), run.route == null ? "" : run.route.boss(),
+                    next.minds(), Map.of());
             if (run.recordPatrolVictory(battle.encounterId(), state.roomId(), now)) {
                 consequences = ExpeditionConsequences.recordVictory(consequences, battleId);
             }
@@ -1261,6 +1285,7 @@ final class ExpeditionSessions {
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}
 
     static final class Run {
+        final CharacterJourney.Log journey = new CharacterJourney.Log();
         final Exploration engine;
         final DungeonGenerator.Layout layout;
         final WorldModifier modifier;
@@ -1343,8 +1368,7 @@ final class ExpeditionSessions {
 
         void acceptDust(DustVeins.Hit hit) {
             if (hit == null) return;
-            dustVeins.accept(hit);
-            if (hit.strikes() == DustVeins.STRIKES) carriedDust += DustVeins.YIELD;
+            carriedDust = Math.addExact(carriedDust, dustVeins.accept(hit));
         }
 
         List<MineralDeposits.Deposit> deposits(Exploration.State state) {
@@ -1368,6 +1392,7 @@ final class ExpeditionSessions {
                     || tidewardenGrotto() && TidewardenDungeon.CAMPS.contains(room);
         }
         private long geometryEpoch;
+        void matchRoomGeometry(Run occupant) { geometryEpoch = occupant.geometryEpoch; }
 
         boolean procedural() {
             return route != null && variant != null && (route.version() == ProceduralDungeon.VERSION
@@ -1376,11 +1401,9 @@ final class ExpeditionSessions {
         }
 
         Map<String, Object> roomPlan(DungeonGenerator.Room room, Set<String> exits) {
-            var plan = ProceduralDungeon.plan(room, variant, geometryEpoch, exits);
-            if (route.version() < CantoExpeditions.EXPLORE_AND_FIGHT) return plan;
-            var travel = new TreeMap<>(plan);
-            for (var key : List.of("stations", "relays", "resonators", "current")) travel.put(key, List.of());
-            return Map.copyOf(travel);
+            if (route.version() < CantoExpeditions.EXPLORE_AND_FIGHT)
+                return ProceduralDungeon.plan(room, variant, geometryEpoch, exits);
+            return ProceduralDungeon.travelPlan(room, variant, geometryEpoch, exits, tier.id());
         }
 
         boolean shifting() { return (variant != null || variableOssuary()) && tier.id().equals("hell"); }

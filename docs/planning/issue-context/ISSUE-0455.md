@@ -152,7 +152,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** docs/planning/phases/evidence/P15_GATE.md, docs/planning/phases/evidence/p15-gate/*, docs/planning/PHASE_STATUS.md, web-game/tools/e2e-deploy.mjs (LUNA_DEPLOY_PORT)
 - **Tests run and results:** all PASS (see Work completed)
 - **AC status:** AC1–AC5 met; R32–R34 recorded as an approved exception (D-70, Owner 2026-12-05)
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** None new. The gate record is `docs/planning/phases/evidence/P15_GATE.md`.
 - **Known limitations / remaining work:** Chrome only (cross-browser catalogue is P16); local hosting; audio untranscoded; the wallet exception
 - **Blockers:** #454 open
 - **Decisions made during execution:** —

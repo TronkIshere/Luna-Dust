@@ -1,9 +1,11 @@
+import './quest-board.css';
+import { contractPaper, type Writ } from './contract-paper';
 // The Quest Board (#450 R26/R27), ported from quest_board.gd and quest_board_actions.gd: papers by kind, six per page,
 // newest-first as the service orders them; a paper's detail; event sign-ups, recruitment applications, the player's
 // activity and expedition preparation. The same UI reads the hosted board (R26) or the offline preview (R27); only
 // the hosted source can act. Every action posts, then reads the paper again (never a local guess).
 import { h } from './dom';
-import { t, currentLocale } from './i18n';
+import { t, currentLocale, display } from './i18n';
 
 export interface BoardPost {
   readonly id: string;
@@ -21,6 +23,11 @@ export interface BoardPage {
   readonly posts: readonly BoardPost[];
 }
 export interface BoardDetail extends BoardPost {
+  readonly writ?: Writ;
+  readonly previous?: Writ;
+  readonly own_request?: boolean;
+  readonly publisher?: string;
+  readonly deadline?: string;
   readonly body: string;
   readonly facts: readonly { key: string; label: string; value: string }[];
   readonly subject_id: string | null;
@@ -38,6 +45,7 @@ export interface Preparation {
   readonly route: string;
   readonly party_id: string;
   readonly party_revision: number | string;
+  readonly writ?: Writ;
 }
 
 const KINDS = ['all', 'expedition', 'recruitment', 'event', 'bounty', 'notice'];
@@ -65,7 +73,10 @@ export function openQuestBoard(
   source: BoardSource,
   signal: AbortSignal,
   onPrepare?: (prep: Preparation) => void,
+  partyTerms?: (route: string) => HTMLElement | string,
+  activeParty?: () => string | undefined,
 ): void {
+  if (parent.querySelector('#quest-board')) return;
   const local = new AbortController();
   const done = AbortSignal.any([signal, local.signal]);
   const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -82,7 +93,7 @@ export function openQuestBoard(
   const grid = h('div', { class: 'papers', id: 'board-papers' });
   const list = h(
     'div',
-    {},
+    { class: 'board-list' },
     h('div', { class: 'row' }, h('label', { for: 'board-filter' }, t('ui.quest_board.filter')), filter, refresh),
     grid,
     h('div', { class: 'row' }, prev, pageLine, next),
@@ -97,10 +108,11 @@ export function openQuestBoard(
     source.hosted
       ? h('button', { id: 'board-activity', click: () => void activity() }, t('ui.quest_board.activity'))
       : h('span', { class: 'muted' }, t('ui.quest_board.preview')),
+    toList,
     close,
   );
   const box = h(
-    'section',
+    'dialog',
     {
       class: 'panel quest-board',
       id: 'quest-board',
@@ -108,27 +120,43 @@ export function openQuestBoard(
       'aria-labelledby': 'board-title',
       'data-source': source.hosted ? 'hosted' : 'preview',
     },
-    header,
-    list,
-    toList,
-    detail,
-    status,
+    h('div', { class: 'board-surface' }, header, list, detail, status),
   );
   let view: BoardPage | null = null;
   let kind = 'all';
   let generation = 0;
+  let watch: { generation: number; path: string; signature: string; redraw: () => Promise<void> } | undefined;
+  const seats = (body: Record<string, unknown>) =>
+    JSON.stringify(rows(body['applications']).map((r) => [r['id'], r['status'], r['deadline_at']]));
   let busy = false;
   let updated = false;
 
   const dismiss = () => {
+    box.close();
     local.abort();
-    box.remove();
-    back?.focus();
+    back?.focus({ preventScroll: true });
   };
+  done.addEventListener('abort', () => box.remove(), { once: true });
+  box.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    if (!detail.hidden) showList();
+    else dismiss();
+  });
   close.addEventListener('click', dismiss);
   addEventListener(
     'keydown',
     (event) => {
+      if (
+        !busy &&
+        detail.hidden &&
+        event.target !== filter &&
+        (event.code === 'ArrowLeft' || event.code === 'ArrowRight')
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) (event.code === 'ArrowLeft' ? prev : next).click();
+        return;
+      }
       if (event.code !== 'Escape' && event.code !== 'Pad1') return;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -146,6 +174,7 @@ export function openQuestBoard(
   next.addEventListener('click', () => view?.next_cursor != null && void load(view.next_cursor));
   toList.addEventListener('click', showList);
 
+  let selected = '';
   function showList(): void {
     generation++;
     detail.hidden = true;
@@ -153,7 +182,10 @@ export function openQuestBoard(
     list.hidden = false;
     status.textContent =
       view === null ? t('ui.quest_board.unavailable') : view.total === 0 ? t('ui.quest_board.empty') : '';
-    grid.querySelector<HTMLElement>('button')?.focus();
+    (
+      grid.querySelector<HTMLElement>('[data-paper="' + CSS.escape(selected) + '"]') ??
+      grid.querySelector<HTMLElement>('button')
+    )?.focus();
   }
 
   async function load(cursor: string): Promise<void> {
@@ -166,6 +198,7 @@ export function openQuestBoard(
     if (done.aborted || mine !== generation) return;
     busy = false;
     filter.disabled = false;
+    const direction = cursor && view && page ? Math.sign(page.page - view.page) : 0;
     view = page;
     const total = page?.total ?? 0;
     status.textContent = page === null ? t('ui.quest_board.unavailable') : total === 0 ? t('ui.quest_board.empty') : '';
@@ -183,6 +216,7 @@ export function openQuestBoard(
           {
             class: `paper paper-${post.kind}`,
             'data-paper': post.id,
+            title: post.title,
             'data-kind': post.kind,
             click: () => void read(post.id),
           },
@@ -192,14 +226,24 @@ export function openQuestBoard(
         ),
       ),
     );
-    grid.querySelector<HTMLElement>('button')?.focus();
+    if (direction && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      grid.animate(
+        [
+          { transform: 'translateX(' + String(direction * 3) + '%)', opacity: 0.5 },
+          { transform: 'translateX(0)', opacity: 1 },
+        ],
+        { duration: 170, easing: 'ease-out' },
+      );
+    grid.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   }
 
   function openDetail(): void {
     list.hidden = true;
     detail.hidden = false;
     toList.hidden = false;
+    delete detail.dataset['paper'];
     detail.replaceChildren();
+    detail.scrollTop = 0;
     toList.focus();
   }
 
@@ -208,6 +252,7 @@ export function openQuestBoard(
     const mine = ++generation;
     openDetail();
     status.textContent = t('ui.quest_board.loading');
+    selected = id;
     const post = await source.post(id, currentLocale());
     if (done.aborted || mine !== generation) return;
     if (!post) {
@@ -217,35 +262,75 @@ export function openQuestBoard(
     status.textContent = '';
     const actions = h('div', { class: 'board-actions', id: 'board-actions' });
     detail.dataset['paper'] = post.id;
+    detail.dataset['kind'] = post.kind;
     detail.replaceChildren(
       h('h3', {}, post.title),
       h('p', {}, `${t(`ui.quest_board.${post.kind}`)} · ${t(`ui.quest_board.${post.status}`)}`),
       h('p', {}, post.body),
-      h('dl', {}, ...post.facts.flatMap((f) => [h('dt', { 'data-fact': f.key }, f.label), h('dd', {}, f.value)])),
+      h(
+        'dl',
+        {},
+        ...post.facts.flatMap((f) => [
+          h('dt', { 'data-fact': f.key }, f.label),
+          h('dd', {}, f.key === 'contract' && f.value.startsWith('canto1:') ? display(f.value) : f.value),
+        ]),
+      ),
       actions,
     );
+    if (post.writ) detail.replaceChildren(contractPaper(post, post.writ, post.previous), actions);
     const hosted = source.hosted;
     if (!hosted) return;
+    if (post.own_request) {
+      actions.textContent =
+        currentLocale() === 'vi'
+          ? 'Bạn đã gửi yêu cầu này. Một đội khác sẽ đi tìm thẻ đồng.'
+          : 'You posted this request. Another party must recover the tag.';
+      return;
+    }
+    const route =
+      post.kind === 'expedition'
+        ? post.subject_id
+        : post.kind === 'recruitment'
+          ? post.facts.find((f) => f.key === 'contract')?.value
+          : null;
+    if (
+      post.writ?.type !== 'rescue' &&
+      route &&
+      partyTerms &&
+      (post.kind !== 'recruitment' || post.subject_id === activeParty?.())
+    )
+      detail.insertBefore(h('div', { class: 'paper-party' }, partyTerms(route)), actions);
     if (post.kind === 'event' || post.kind === 'recruitment') void paperActions(post, actions, mine);
     if (
       (post.kind === 'expedition' || post.kind === 'recruitment') &&
       (post.status === 'open' || post.status === 'full')
     )
       detail.append(
-        h('button', { id: 'board-prepare', click: () => void prepare(post.id) }, t('ui.quest_board.prepare')),
+        h(
+          'button',
+          { id: 'board-prepare', click: () => void prepare(post) },
+          post.previous ? (currentLocale() === 'vi' ? 'Xác nhận lại' : 'Reconfirm') : t('ui.quest_board.prepare'),
+        ),
       );
   }
 
-  async function prepare(id: string): Promise<void> {
+  async function prepare(post: BoardDetail): Promise<void> {
+    const id = post.id;
     const hosted = source.hosted;
     if (!hosted) return;
     const mine = generation;
+    if (post.writ) {
+      const fresh = await source.post(id, currentLocale());
+      if (done.aborted || mine !== generation) return;
+      if (!fresh || fresh.id !== id || fresh.status !== 'open') return read(id);
+    }
     const reply = await hosted.request(`/posts/${encodeURIComponent(id)}/preparation`, 'GET');
     if (done.aborted || mine !== generation) return;
     if (reply.ok) {
       const b = reply.body;
       onPrepare?.({
         paper_id: str(b['paper_id']),
+        ...(post.writ ? { writ: post.writ } : {}),
         route: str(b['route']),
         party_id: str(b['party_id']),
         party_revision: typeof b['party_revision'] === 'number' ? b['party_revision'] : str(b['party_revision']),
@@ -279,6 +364,7 @@ export function openQuestBoard(
     if (!hosted) return;
     const paper = encodeURIComponent(post.id);
     const redraw = async () => {
+      if (post.kind === 'recruitment') return read(post.id);
       into.replaceChildren();
       await paperActions(post, into, generation);
     };
@@ -292,10 +378,16 @@ export function openQuestBoard(
       const reply = await hosted.request(route, 'GET');
       if (done.aborted || mine !== generation) return;
       if (!reply.ok) return void (status.textContent = t('ui.quest_board.unavailable'));
+      watch = { generation: mine, path: route, signature: seats(reply.body), redraw };
       const leader = reply.body['leader'] === true;
+      if (!leader) detail.querySelector('#board-prepare')?.remove();
       const apps = rows(reply.body['applications']);
       for (const row of apps) into.append(application(row, leader, redraw));
-      if (!leader && !apps.some((r) => ['pending', 'held', 'confirmed', 'full'].includes(str(r['status']))))
+      if (
+        !leader &&
+        !activeParty?.() &&
+        !apps.some((r) => ['pending', 'held', 'confirmed', 'full'].includes(str(r['status'])))
+      )
         into.append(action('ui.quest_board.apply', route, redraw));
     }
   }
@@ -373,12 +465,71 @@ export function openQuestBoard(
     const fill = async () => {
       const events = await hosted.request('/registrations', 'GET');
       const apps = await hosted.request('/applications', 'GET');
+      const history = await hosted.request('/contracts', 'GET');
       if (done.aborted || mine !== generation) return;
       if (!events.ok || !apps.ok) return void (status.textContent = t('ui.quest_board.unavailable'));
       status.textContent = '';
+      watch = { generation: mine, path: '/applications', signature: seats(apps.body), redraw };
       const title = (row: Record<string, unknown>) =>
         str(currentLocale() === 'vi' ? (row['title_vi'] ?? row['title']) : row['title']);
-      into.append(action('ui.quest_board.form_party', '/parties', redraw), h('h4', {}, t('ui.quest_board.my_events')));
+      const vi = currentLocale() === 'vi';
+      into.append(
+        action('ui.quest_board.form_party', '/parties', redraw),
+        h(
+          'button',
+          {
+            'data-action': 'rescue',
+            click: () =>
+              void (async () => {
+                if (busy) return;
+                busy = true;
+                const r = await hosted.request('/rescue', 'POST');
+                busy = false;
+                if (done.aborted || mine !== generation) return;
+                if (r.ok) await read(str(r.body['id']));
+                else
+                  status.textContent =
+                    r.code === 'board_paper_unavailable'
+                      ? vi
+                        ? 'Chưa có trường hợp hy sinh đủ điều kiện.'
+                        : 'No unreported loss on record.'
+                      : t('ui.quest_board.unavailable');
+              })(),
+          },
+          vi ? 'Xin cứu hộ cho tổn thất gần nhất' : 'Request rescue for latest loss',
+        ),
+      );
+      if (history.ok)
+        for (const c of rows(history.body['contracts'])) {
+          const active = c['status'] === 'active',
+            paid = c['status'] === 'paid';
+          const label = active
+            ? vi
+              ? 'Đã xuất phát · Quyền thưởng còn hiệu lực'
+              : 'Departed · Reward protected'
+            : paid
+              ? vi
+                ? 'Đã nhận thưởng'
+                : 'Paid'
+              : vi
+                ? 'Không hoàn thành'
+                : 'Failed';
+          into.append(
+            h(
+              'p',
+              { 'data-contract': str(c['id']) },
+              display(str(c['route'])) +
+                ' / ' +
+                (c['objective'] === 'rescue' ? (vi ? 'Cứu hộ' : 'Rescue') : vi ? 'Săn' : 'Hunt') +
+                ' / ' +
+                label +
+                ' / ' +
+                (active || paid ? String(c['reward']) : '0') +
+                (vi ? ' vàng' : ' gold'),
+            ),
+          );
+        }
+      into.append(h('h4', {}, t('ui.quest_board.my_events')));
       for (const row of rows(events.body['registrations'])) {
         into.append(h('p', {}, title(row)));
         eventRows(row, encodeURIComponent(str(row['paper_id'])), into, redraw);
@@ -389,6 +540,30 @@ export function openQuestBoard(
     };
     await fill();
   }
+
+  let checking = false;
+  const seatPoll = setInterval(() => {
+    const target = watch;
+    if (!target || !source.hosted || checking || busy || target.generation !== generation) return;
+    checking = true;
+    void source.hosted
+      .request(target.path, 'GET')
+      .then(async (result) => {
+        if (
+          !done.aborted &&
+          !busy &&
+          target === watch &&
+          target.generation === generation &&
+          result.ok &&
+          target.signature !== seats(result.body)
+        )
+          await target.redraw();
+      })
+      .finally(() => {
+        checking = false;
+      });
+  }, 2000);
+  done.addEventListener('abort', () => clearInterval(seatPoll), { once: true });
 
   // quest_board.gd _process/check_update: every 15 s the first page is read again; a new revision offers refresh.
   const poll = setInterval(() => {
@@ -404,5 +579,6 @@ export function openQuestBoard(
   done.addEventListener('abort', () => clearInterval(poll), { once: true });
 
   parent.append(box);
+  box.showModal();
   void load('');
 }

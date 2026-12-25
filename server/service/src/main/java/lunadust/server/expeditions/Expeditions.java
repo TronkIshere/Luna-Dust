@@ -250,7 +250,10 @@ public class Expeditions {
                         throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The session name is reserved for paired expeditions.");
                     }
                     if (paper != null) {
-                        departure.solo(account, paper, ((Map<?, ?>) request.get("command")).get("scenario_id"));
+                        var cmd=(Map<?,?>)request.get("command");
+                        if (departure.solo(account,paper,cmd.get("scenario_id")) &&
+                                (!(cmd.get("party_ids") instanceof java.util.List<?> ids) || ids.size()!=4))
+                            throw lunadust.server.sanctuary.QuestContracts.unavailable();
                     }
                     Host host = host(account, seq - 1);
                     int active = activeVersion();
@@ -276,6 +279,10 @@ public class Expeditions {
                         variant = DungeonRotation.pick(scenario, difficulty, "account:" + account, ordinal, rewardRandom.nextInt(), layoutVersion);
                     }
                     Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion, true, true, true);
+                    if (paper!=null && !knownSession && "command_result".equals(reply.get("type"))) {
+                        var cmd=(Map<?,?>)request.get("command");
+                        departure.bind(paper,java.util.List.of(account),sessionId,cmd.get("tier") instanceof String t?t:"easy");
+                    }
                     if (!knownSession && variant != null && "command_result".equals(reply.get("type"))) {
                         layout.put("layout_variant", variant);
                         layout.put("layout_version", layoutVersion);
@@ -283,7 +290,9 @@ public class Expeditions {
                     }
                     host.lastSeq = seq;
                     settlements.chargeRest(account, request, reply);
-                    settlements.project(account, reply);  // same transaction: settles exactly once with the command
+                    settlements.project(account, reply, null, java.util.List.of(),
+                            reply.get("view") instanceof Map<?,?> v && v.containsKey("settlement")
+                                    ? host.authority.journeys(sessionId) : java.util.List.of());
                     if (reply.get("view") instanceof Map<?, ?> view && view.containsKey("settlement")) {
                         var fallen = host.authority.recoveryOrigin(sessionId);
                         if (fallen != null) recovery.open(account, sessionId, null, host.version, fallen);
@@ -391,14 +400,15 @@ public class Expeditions {
 
     public Object cooperativeModifier() { return world.activeModifier(REGION); }
 
-    /** Called under both account sequence locks so a new paired ID cannot alias legacy solo history. */
-    public String newCooperativeSession(long first, long second) {
+    /** Called under all account sequence locks so a new paired ID cannot alias legacy solo history. */
+    public String newCooperativeSession(java.util.List<Long> members) {
         String session = COOP_SESSION_PREFIX + java.util.UUID.randomUUID();
         boolean used = jdbc.sql("""
-                SELECT EXISTS (SELECT 1 FROM command_log WHERE resource_type = ? AND resource_id IN (?, ?)
-                        AND coalesce(command->'request', command)->>'session_id' = ?)
-                   OR EXISTS (SELECT 1 FROM coop_expeditions WHERE pinned_inputs->>'session_id' = ?)""")
-                .params(LOG_TYPE, Long.toString(first), Long.toString(second), session, session).query(Boolean.class).single();
+                SELECT EXISTS (SELECT 1 FROM command_log WHERE resource_type = :type AND resource_id IN (:members)
+                        AND coalesce(command->'request', command)->>'session_id' = :session)
+                   OR EXISTS (SELECT 1 FROM coop_expeditions WHERE pinned_inputs->>'session_id' = :session)""")
+                .param("type", LOG_TYPE).param("members", members.stream().map(Object::toString).toList())
+                .param("session", session).query(Boolean.class).single();
         if (used) throw new IllegalStateException("A new paired expedition ID is already in use");
         return session;
     }

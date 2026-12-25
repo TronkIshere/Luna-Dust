@@ -87,6 +87,19 @@ public class SequencedCommands {
         });
     }
 
+    /** Use the same numeric lock order as trades. */
+    public <T> T withLockedAccounts(String type, java.util.List<Long> accounts,
+                                    java.util.function.Function<java.util.Map<Long, Long>, T> effect) {
+        var ordered = new java.util.TreeSet<>(accounts);
+        if (ordered.isEmpty() || ordered.getFirst() <= 0 || ordered.size() != accounts.size())
+            throw new IllegalArgumentException("Expected distinct positive accounts");
+        return tx.execute(status -> {
+            var sequences = new java.util.TreeMap<Long, Long>();
+            for (long id : ordered) sequences.put(id, lock(type, Long.toString(id)));
+            return effect.apply(java.util.Map.copyOf(sequences));
+        });
+    }
+
     public <T> T withLockedAccount(String type, long account, java.util.function.LongFunction<T> effect) {
         return tx.execute(status -> effect.apply(lock(type, Long.toString(account))));
     }

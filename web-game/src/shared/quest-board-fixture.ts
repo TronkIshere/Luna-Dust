@@ -76,7 +76,7 @@ function detail(row: (typeof POSTS)[number], vi: boolean): Omit<BoardDetail, 'id
         facts: [
           fact('difficulty', pick('Difficulty', 'Độ khó'), difficulty),
           fact('duration', pick('Duration', 'Thời lượng'), duration),
-          fact('reward', pick('Completion reward', 'Thưởng hoàn tất'), `${String(e[4])} LD`),
+          fact('reward', pick('Completion reward', 'Thưởng hoàn tất'), `${String(e[4])} ${pick('gold', 'vàng')}`),
           fact(
             'partial_reward',
             pick('Partial extraction', 'Rút sớm'),
@@ -129,13 +129,13 @@ function detail(row: (typeof POSTS)[number], vi: boolean): Omit<BoardDetail, 'id
       };
     case 'bounty':
       return {
-        summary: pick('18 LD reward', 'Thưởng 18 LD'),
+        summary: pick('18 gold reward', 'Thưởng 18 vàng'),
         body: pick('A bounty for the designated hunt area.', 'Nhận truy nã tại khu vực săn chỉ định.'),
         subject_id: `preview:${id}`,
         facts: [
           fact('target', pick('Target', 'Mục tiêu'), pick(en, viTitle)),
           fact('area', pick('Area', 'Khu vực'), 'Ancient Ruins'),
-          fact('reward', pick('Reward', 'Tiền thưởng'), '18 LD'),
+          fact('reward', pick('Reward', 'Tiền thưởng'), pick('18 gold', '18 vàng')),
           fact('deadline', pick('Deadline', 'Hạn nhận'), '22:00'),
         ],
       };

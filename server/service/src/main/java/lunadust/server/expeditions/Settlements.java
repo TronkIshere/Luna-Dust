@@ -42,17 +42,21 @@ public class Settlements {
     private final AuditLog audit;
     private final ChainOutbox chain;
     private final MaterialLots materialLots;
+    private final CharacterLegacy legacy;
+    private final lunadust.server.sanctuary.QuestContracts contracts;
     private final boolean marketBridge;
     private final LongTaskTimer pending;
     Faults faults = step -> { };
 
     public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit, ChainOutbox chain, MeterRegistry meters,
-                       MaterialLots materialLots, @Value("${luna.market.bridge-enabled:false}") boolean marketBridge) {
+                       MaterialLots materialLots, CharacterLegacy legacy, lunadust.server.sanctuary.QuestContracts contracts, @Value("${luna.market.bridge-enabled:false}") boolean marketBridge) {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.audit = audit;
         this.chain = chain;
         this.materialLots = materialLots;
+        this.legacy = legacy;
+        this.contracts = contracts;
         this.marketBridge = marketBridge;
         this.pending = meters.more().longTaskTimer("luna.settlement.pending");
     }
@@ -95,6 +99,11 @@ public class Settlements {
     }
 
     public void project(long account, Map<?, ?> reply, Long coopRun, List<MineralSource> sources) {
+        project(account,reply,coopRun,sources,List.of());
+    }
+
+    public void project(long account, Map<?, ?> reply, Long coopRun, List<MineralSource> sources,
+                        List<lunadust.runtime.CharacterJourney> journeys) {
         if (!(reply.get("view") instanceof Map<?, ?> view) || !(view.get("settlement") instanceof Map<?, ?> receipt)) {
             return;
         }
@@ -150,6 +159,7 @@ public class Settlements {
                 .params(account, expedition, receipt.get("ending"), dust, tx, ContentJson.write(receipt))
                 .query(OffsetDateTime.class).optional();
         if (inserted.isPresent()) {
+            legacy.record(account, expedition, journeys);
             if (List.of("full_extraction", "partial_extraction").contains(receipt.get("ending"))
                     && receipt.get("returned_pack") instanceof List<?> pack) {
                 materialLots.extracted(account, expedition, inserted.get(), pack, coopRun, sources);
@@ -159,6 +169,7 @@ public class Settlements {
                 case "partial_extraction" -> 40;
                 default -> 0;
             };
+            gold += contracts.resolve(account,expedition,Objects.toString(receipt.get("ending")),journeys);
             if (gold > 0) {
                 long source = ledger.open("system:gold-emission", "system", null, "gold");
                 long player = ledger.open("player:gold:" + account, "player", account, "gold");

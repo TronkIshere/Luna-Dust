@@ -55,7 +55,7 @@ final class CoopDecisionStore {
         return jdbc.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single().toInstant();
     }
 
-    void explore(long expedition, long previous, Map<String, Object> action, HostedCoopExpedition.Encounter opened) {
+    void openEncounter(long expedition, HostedCoopExpedition.Encounter opened) {
         requireTransaction();
         if (opened != null) {
             var window = opened.window();
@@ -68,12 +68,35 @@ final class CoopDecisionStore {
                     .param(window == null ? null : window.actor()).param(window == null ? null : window.owner())
                     .param(window == null ? null : window.deadline().atOffset(ZoneOffset.UTC)).update();
         }
+    }
+
+    void endLinkedEncounter(long expedition, long encounter) {
+        requireTransaction();
+        int changed = jdbc.sql("""
+                UPDATE coop_encounters SET decision_id = NULL, battle_sequence = NULL, deciding_actor = NULL,
+                  controller_account = NULL, deadline_at = NULL
+                WHERE expedition_id = ? AND id = ? AND decision_id IS NOT NULL""")
+                .params(expedition, encounter).update();
+        if (changed != 1) throw new IllegalStateException("Linked boss encounter already closed");
+    }
+
+    void explore(long expedition, long previous, Map<String, Object> action, HostedCoopExpedition.Encounter opened) {
+        requireTransaction();
+        openEncounter(expedition, opened);
         long revision = Math.incrementExact(previous);
         jdbc.sql("""
                 INSERT INTO coop_events (expedition_id, revision, encounter_id, source, event)
                 VALUES (?, ?, ?, 'exploration', ?::jsonb)""")
                 .params(expedition, revision).param(opened == null ? null : opened.id()).param(ContentJson.write(action)).update();
         advance(expedition, previous, revision);
+    }
+
+    boolean onlyDecisions(long expedition, long after, List<Long> encounters) {
+        return jdbc.sql("""
+                SELECT NOT EXISTS (SELECT 1 FROM coop_events WHERE expedition_id = :run AND revision > :after
+                    AND (decision_id IS NULL OR encounter_id IS NULL OR encounter_id NOT IN (:encounters)))
+                """).param("run", expedition).param("after", after).param("encounters", encounters)
+                .query(Boolean.class).single();
     }
 
     /** The recorded events after {@code after} up to {@code upTo}, in order. */
