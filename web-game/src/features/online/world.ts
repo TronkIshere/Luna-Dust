@@ -69,6 +69,12 @@ function reasons(region: Region): string {
   if (region.stage === 3 && region.deadline !== null) {
     const end = new Date(region.deadline).toLocaleString(currentLocale(), { dateStyle: 'short', timeStyle: 'short' });
     parts.push(tr(`Kết thúc chậm nhất ${end}`, `Ends by ${end}`));
+    parts.push(
+      tr(
+        'Hạ thủ lĩnh trong đợt và rút trọn vẹn: thêm 25 vàng, một lần',
+        'Slay its boss and fully extract: 25 bonus gold, once',
+      ),
+    );
   }
   if (region.recovery === 'grace') parts.push(tr('Vừa được dập yên', 'Recently cleared'));
   if (region.recovery === 'scar') parts.push(tr('Đợt trước không dập được', 'The last outbreak was not cleared'));
@@ -134,13 +140,15 @@ export function watchRegion(api: ApiClient, line: HTMLElement, signal: AbortSign
         const place = location(next.route);
         line.textContent = shown
           ? tr(`${place} chuyển sang ${stageName(next.stage)}.`, `${place} is now: ${stageName(next.stage)}.`)
-          : `${place}: ${stageName(next.stage)}`;
+          : `${place}: ${stageName(next.stage)}.`;
         if (next.effects)
           line.textContent += tr(
-            ' Đèn hao thêm mỗi bước. Trừ độ Dễ, có thể gặp tuần tra ở phòng chưa vào.',
-            ' The lantern burns faster. Above Easy, patrols may wait in rooms you have not entered.',
+            ' Đèn hao thêm mỗi bước. Trừ độ Dễ, quái thường nhanh hơn từ vòng sau và có thể có tuần tra ở phòng chưa vào.',
+            ' The lantern burns faster. Above Easy, ordinary foes are faster from the next round and patrols may wait in rooms you have not entered.',
           );
         line.dataset['stage'] = String(next.stage);
+        document.body.dataset['unrest'] = String(next.stage);
+        audio().region(next.stage);
         if (shown) audio().play('exploration/e12-light-drop.wav', -10);
       }
       shown = next;
@@ -153,6 +161,8 @@ export function watchRegion(api: ApiClient, line: HTMLElement, signal: AbortSign
     () => {
       line.textContent = '';
       delete line.dataset['stage'];
+      delete document.body.dataset['unrest'];
+      audio().region(0);
     },
     { once: true },
   );

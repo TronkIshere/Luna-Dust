@@ -108,6 +108,25 @@ public class WorldCycles {
                 .ifPresent(route -> recordInput(account,session,"hunt","contract"));
     }
 
+    private static final int BONUS = 25;
+
+    /**
+     * #519.3: gold for a boss that fell while its region was in outbreak, once per account and outbreak. The kill time
+     * decides, not the turn-in, so a party cannot hold a kill for a later outbreak or lose it by walking out slowly.
+     */
+    public int bonus(long account, String session, java.time.Instant bossAt) {
+        if (bossAt == null) return 0;
+        var at = bossAt.atOffset(java.time.ZoneOffset.UTC);
+        return db.sql("""
+                INSERT INTO world_bonuses(account_id,cycle_id,expedition_id,gold,boss_at)
+                SELECT d.account_id,w.id,d.expedition_id,?,?
+                FROM world_departures d JOIN world_cycles w ON w.route=d.route
+                WHERE d.account_id=? AND d.expedition_id=? AND w.outbreak_at<=?
+                  AND w.deadline>? AND (w.closed_at IS NULL OR w.closed_at>?)
+                ON CONFLICT DO NOTHING
+                """).params(BONUS,at,account,session,at,at,at).update() * BONUS;
+    }
+
     /** 08A pilot: whether an outbreak changes the rules of this run's next command. Off unless luna.director.effects is set. */
     public boolean stirs(long account, String session) {
         return effects && db.sql("""

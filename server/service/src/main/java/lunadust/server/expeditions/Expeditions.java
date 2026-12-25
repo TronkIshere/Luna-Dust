@@ -303,7 +303,7 @@ public class Expeditions {
                     settlements.chargeRest(account, request, reply);
                     settlements.project(account, reply, null, java.util.List.of(),
                             reply.get("view") instanceof Map<?,?> v && v.containsKey("settlement")
-                                    ? host.authority.journeys(sessionId) : java.util.List.of());
+                                    ? host.authority.journeys(sessionId) : java.util.List.of(), host.authority.bossAt(sessionId));
                     if (reply.get("view") instanceof Map<?, ?> view && view.containsKey("settlement")) {
                         var fallen = host.authority.recoveryOrigin(sessionId);
                         if (fallen != null) recovery.open(account, sessionId, null, host.version, fallen);

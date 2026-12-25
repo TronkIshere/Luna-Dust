@@ -569,6 +569,8 @@ public final class OssuaryDungeonTest {
             if (over()) break;
         }
         if (!over()) send(Map.of("type", "extract"));
+        if ("full_extraction".equals(view.get("ending"))) check(sessions.bossAt("test") != null
+                && sessions.bossAt("test").toEpochMilli() <= time.get(), "The boss kill has no time");
         var receipt = (Map<?, ?>) view.get("settlement");
         return new Trip((String) view.get("ending"), ((List<?>) receipt.get("deaths")).size(), ambushes, traces.getLast());
     }

@@ -393,6 +393,9 @@ final class CoopService {
         if (!Objects.equals(stored.window(), window(run.authority().encounter(encounter).window()))) {
             throw new IllegalStateException("Co-op replay and durable decision window differ");
         }
+        // Any member has the same departure, so a timeout reads the region like a manual action.
+        boolean outbreak = cycles.stirs(run.members().getFirst().account(), run.authority().sessionId());
+        run.authority().outbreak(outbreak);
         var result = actor == null ? run.authority().expire(encounter, decision, decisions::now)
                 : run.authority().decide(actor, encounter, decision, action, decisions::now);
         if (result.outcome().equals("applied")) {
@@ -400,6 +403,7 @@ final class CoopService {
             var event = new HashMap<String, Object>(Map.of("encounter", encounter, "decision", decision,
                     "at", result.decidedAt().toString(), "action", result.action()));
             if (next != null) event.put("next_deadline", next.deadline().toString());
+            if (outbreak) event.put("outbreak", true);
             decisions.resolve(stored, result.source(), event, next);
             if (next == null) {
                 var linked = run.authority().linkedEncounter(encounter);
@@ -430,7 +434,7 @@ final class CoopService {
             settlements.project(member.account(), Map.of("session_id", completion.effect().get("session"),
                     "view", Map.of("settlement", completion.receipt())), run.id(),
                     run.authority().mineralSources(member.account(), completion.receipt()),
-                    run.authority().journeys(member.account()));
+                    run.authority().journeys(member.account()), run.authority().bossAt());
             String session = (String) completion.effect().get("session");
             var origin = run.authority().recoveryOrigin(member.account());
             if (origin != null) recovery.open(member.account(), session, run.id(), run.version(), origin);
@@ -519,6 +523,7 @@ final class CoopService {
                 authority.explore((long) body.get("account"), (Map<?, ?>) body.get("action"), at, Boolean.TRUE.equals(body.get("outbreak")));
             } else {
                 Instant deadline = body.get("next_deadline") instanceof String next ? Instant.parse(next) : null;
+                authority.outbreak(Boolean.TRUE.equals(body.get("outbreak")));
                 authority.replay((long) body.get("encounter"), (long) body.get("decision"), row.source(), body.get("action"), at, deadline);
             }
         }

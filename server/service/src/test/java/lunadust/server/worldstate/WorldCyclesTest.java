@@ -281,6 +281,27 @@ class WorldCyclesTest {
     }
 
     @Test
+    void bonusFollowsTheKillTimeAndPaysOncePerOutbreak() {
+        cycles.pin(WELL,List.of(a,b),"first",92L);
+        cycles.pin(WELL,List.of(a),"second",null);
+        long id = cycles.current(WELL).id();
+        var now = java.time.Instant.now();
+        assertEquals(0,cycles.bonus(a,"first",now)); // No outbreak.
+        db.sql("UPDATE world_cycles SET stage=3,outbreak_at=?,deadline=?,outbreak_scale=1 WHERE id=?")
+                .params(now.minusSeconds(3600).atOffset(java.time.ZoneOffset.UTC),
+                        now.plusSeconds(3600).atOffset(java.time.ZoneOffset.UTC),id).update();
+        assertEquals(0,cycles.bonus(a,"first",null));
+        assertEquals(0,cycles.bonus(a,"first",now.minusSeconds(3601))); // Killed before it, turned in during it.
+        assertEquals(0,cycles.bonus(a,"first",now.plusSeconds(3600)));
+        assertEquals(25,cycles.bonus(a,"first",now));
+        assertEquals(0,cycles.bonus(a,"second",now));
+        db.sql("UPDATE world_cycles SET result='cleared',closed_at=? WHERE id=?")
+                .params(now.plusSeconds(60).atOffset(java.time.ZoneOffset.UTC),id).update();
+        assertEquals(0,cycles.bonus(b,"first",now.plusSeconds(61))); // Already over.
+        assertEquals(25,cycles.bonus(b,"first",now)); // A slow walk out keeps it.
+    }
+
+    @Test
     void partyMembersInARunReadTheSameRegionStateInOrder() {
         cycles.pin(WELL,List.of(a,b),"together",77L);
         long id = cycles.current(WELL).id();

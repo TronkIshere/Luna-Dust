@@ -194,6 +194,11 @@ final class ExpeditionSessions {
     }
 
     /** The classes that embarked on {@code session}, in party order; empty for an unknown session. */
+    synchronized java.time.Instant bossAt(String session) {
+        Run run = sessions.get(session);
+        return run == null ? null : run.journey.bossAt;
+    }
+
     synchronized List<CharacterJourney> journeys(String session) {
         Run run = sessions.get(session);
         return run == null ? List.of() : run.journey.report(run, run.rewardScenario, "");
@@ -753,6 +758,7 @@ final class ExpeditionSessions {
         var baseline = new HashMap<String, RankedBattle.Unit>();
         run.party.units().forEach(unit -> baseline.put(unit.id(), unit));
         run.battleWorn.clear();
+        run.hastened = false;
         var deployed = new ArrayList<RankedBattle.Unit>();
         for (var member : next.party()) {
             if (member.dead()) continue;
@@ -806,6 +812,11 @@ final class ExpeditionSessions {
                     .forEach(unit -> units.put(unit.id(), run.tune(unit, unit.id(), state.light())));
             battle = engine.refreshGear(battle, units);
         }
+        // The accepted turn keeps its order. Ordinary foes are faster from the next plan, until this fight ends.
+        if (run.hastens(battle) && !run.hastened) {
+            run.hastened = true;
+            battle = engine.hasten(battle, OUTBREAK_SPEED);
+        }
         var events = new ArrayList<>(before);
         String battleId = "battle-" + state.sequence();
         for (var event : accepted.events()) {
@@ -837,6 +848,8 @@ final class ExpeditionSessions {
             if (run.embarked != null) run.journey.victory(battle, run.embarked.stream()
                     .map(LocalSettlement.Character::id).toList(), run.route == null ? "" : run.route.boss(),
                     next.minds(), Map.of());
+            if (run.journey.bossAt == null && run.route != null && run.route.boss().equals(battle.encounterId()))
+                run.journey.bossAt = java.time.Instant.ofEpochMilli(now);
             if (run.recordPatrolVictory(battle.encounterId(), state.roomId(), now)) {
                 consequences = ExpeditionConsequences.recordVictory(consequences, battleId);
             }
@@ -902,6 +915,7 @@ final class ExpeditionSessions {
     // #519 trial values, off unless luna.director.effects is set. Dust, gold, the boss and running fights do not change.
     static final int OUTBREAK_LIGHT = 1;
     static final int OUTBREAK_PATROL_PERCENT = 15;
+    static final int OUTBREAK_SPEED = 1;
 
     private static Step mineSolo(Run run, Exploration.State state, Object id) {
         if (state.pendingEncounter() != null || run.engine.encounterId(state) != null) {
@@ -1391,6 +1405,13 @@ final class ExpeditionSessions {
         boolean outbreak;
         /** Rooms any member of the party has entered. Empty for a solo run, which has its own list. */
         Set<String> partyVisited = Set.of();
+
+        boolean hastened;
+
+        boolean hastens(RankedBattle.State battle) {
+            return outbreak && route != null && !tier.id().equals("easy") && battle.outcome() == RankedBattle.Outcome.ACTIVE
+                    && !route.boss().equals(battle.encounterId());
+        }
 
         /** Only a room nobody has entered, without an encounter, objective or exit, can hide the extra patrol. Never on Easy. */
         boolean patrolWaits(Exploration.State entered) {

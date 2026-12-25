@@ -104,6 +104,12 @@ public class Settlements {
 
     public void project(long account, Map<?, ?> reply, Long coopRun, List<MineralSource> sources,
                         List<lunadust.runtime.CharacterJourney> journeys) {
+        project(account,reply,coopRun,sources,journeys,null);
+    }
+
+    /** {@code bossAt}: when the run's boss fell, or null. */
+    public void project(long account, Map<?, ?> reply, Long coopRun, List<MineralSource> sources,
+                        List<lunadust.runtime.CharacterJourney> journeys, java.time.Instant bossAt) {
         if (!(reply.get("view") instanceof Map<?, ?> view) || !(view.get("settlement") instanceof Map<?, ?> receipt)) {
             return;
         }
@@ -170,6 +176,7 @@ public class Settlements {
                 default -> 0;
             };
             gold += contracts.resolve(account,expedition,Objects.toString(receipt.get("ending")),journeys);
+            if ("full_extraction".equals(receipt.get("ending"))) gold += contracts.outbreakBonus(account,expedition,bossAt);
             if (gold > 0) {
                 long source = ledger.open("system:gold-emission", "system", null, "gold");
                 long player = ledger.open("player:gold:" + account, "player", account, "gold");

@@ -415,6 +415,24 @@ select:focus-visible {
   border: 1px solid #615747;
   background: #0c0b0ae6;
 }
+/* The region's unrest colours the dungeon. The lamp, the foes and the text keep their contrast. */
+.dungeon canvas {
+  transition: filter 2s;
+}
+[data-unrest='1'] .dungeon canvas {
+  filter: saturate(1.1) sepia(0.08);
+}
+[data-unrest='2'] .dungeon canvas {
+  filter: saturate(1.2) sepia(0.2) hue-rotate(-8deg);
+}
+[data-unrest='3'] .dungeon canvas {
+  filter: saturate(1.45) sepia(0.35) hue-rotate(-22deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dungeon canvas {
+    transition: none;
+  }
+}
 .world-status ul {
   margin: 0;
   padding: 0;

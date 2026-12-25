@@ -213,6 +213,10 @@ public class QuestContracts {
         return paid;
     }
 
+    public int outbreakBonus(long account,String session,Instant bossAt){
+        return cycles.bonus(account,session,bossAt);
+    }
+
     public Map<String,Object> history(long account){
         return Map.of("contracts",db.sql("""
             SELECT paper_id,route,objective,amount,tier,paid,expedition_id FROM quest_contracts WHERE account_id=?
