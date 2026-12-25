@@ -108,6 +108,14 @@ class CoopApiTest {
         List<String> coopParty = read(joined, "$.view.expedition.party[*].id");
         assertTrue(coopParty.contains(priestess));
         assertRod(joined, priestess, rod);
+        if ("canto1:root_mother".equals(route)) {
+            assertEquals(3, jdbc.sql("""
+                    SELECT count(*) FROM world_departures d
+                    JOIN world_departures solo ON solo.cycle_id=d.cycle_id
+                    WHERE solo.account_id=? AND solo.expedition_id=? AND solo.route=?
+                      AND (d.run_key=solo.run_key OR d.run_key=?)
+                    """).params(account,session,route,"party:"+read(started,"$.expedition_id")).query(Integer.class).single());
+        }
         var ownMetadata = ok(call(api, owner, "GET", base + "/presentation/v1?revision=0", null, key()));
         assertEquals(rod, read(ownMetadata, "$.metadata.equipment." + priestess + ".weapon.id"));
         assertEquals("canto1:priestess_holy_rod", read(ownMetadata, "$.metadata.equipment." + priestess + ".weapon.template_id"));

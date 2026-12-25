@@ -2,6 +2,7 @@ package lunadust.server.sanctuary;
 
 import java.time.*;
 import java.util.*;
+import lunadust.server.worldstate.WorldCycles;
 import lunadust.content.ContentJson;
 import lunadust.runtime.CharacterJourney;
 import lunadust.server.web.ApiException;
@@ -15,9 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class QuestContracts {
     private final JdbcClient db;
 
+    private final WorldCycles cycles;
 
-    public QuestContracts(JdbcClient db) {
+    public QuestContracts(JdbcClient db, WorldCycles cycles) {
         this.db = db;
+        this.cycles = cycles;
     }
 
     private record Place(String en,String vi,String clue,String trace) {}
@@ -180,6 +183,7 @@ public class QuestContracts {
               WHEN objective='rescue' AND ? THEN amount ELSE 0 END
             WHERE account_id=? AND expedition_id=? AND paid IS NULL RETURNING paid
             """).params(boss,full,safe&&trace,account,session).query(Integer.class).optional().orElse(0);
+        if (paid > 0) cycles.paidContract(account,session);
         return paid;
     }
 

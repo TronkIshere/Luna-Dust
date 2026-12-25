@@ -1,5 +1,6 @@
 package lunadust.server.coop;
 
+import lunadust.server.worldstate.WorldCycles;
 import lunadust.server.expeditions.CharacterLegacy;
 import java.io.IOException;
 import java.security.SecureRandom;
@@ -84,6 +85,7 @@ final class CoopService {
     private final lunadust.server.forge.Forge forge;
     private final Sanctuary sanctuary;
     private final QuestDeparture departure;
+    private final WorldCycles cycles;
     private final DeparturePlan plans;
     private final CantoJournal journal;
     private final CharacterLegacy legacy;
@@ -108,7 +110,7 @@ final class CoopService {
     private final boolean verifyKept;
 
     CoopService(JdbcClient jdbc, TransactionTemplate tx, SequencedCommands commands, Expeditions expeditions, Sanctuary sanctuary, CantoJournal journal, CharacterLegacy legacy,
-                Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties, QuestDeparture departure, lunadust.server.forge.Forge forge,
+                Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties, QuestDeparture departure, WorldCycles cycles, lunadust.server.forge.Forge forge,
                 @Value("${luna.test-endpoints:false}") boolean fixtureMode,
                 @Value("${luna.coop.fixture-seed:}") String fixedSeed,
                 @Value("${luna.coop.fixture-layout-version:}") String fixtureLayout,
@@ -121,6 +123,7 @@ final class CoopService {
         this.expeditions = expeditions;
         this.sanctuary = sanctuary;
         this.departure = departure;
+        this.cycles = cycles;
         this.journal = journal;
         this.legacy = legacy;
         plans = new DeparturePlan(jdbc, expeditions, departure, journal);
@@ -287,6 +290,7 @@ final class CoopService {
             departure.bind(paper,party.members(),session,difficulty);
             long run = embark.embark(party, actor, version, seed, pinned, choices, boundaries);
             party.members().forEach(account -> bounties.touch(run, account));
+            cycles.pin(scenario, party.members(), session, run);
             return response(new Run(run, version, 0, members, prepared), actor, List.of());
         });
     }
@@ -351,6 +355,7 @@ final class CoopService {
             if (applied.transfer() != null) recovery.loot(id, run.authority().sessionId(), run.version(), applied.transfer());
             settleCompleted(run, applied.opened() == null ? null : applied.opened().id());
             var reply = response(new Run(id, run.version(), run.revision() + 1, run.members(), run.authority()), actor, applied.events());
+            if ("mine".equals(action.get("type"))) cycles.mined(actor, run.authority().sessionId(), action, reply);
             return reply;
         });
     }

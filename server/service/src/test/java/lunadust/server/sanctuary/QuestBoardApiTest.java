@@ -33,6 +33,7 @@ class QuestBoardApiTest {
     @Autowired JdbcClient jdbc;
 
     @Autowired QuestContracts contracts;
+    @Autowired lunadust.server.worldstate.WorldCycles cycles;
     @Autowired lunadust.server.expeditions.Settlements settlements;
     @Autowired org.springframework.transaction.support.TransactionTemplate tx;
 
@@ -159,7 +160,10 @@ class QuestBoardApiTest {
                 tx.executeWithoutResult(s->contracts.bind(id,List.of(a.id()),"self","easy")));
         tx.executeWithoutResult(s->contracts.bind(id,List.of(b.id()),"search","easy"));
         check(409,get(api,b,POSTS+"/"+id+"/preparation"));
+        cycles.pin(route,List.of(b.id()),"search",null);
         settle(b.id(),"search",route,"partial_extraction",1,0);
+        assertEquals(1,jdbc.sql("SELECT count(*) FROM world_inputs WHERE kind='rescue' AND run_key=?")
+                .param("solo:"+b.id()+":search").query(Integer.class).single());
         assertEquals(30,jdbc.sql("SELECT paid FROM quest_contracts WHERE account_id=?").param(b.id()).query(Integer.class).single());
         assertEquals("party_wipe",jdbc.sql("SELECT ending FROM settlements WHERE account_id=?").param(a.id()).query(String.class).single());
         assertEquals(1,jdbc.sql("SELECT count(*) FROM chronicle_entries WHERE account_id=?").param(a.id()).query(Integer.class).single());

@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import lunadust.server.worldstate.WorldCycles;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedAuthority;
 import lunadust.runtime.DungeonRotation;
@@ -52,6 +53,7 @@ public class Expeditions {
     private final Forge forge;
     private final JdbcClient jdbc;
     private final QuestDeparture departure;
+    private final WorldCycles cycles;
     private final CantoPacks cantos;
     private final WorldState world;
     private final TradeJournal trades;
@@ -109,7 +111,7 @@ public class Expeditions {
      * Loads the deployed pack (content root) and every archived version under {@code <archive>/core/<any>}, so logs
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
-    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world, QuestDeparture departure,
+    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world, QuestDeparture departure, WorldCycles cycles,
                        TradeJournal trades, FallenRecoveryStore recovery, Forge forge,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
@@ -120,6 +122,7 @@ public class Expeditions {
         this.recovery = recovery;
         this.jdbc = jdbc;
         this.departure = departure;
+        this.cycles = cycles;
         this.cantos = cantos;
         this.world = world;
         this.trades = trades;
@@ -282,6 +285,11 @@ public class Expeditions {
                     if (paper!=null && !knownSession && "command_result".equals(reply.get("type"))) {
                         var cmd=(Map<?,?>)request.get("command");
                         departure.bind(paper,java.util.List.of(account),sessionId,cmd.get("tier") instanceof String t?t:"easy");
+                    }
+                    if ("command_result".equals(reply.get("type")) && request.get("command") instanceof Map<?,?> cmd) {
+                        if (start && !knownSession && cmd.get("scenario_id") instanceof String route)
+                            cycles.pin(route, java.util.List.of(account), sessionId, null);
+                        if ("mine".equals(cmd.get("type"))) cycles.mined(account, sessionId, cmd, reply);
                     }
                     if (!knownSession && variant != null && "command_result".equals(reply.get("type"))) {
                         layout.put("layout_variant", variant);
