@@ -25,7 +25,7 @@ public final class DungeonRotation {
 
     public static int currentVersion(String scenario) {
         return ProceduralDungeon.supports(scenario) || "canto1:quest_ruins".equals(scenario)
-                ? CantoExpeditions.EXPLORE_AND_FIGHT : VERSION;
+                ? CantoExpeditions.BOSS_TIERS : VERSION;
     }
 
     static int authoredVersion(String scenario) {

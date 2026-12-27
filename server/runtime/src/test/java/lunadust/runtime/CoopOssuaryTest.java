@@ -1226,7 +1226,7 @@ final class CoopOssuaryTest {
             for (int i = 3; i <= partySize; i++)
                 players.add(company(i, List.of("knight", "rogue", "barber_surgeon", "dustreader"), FOUR));
             var run = new HostedCoopExpedition("well-pair",players,scenario,tier,wellSeed,null,true,false,
-                    CantoExpeditions.EXPLORE_AND_FIGHT,DEPARTURE.toEpochMilli(),0,false);
+                    CantoExpeditions.BOSS_TIERS,DEPARTURE.toEpochMilli(),0,false);
             run.enableSplitWell(plans);
             run.enableLivingFights();
             if (full) {

@@ -794,11 +794,16 @@ final class ExpeditionSessions {
         var drawn = run.route == null
                 ? content.formation(encounter, run.tier, new CommandRandom(next.seed() ^ 0x4F0E5EED, next.sequence()))
                 : run.route.formations().get(encounter);
+        // #521: only the fights placed in a room grow with the tier. A patrol met on the way there is one foe.
+        if (run.route != null && encounter.equals(OssuaryDungeon.PATROL)
+                && !(run.route.features().get(next.roomId()) instanceof Exploration.Encounter)) drawn = drawn.subList(0, 1);
         boolean authoredBoss = run.route != null && run.route.boss().equals(encounter);
         var setup = authoredBoss ? run.rules.prepareBattle(drawn, features)
                 : run.rules.prepareBattle(drawn, features, run.tier.enemyLevel(), run.tier.damageBonus(), run.tier.hpBonus());
-        return authoredBoss && run.route.version() >= CantoExpeditions.EXPLORE_AND_FIGHT
-                ? new RankedSessions.BattleSetup(setup.battle().withoutRoomInteractions(), setup.enemies()) : setup;
+        if (!authoredBoss || run.route.version() < CantoExpeditions.EXPLORE_AND_FIGHT) return setup;
+        var foes = run.route.version() < CantoExpeditions.BOSS_TIERS ? setup.enemies()
+                : setup.enemies().stream().map(unit -> DungeonTier.boss(unit, encounter, run.tier.id())).toList();
+        return new RankedSessions.BattleSetup(setup.battle().withoutRoomInteractions(), foes);
     }
 
     private Transition acceptBattle(Run run, Exploration.State state, RankedBattle engine, RankedBattle.Accepted accepted,

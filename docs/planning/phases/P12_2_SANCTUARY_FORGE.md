@@ -529,10 +529,10 @@ Búa Neo Sâu cần Quặng sắt ×3 + Than đá ×2 + Mangan ×1 + Canxit Xư�
 
 | Độ khó | Chuyến có ít nhất một nhân vật tử trận, mục tiêu tối đa | Hoàn thành trọn vẹn |
 |---|---:|---|
-| Easy | 15% | Dễ nhất. Có bản đồ sẵn, tuyến cố định và có thể dọn đường về. |
-| Medium | 40% | Khó hơn. Tuyến đổi mỗi lần vào, đội phải vẽ đường rồi giữ đủ tiếp tế tới boss. |
-| Hard | 65% | Hiếm hơn. Đội phải dành đủ tài nguyên cho boss và quái tái xuất trên đường rút. |
-| Hell | 80% | Hiếm nhất. Đội phải giữ lực lượng qua boss và tìm lại đường rút khi lối đổi giữa chuyến. |
+| Easy | 10% | Dễ nhất. Có bản đồ sẵn, tuyến cố định và có thể dọn đường về. |
+| Medium | 20% | Khó hơn. Tuyến đổi mỗi lần vào, đội phải vẽ đường rồi giữ đủ tiếp tế tới boss. |
+| Hard | 45% | Hiếm hơn. Đội phải dành đủ tài nguyên cho boss và quái tái xuất trên đường rút. |
+| Hell | 65% | Hiếm nhất. Đội phải giữ lực lượng qua boss và tìm lại đường rút khi lối đổi giữa chuyến. |
 
 Mẫu số của mỗi tỷ lệ là số chuyến đã kết thúc ở độ khó tương ứng. Tỷ lệ tử trận đếm số chuyến có ít nhất một nhân vật chết vĩnh viễn. Co-op gộp kết quả của hai tài khoản theo mã chuyến và mỗi chuyến chỉ tính một lần. Hoàn thành trọn vẹn nghĩa là hạ boss, lấy vật chứng và rút qua lối hoàn tất. Rút sớm qua trại nghỉ vẫn có thể giữ khoáng và mở mốc Thợ. Một đội vẫn có thể hoàn thành trọn vẹn khi có người sống sót mang vật chứng ra sau khi mất đồng đội, nên hai tỷ lệ đo hai việc riêng. Mốc boss xét kết quả rút của từng tài khoản.
 
@@ -543,7 +543,7 @@ Mẫu số của mỗi tỷ lệ là số chuyến đã kết thúc ở độ kh
 - Kiểm đủ 65 mã, 52 mã đợt 1, cả 21 khoáng có đầu ra ngay ở đợt 1. Mỗi chuỗi nguyên liệu kết thúc ở khoáng thô, có đầu ra hữu ích trong cùng đợt và có thể thực hiện theo thứ tự mở công thức. Không có hai công thức trùng nguyên liệu, trừ V04 và V05.
 - Mỗi khoáng có ít nhất một đường tiêu hao định kỳ ở đợt 1. Mọi món Common vá và đại tu được bằng vật liệu mốc Cơ bản. Mỗi món Rare của mốc boss cần đúng một khoáng boss của vùng kế tiếp.
 - Dùng kích thước mạch **20×15 px** đã duyệt khi đặt điểm kiểm thử trong dungeon. Sản lượng thử lấy theo P12.1 hiện tại: sắt, đồng, than 3–5 đơn vị và 18 loại còn lại 1–3 đơn vị mỗi mạch. [Quyết định về kích thước mạch](https://github.com/TronkIshere/Luna-Dust/pull/408)
-- Kiểm tra 15%, 40%, 65% và 80% theo định nghĩa tỷ lệ tử trận, đồng thời báo tỷ lệ hoàn thành trọn vẹn theo độ khó trong cùng nhóm đo.
+- Kiểm tra 10%, 20%, 45% và 65% theo định nghĩa tỷ lệ tử trận, đồng thời báo tỷ lệ hoàn thành trọn vẹn theo độ khó trong cùng nhóm đo.
 - Đo số trận mỗi chuyến, tỷ lệ trúng đòn vật lý, tỷ lệ dùng kỹ năng theo lớp và Vàng thực của một chuyến đầy đủ. Thay giả định chuyến chuẩn bằng số đo, rồi kiểm lại bảng bảo dưỡng.
 - Đo chi phí sau tiếp tế và bảo dưỡng, số chuyến đến món Common đầu tiên, số dư trung gian và nhu cầu bổ sung theo dungeon. Mốc thử ban đầu là một chuyến đủ khoáng cho vũ khí Common ở solo và hai chuyến cho đa số tài khoản trong tổ đội khai thác cùng phòng.
 - Thử rèn, vá, đại tu và rã khi thiếu đúng một khoáng, kho đầy, phí không đủ, hết lượt vá, hết lượt đại tu, chưa có điều kiện mở, hai lần xác nhận đồng thời và ngắt kết nối giữa lúc xác nhận. Đối chiếu số Vàng, tổng nguyên liệu, độ bền và ID vật phẩm trước và sau.

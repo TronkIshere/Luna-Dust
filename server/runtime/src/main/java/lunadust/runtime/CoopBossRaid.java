@@ -22,13 +22,7 @@ final class CoopBossRaid {
 
     static RankedBattle.Unit scale(RankedBattle.Unit unit, String encounter, int accounts) {
         if (!unit.id().equals("foe_" + encounter)) return unit;
-        var s = unit.stats();
-        int max = (s.maxHp() * hpPercent(accounts) + 50) / 100;
-        var stats = new RankedBattle.Stats(s.classHp() + max - s.maxHp(), s.level(), s.vitality(), s.strength(),
-                s.dexterity(), s.intelligence(), s.wisdom(), s.luck(), s.speed(), s.weaponAccuracy(),
-                s.weaponCrit(), s.dodge(), s.protection(), s.deathblowBonus(), s.resistance());
-        return new RankedBattle.Unit(unit.id(), unit.size(), stats, unit.weaponMin(), unit.weaponMax(),
-                unit.skills(), max, unit.conditions());
+        return DungeonTier.resize(unit, hpPercent(accounts), 0);
     }
 
     final long a;

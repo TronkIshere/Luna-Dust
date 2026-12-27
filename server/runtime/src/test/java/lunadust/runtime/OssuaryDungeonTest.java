@@ -91,6 +91,7 @@ public final class OssuaryDungeonTest {
         new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(true);
         new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(false);
         checkDustVeins(root);
+        checkTiers(root);
         checkOutbreak(root);
         CoopOssuaryTest.checkOutbreak(root);
         var generated = new OssuaryDungeonTest(root, 0, ProceduralDungeon.VERSION, 7);
@@ -446,7 +447,7 @@ public final class OssuaryDungeonTest {
     }
 
     private static void checkDustVeins(Path root) throws Exception {
-        var routes = CantoExpeditions.load(root, CantoExpeditions.EXPLORE_AND_FIGHT);
+        var routes = CantoExpeditions.load(root, CantoExpeditions.BOSS_TIERS);
         var budgets = Map.of("easy", 10, "medium", 30, "hard", 60, "hell", 110);
         var sessions = new RankedSessions(routes.ranked(),new WireContract(root.resolve("contracts/wire/schema.json")),
                 () -> 11, ignored -> {});
@@ -503,7 +504,7 @@ public final class OssuaryDungeonTest {
             int seed = 1;
             int salt = 0x44555354 ^ (DustVeins.PREFIX + "1").hashCode();
             while ((new lunadust.rules.CommandRandom(seed ^ salt, 1).below(100) < 25) != ambush) seed++;
-            new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).dustVein(ambush);
+            new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 3).dustVein(ambush);
         }
     }
 
@@ -514,6 +515,9 @@ public final class OssuaryDungeonTest {
     private void battle() {
         for (int turn = 0; "combat".equals(view.get("type")); turn++) {
             check(turn < 500, "Unfinished fight");
+            for (Object foe : (List<?>) view.get("combatants")) {
+                if (("foe_" + MoonwatchDungeon.BOSS).equals(((Map<?, ?>) foe).get("id"))) bossHp = ((Number) ((Map<?, ?>) foe).get("max_hp")).intValue();
+            }
             send(ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, sessions, "test", revision));
         }
     }
@@ -572,16 +576,55 @@ public final class OssuaryDungeonTest {
 
     private static final List<String> BOSSES = List.of(OssuaryDungeon.BOSS, MoonwatchDungeon.BOSS, RiptideDungeon.BOSS, TidewardenDungeon.BOSS);
 
+    /** #521: the foes grow with the tier from layout 14 on. A run recorded on layout 13 meets the foes it had. */
+    private static void checkTiers(Path root) throws Exception {
+        var before = CantoExpeditions.load(root, CantoExpeditions.EXPLORE_AND_FIGHT);
+        var after = CantoExpeditions.load(root, CantoExpeditions.BOSS_TIERS);
+        for (String boss : BOSSES) {
+            double last = 0;
+            for (String tier : ExpeditionContent.TIERS) {
+                int foes = 0;
+                for (int seed = 1; seed <= 400; seed++) {
+                    var old = before.route(boss, tier, seed, 0).formations();
+                    var now = after.route(boss, tier, seed, 0).formations();
+                    var patrol = now.get(OssuaryDungeon.PATROL);
+                    check(old.get(OssuaryDungeon.PATROL).equals(patrol.subList(0, 1)) && old.get(boss).equals(now.get(boss)), now);
+                    check(patrol.size() <= 3 && now.equals(after.route(boss, tier, seed, 0).formations()), now);
+                    foes += patrol.size();
+                }
+                check(foes / 400.0 >= last, boss + " " + tier + " has smaller patrols than the tier below");
+                last = foes / 400.0;
+            }
+        }
+        for (String tier : ExpeditionContent.TIERS) {
+            int authored = bossHp(root, CantoExpeditions.EXPLORE_AND_FIGHT, tier);
+            check(authored == bossHp(root, CantoExpeditions.EXPLORE_AND_FIGHT, "easy"), "Layout 13 keeps the authored boss");
+            int percent = 100 + 10 * ExpeditionContent.TIERS.indexOf(tier);
+            check(bossHp(root, CantoExpeditions.BOSS_TIERS, tier) == (authored * percent + 50) / 100, "Boss HP at " + tier);
+        }
+        System.out.println("TIERS PASS patrol sizes, boss HP and the foes of older runs");
+    }
+
+    /** The Moonwatch boss as the party first sees it. */
+    private static int bossHp(Path root, int version, String tier) throws Exception {
+        for (int seed = 1; ; seed++) {
+            var test = new OssuaryDungeonTest(root, seed, version, 6);
+            if (test.tour(MoonwatchDungeon.BOSS, false, tier, false).trace() != null && test.bossHp > 0) return test.bossHp;
+        }
+    }
+
+    private int bossHp;
+
     /** Same seed and same region state give the same run. tour() itself checks the light and the patrol rules. */
     private static void checkOutbreak(Path root) throws Exception {
         for (String route : BOSSES) {
             int patrols = 0;
             for (int seed = 1; seed <= 8; seed++) for (boolean outbreak : List.of(false, true)) {
-                var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 5).tour(route, true, "medium", outbreak);
-                var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 5).tour(route, true, "medium", outbreak);
+                var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 5).tour(route, true, "medium", outbreak);
+                var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 5).tour(route, true, "medium", outbreak);
                 check(first.equals(again), "Outbreak run is not deterministic, seed " + seed + " " + route);
                 patrols += first.ambushes();
-                new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).tour(route, true, "easy", outbreak);
+                new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 3).tour(route, true, "easy", outbreak);
             }
             check(patrols > 0, "No patrol in eight outbreak runs of " + route);
             System.out.println("OUTBREAK PASS " + route + " light, new-room patrols and determinism, patrols=" + patrols);
@@ -594,7 +637,7 @@ public final class OssuaryDungeonTest {
             for (boolean outbreak : List.of(false, true)) {
                 var trips = java.util.stream.IntStream.rangeClosed(1, runs).parallel().mapToObj(seed -> {
                     try {
-                        return new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, levels.get(tier))
+                        return new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, levels.get(tier))
                                 .tour(route, explore, tier, outbreak);
                     } catch (Exception failed) {
                         throw new IllegalStateException("seed " + seed + " " + tier, failed);
