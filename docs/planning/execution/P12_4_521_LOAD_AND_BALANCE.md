@@ -2,7 +2,7 @@
 
 Record for [#521](https://github.com/TronkIshere/Luna-Dust/issues/521), measured on 2026-12-27. All players here are simulated. Nothing on this page is a playtest.
 
-**Still open:** the 60-minute `mixed` run and the two trips played by a team member. Tests with new players are in [#531](https://github.com/TronkIshere/Luna-Dust/issues/531). Outbreaks stay off in release until then.
+**Still open:** the two trips played by a team member. Tests with new players are in [#531](https://github.com/TronkIshere/Luna-Dust/issues/531). Outbreaks stay off in release until then.
 
 ## Load
 
@@ -16,15 +16,18 @@ Targets at 150 ms: 95% of commands within 500 ms, 95% of region updates within 2
 | `pairs` | 100 | 15 min | 50 ms | 99.82% | 99.39% | 99.99% | 0 | 192 |
 | `pairs` | 100 | 15 min | **150 ms** | **96.16%** | **99.53%** | 99.97% | 0 | 205 |
 | `pairs` | 100 | 15 min | 300 ms | 95.18% | 97.91% | 99.61% | 0 | 203 |
-| `mixed` | 100 | 7 min | **150 ms** | **95.66%** | **99.76%** | 99.95% | 0 | 70 |
+| `mixed` | 100 | 15 min | 0 ms | 99.99% | 99.71% | 100% | 0 | 188 |
+| `mixed` | 100 | 15 min | 50 ms | 99.87% | 99.47% | 99.98% | 0 | 192 |
+| `mixed` | 100 | 15 min | **150 ms** | **96.18%** | **99.05%** | 99.98% | 0 | 197 |
+| `mixed` | 100 | 15 min | 300 ms | 94.61% | 97.66% | 99.57% | 0 | 206 |
 | `raid`, parties of 7 and 8 | 100 | 2 min | 0 ms | 100% | 100% | 100% | 0 | 17 |
 | `raid`, parties of 7 and 8 | 100 | 2 min | **150 ms** | **96.88%** | **99.29%** | 99.90% | 0 | 24 |
 
-- The four `pairs` rows are one unbroken 60-minute run with 655 settlements.
-- `mixed` ran for 13 minutes on the clean network with 0 errors before the machine ran out of memory. The 7-minute run is separate.
+- The four `pairs` rows are one unbroken 60-minute run with 655 settlements. The four `mixed` rows are another, with 721.
+- An earlier `mixed` run was stopped after 13 minutes, with 0 errors, because the machine ran out of memory. It is not counted.
 - No raid expedition finished within its run.
 - After each finished run the ledger, settlements, gold and event logs had no fault. The service restarted, and every open co-op run looked the same as before: 97 views after `pairs`, 58 after `mixed`, 100 after `raid`.
-- During `pairs` the service averaged at most 43% of one CPU. The slow commands are those whose packet was lost and sent again.
+- During the two long runs the service averaged at most 43% of one CPU. The slow commands are those whose packet was lost and sent again.
 
 **Drill.** With all four regions in outbreak, the Ossuary Well alone was switched off, at faster than normal play speed. Before the switch 277 of 277 Well commands ran under outbreak rules, after it 0 of 301. The other three regions kept theirs (657 of 657). All 12 account trips begun in the Well before the switch ended normally. The service was not restarted.
 
