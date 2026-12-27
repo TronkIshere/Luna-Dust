@@ -215,7 +215,8 @@ def differences(old, new, path=''):
         return [d for key in old.keys() | new.keys() for d in differences(old.get(key), new.get(key), f'{path}.{key}')]
     if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
         return [d for i, pair in enumerate(zip(old, new)) for d in differences(*pair, f'{path}[{i}]')]
-    return [] if old == new else [f'{path}: {str(old)[:80]} -> {str(new)[:80]}']
+    # The loot vote's countdown moves with the clock, not with the restart.
+    return [] if old == new or path.endswith('.loot.seconds') else [f'{path}: {str(old)[:80]} -> {str(new)[:80]}']
 
 
 def restart(jwt):
@@ -319,10 +320,11 @@ def main():
             elif event['type'] == 'stopped':
                 stop.set()
                 network(0, 0)
-            elif event['type'] == 'result':
-                result = event
-        if result is None:
+        if players.wait():
             raise RuntimeError('the players stopped early: ' + docker('logs', '--tail', '5', 'luna-load-players'))
+        raw = args.output / f'{args.scenario}-players.json'
+        docker('cp', 'luna-load-players:/result.json', str(raw))
+        result = json.loads(raw.read_text(encoding='utf-8'))
         if args.scenario == 'drill':
             threads[0].join(60)
         summary = {'scenario': args.scenario, 'quick': args.quick, 'levels': report(result, phases, changes, samples),

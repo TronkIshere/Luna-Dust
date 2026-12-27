@@ -333,6 +333,23 @@ class WorldCyclesTest {
         assertTrue(both.stirs(a,"well"));
     }
 
+    @Autowired com.zaxxer.hikari.HikariDataSource pool;
+
+    @Test
+    void regionsDuringAnOutbreakNeedOneConnection() throws Exception {
+        assertTrue(checkpoint(TEMPLE,cycles.current(TEMPLE).id(),0,80));
+        try (var one = new com.zaxxer.hikari.HikariDataSource()) {
+            one.setJdbcUrl(pool.getJdbcUrl());
+            one.setUsername(pool.getUsername());
+            one.setPassword(pool.getPassword());
+            one.setMaximumPoolSize(1);
+            one.setConnectionTimeout(1000);
+            var single = JdbcClient.create(one);
+            var regions = new WorldStatusController(single,"-",new WorldCycles(single,java.util.Set.of(TEMPLE))).regions();
+            assertEquals(true,regions.getFirst().get("effects"));
+        }
+    }
+
     @Test
     void partyMembersInARunReadTheSameRegionStateInOrder() {
         cycles.pin(WELL,List.of(a,b),"together",77L);

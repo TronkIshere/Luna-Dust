@@ -1,7 +1,8 @@
 // Simulated players for the load test (#521). Each player is an independent client that calls the service at the
 // web client's own rate (web-game/src/features/online), plays whole expeditions and sometimes drops its connection.
-// The mix, duration and network levels come from run.py. Results go to stdout as JSON lines.
+// The mix, duration and network levels come from run.py. Progress goes to stdout as JSON lines, the result to /result.json.
 // Usage: node players.mjs <base-url> '<config json>'
+import { writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const [BASE, RAW] = process.argv.slice(2);
@@ -559,8 +560,9 @@ phase = 'done';
 stopping = true;
 say('stopped', {});
 await Promise.race([Promise.all(lives), sleep(20000)]);
-say('result', { trips, open: everyone.filter((o) => o.trail || o.reply).map((o) => ({ ...o.trip_, rooms: o.trail ? [...o.trail.visited].join(' ') : o.reply.view.room_id,
+// A file, not stdout: a long line was cut when the process ended.
+writeFileSync('/result.json', JSON.stringify({ trips, open: everyone.filter((o) => o.trail || o.reply).map((o) => ({ ...o.trip_, rooms: o.trail ? [...o.trail.visited].join(' ') : o.reply.view.room_id,
   now: o.latest ? [...o.latest.values()].map((l) => l.view.room_id ?? l.view.type) : o.reply.view.type })), seen,
   histograms: Object.fromEntries([...histograms].map(([key, row]) => [key, Object.fromEntries([...row.entries()].filter(([, n]) => n))])),
-  counters: Object.fromEntries(counters), errors: Object.fromEntries(errors) });
+  counters: Object.fromEntries(counters), errors: Object.fromEntries(errors) }));
 process.exit(0);
