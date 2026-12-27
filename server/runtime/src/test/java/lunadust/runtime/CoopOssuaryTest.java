@@ -40,6 +40,7 @@ final class CoopOssuaryTest {
     }
 
     static void verify(Path root) throws Exception {
+        verifyShortLines();
         verifyWell(root);
         new CoopOssuaryTest(root, "easy").complete();
         new CoopOssuaryTest(root, "hell").shifts();
@@ -48,6 +49,27 @@ final class CoopOssuaryTest {
         new CoopOssuaryTest(root, "easy", TidewardenDungeon.BOSS).tidewarden();
         new CoopOssuaryTest(root, "hell", OssuaryDungeon.BOSS, true).proceduralHell();
         new CoopOssuaryTest(root, "easy", OssuaryDungeon.BOSS, true).mining();
+    }
+
+    /** #521: an owner with one hero left must not lock the line, or the party could never open its boss fight. */
+    private static void verifyShortLines() {
+        for (var heroes : List.of(List.of(1, 4), List.of(4, 1), List.of(1, 1), List.of(2, 2), List.of(1, 1, 1))) {
+            var owners = java.util.stream.LongStream.rangeClosed(1, heroes.size()).boxed().toList();
+            var line = new CoopDeployment(owners, Map.of(), 0);
+            for (int i = 0; i < heroes.size(); i++) line.offer(owners.get(i), FOUR.subList(0, heroes.get(i)));
+            for (long owner : owners) line.confirm(owner);
+            int places = heroes.size() == 3 ? 3 : heroes.stream().mapToInt(count -> Math.min(2, count)).sum();
+            check(line.actors().stream().map(CoopPartyRules.Actor::rank).toList()
+                    .equals(java.util.stream.IntStream.rangeClosed(1, places).boxed().toList()), heroes + " " + line.actors());
+        }
+        var spare = new CoopDeployment(List.of(1L, 2L, 3L), Map.of(), 0);
+        for (long owner = 1; owner <= 3; owner++) spare.offer(owner, FOUR.subList(0, owner == 2 ? 4 : 1));
+        try {
+            spare.confirm(1);
+            throw new AssertionError("The fourth place was left empty with a hero to spare");
+        } catch (HostedCoopExpedition.Refused refused) {
+            check("formation_incomplete".equals(refused.getMessage()), refused);
+        }
     }
 
     private CoopOssuaryTest(Path root, int seed, String difficulty) throws Exception {

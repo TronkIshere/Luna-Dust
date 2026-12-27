@@ -42,4 +42,20 @@ class WorldStateController {
         world.activate(region, request.get("modifier"), Long.parseLong(token.getSubject()));
         return world.view();
     }
+
+    /** {@code {"stopped": true | false}} for one dungeon route, such as canto1:root_mother. */
+    @PostMapping("/admin/world/events/{route}")
+    Map<String, Object> events(@AuthenticationPrincipal Jwt token, @PathVariable String route, @RequestBody String body) {
+        Object parsed;
+        try {
+            parsed = ContentJson.read(body);
+        } catch (RuntimeException e) {
+            parsed = null;
+        }
+        if (!(parsed instanceof Map<?, ?> request) || request.size() != 1 || !(request.get("stopped") instanceof Boolean stopped)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The body must be {stopped}.");
+        }
+        world.stopEvents(route, stopped, Long.parseLong(token.getSubject()));
+        return world.view();
+    }
 }

@@ -63,7 +63,8 @@ final class CoopDeployment {
     private int slots(long owner) {
         return switch (participants.size()) {
             case 1 -> candidates.get(owner).size();
-            case 2 -> 2;
+            // #521: at the start of a fight one hero left is enough, or the party could never open its boss fight.
+            case 2 -> battle == 0 ? Math.min(2, candidates.get(owner).size()) : 2;
             case 3 -> owner == extra ? 2 : 1;
             default -> 1;
         };
@@ -89,7 +90,8 @@ final class CoopDeployment {
     }
 
     private boolean valid() {
-        return (participants.size() != 3 || extra != 0) && participants.stream()
+        return (participants.size() != 3 || extra != 0 || battle == 0 && participants.stream().allMatch(id -> candidates.get(id).size() < 2))
+                && participants.stream()
                 .allMatch(id -> !picked.get(id).isEmpty() && picked.get(id).size() == slots(id));
     }
 
@@ -104,7 +106,7 @@ final class CoopDeployment {
 
     private List<Integer> ranks(long owner) {
         int index = participants.indexOf(owner);
-        int first = participants.size() == 2 ? index * 2 + 1 : index + 1;
+        int first = participants.size() == 2 && index == 1 ? slots(participants.getFirst()) + 1 : index + 1;
         if (participants.size() == 3 && owner == extra) return List.of(first, 4);
         return java.util.stream.IntStream.range(first, first + slots(owner)).boxed().toList();
     }

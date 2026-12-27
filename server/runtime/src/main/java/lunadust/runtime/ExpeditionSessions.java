@@ -1179,7 +1179,7 @@ final class ExpeditionSessions {
             expedition.put("chart_links", chartRooms.stream().flatMap(cell -> cell.exits().values().stream()
                     .filter(ids::contains).map(target -> cell.id().compareTo(target) < 0
                             ? List.of(cell.id(), target) : List.of(target, cell.id())))
-                    .distinct().toList());
+                    .distinct().sorted(Comparator.comparing(link -> String.join(" ", link))).toList()); // Map.of order differs per JVM
         }
         if (run.procedural() && ProceduralDungeon.generated(room)) {
             expedition.put("room_plan", run.roomPlan(room, exits.keySet()));

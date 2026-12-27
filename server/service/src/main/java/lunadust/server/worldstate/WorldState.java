@@ -72,10 +72,23 @@ public class WorldState {
         });
     }
 
-    /** Every region's modifier in force (null = the pack's file). */
+    /** #521: switches one dungeon's outbreaks off or on without a restart, audited in the same transaction. */
+    public void stopEvents(String route, boolean stopped, long actor) {
+        if (!WorldCycles.ROUTES.contains(route)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "region_not_found", "This region has no events.");
+        }
+        tx.executeWithoutResult(status -> {
+            jdbc.sql(stopped ? "INSERT INTO world_event_stops (route) VALUES (?) ON CONFLICT DO NOTHING"
+                    : "DELETE FROM world_event_stops WHERE route = ?").param(route).update();
+            audit.record(actor, stopped ? "world.events_stopped" : "world.events_resumed", "route:" + route);
+        });
+    }
+
+    /** Every region's modifier in force (null = the pack's file), and the dungeons whose events are off. */
     public Map<String, Object> view() {
         var regions = new java.util.TreeMap<String, Object>();
         REGIONS.forEach(region -> regions.put(region, java.util.Collections.singletonMap("modifier", activeModifier(region))));
-        return Map.of("regions", regions);
+        return Map.of("regions", regions, "stopped_events",
+                jdbc.sql("SELECT route FROM world_event_stops ORDER BY route").query(String.class).list());
     }
 }

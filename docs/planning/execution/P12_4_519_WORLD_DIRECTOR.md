@@ -21,7 +21,7 @@ The owner will recheck the simulation later. Keep sparse outcomes and the 8-play
 
 ## Trial effects during a run
 
-`luna.director.effects` lists the dungeons that react, by route and separated by commas, for example `canto1:root_mother,canto1:tidewarden`. The default is none, so each dungeon can be switched off alone. An unknown route stops the service at startup. In a listed dungeon, an outbreak has these effects on solo and co-op runs:
+`luna.director.effects` lists the dungeons that react, by route and separated by commas, for example `canto1:root_mother,canto1:tidewarden`. The default is none. While the service runs, `POST /admin/world/events/{route}` switches one dungeon off or on without a restart ([#521](https://github.com/TronkIshere/Luna-Dust/issues/521)). An unknown route stops the service at startup. In a listed dungeon, an outbreak has these effects on solo and co-op runs:
 
 - Each move costs 1 more light.
 - On Medium, Hard and Hell, a room that nobody in the party has entered has a 15% chance of a patrol. Easy has no extra patrol. Rooms with an encounter, the camps, the objective and the exit are excluded. The opening is normal, not a surprise.

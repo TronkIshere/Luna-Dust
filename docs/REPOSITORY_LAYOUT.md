@@ -11,7 +11,7 @@ This page defines where code, content and assets belong and how to name them. `p
 | `content/` | Data the rules load: `core/` base data, `cantos/canto_NN/` Canto packs, `schemas/`, `manifest.json` |
 | `contracts/` | Wire and API contracts shared by more than one component |
 | `art/` | Art sources and provenance: `src/` pxl sources, `ref/` reference images, `pixellab/` generation records, `assets.json`, `palette.json` |
-| `tools/` | Developer tools that produce or check files: `art/`, `audio/`, `fonts/`, `sim/`, `integrations/` |
+| `tools/` | Developer tools that produce or check files: `art/`, `audio/`, `fonts/`, `sim/`, `load/`, `integrations/` |
 | `scripts/` | Automation: `ci/` validators and their tests, `planning/`, `canon/`, `env-check/` |
 | `docs/` | Design, planning and evidence documents |
 | `landing-page/` | Static landing site |

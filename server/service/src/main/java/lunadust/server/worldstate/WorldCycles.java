@@ -128,14 +128,23 @@ public class WorldCycles {
     }
 
     /** Whether an outbreak changes the rules of runs on this route. luna.director.effects lists the routes; none by default. */
-    boolean reacts(String route) { return effects.contains(route); }
+    boolean reacts(String route) { return effects.contains(route) && !stopped(route); }
+
+    /**
+     * #521: an admin switched this region's events off. Its runs go back to the base rules from their next command and no
+     * outbreak starts there. A running outbreak keeps its window, so its hunt and bonus are still paid.
+     */
+    boolean stopped(String route) {
+        return db.sql("SELECT EXISTS (SELECT 1 FROM world_event_stops WHERE route=?)").param(route).query(Boolean.class).single();
+    }
 
     /** Whether an outbreak changes the rules of this run's next command. */
     public boolean stirs(long account, String session) {
         return !effects.isEmpty() && db.sql("""
                 SELECT EXISTS (SELECT 1 FROM world_departures d JOIN world_cycles w ON w.route=d.route
                 WHERE d.account_id=? AND d.expedition_id=? AND d.route=ANY(string_to_array(?,',')) AND w.closed_at IS NULL
-                  AND w.outbreak_at IS NOT NULL AND w.deadline > clock_timestamp())
+                  AND w.outbreak_at IS NOT NULL AND w.deadline > clock_timestamp()
+                  AND NOT EXISTS (SELECT 1 FROM world_event_stops s WHERE s.route=d.route))
                 """).params(account,session,String.join(",",effects)).query(Boolean.class).single();
     }
 
