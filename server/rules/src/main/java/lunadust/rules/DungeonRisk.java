@@ -6,10 +6,10 @@ public final class DungeonRisk {
 
     public static int target(String tier) {
         return switch (tier) {
-            case "easy" -> 15;
-            case "medium" -> 40;
-            case "hard" -> 65;
-            case "hell" -> 80;
+            case "easy" -> 10;
+            case "medium" -> 20;
+            case "hard" -> 45;
+            case "hell" -> 65;
             default -> throw new IllegalArgumentException("Unknown dungeon difficulty: " + tier);
         };
     }

@@ -16,6 +16,10 @@ spring:
 server:
   port: ${PORT:8080}
   shutdown: graceful
+  compression:
+    enabled: true  # an expedition view is about 8 KB: fewer packets, so fewer lost ones on a weak connection (#521)
+    mime-types: application/json,application/problem+json
+    min-response-size: 1KB
 management:
   endpoints:
     web:

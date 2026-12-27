@@ -47,7 +47,7 @@ class WorldStatusController {
     }
 
     List<Map<String,Object>> regions() {
-        return db.sql("""
+        List<Map<String,Object>> regions = db.sql("""
                 SELECT w.route, w.id AS cycle, w.revision, w.stage, w.deadline,
                     CASE WHEN w.recovery_until > now() THEN w.recovery END AS recovery,
                     count(*) FILTER (WHERE i.kind='vein') AS veins,
@@ -64,11 +64,13 @@ class WorldStatusController {
                     var deadline = r.getObject("deadline", OffsetDateTime.class);
                     row.put("deadline", deadline == null ? null : deadline.toInstant().toString());
                     row.put("recovery", r.getString("recovery"));
-                    // Whether the outbreak changes the rules of a run there, so the client can say so.
-                    row.put("effects", deadline != null && cycles.reacts((String) row.get("route")));
                     row.put("veins", r.getInt("veins"));
                     row.put("victories", r.getInt("victories"));
                     return (Map<String,Object>) row;
                 }).list();
+        // Whether the outbreak changes the rules of a run there, so the client can say so.
+        // Asked after the rows are read: a query inside the mapper holds two connections and can empty the pool.
+        regions.forEach(row -> row.put("effects", row.get("deadline") != null && cycles.reacts((String) row.get("route"))));
+        return regions;
     }
 }

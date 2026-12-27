@@ -313,6 +313,44 @@ class WorldCyclesTest {
     }
 
     @Test
+    void stoppedEventsReturnOneRegionToItsBaseRulesAndKeepWhatItOwes() throws Exception {
+        var both = new WorldCycles(db,java.util.Set.of(WELL,TEMPLE));
+        cycles.pin(WELL,List.of(a),"well",null);
+        cycles.pin(TEMPLE,List.of(b),"temple",null);
+        assertTrue(checkpoint(WELL,cycles.current(WELL).id(),0,80));
+        assertTrue(both.stirs(a,"well"));
+        try {
+            db.sql("INSERT INTO world_event_stops(route) VALUES (?)").param(WELL).update();
+            assertFalse(both.stirs(a,"well"));
+            assertFalse(both.reacts(WELL));
+            assertTrue(both.reacts(TEMPLE));
+            assertEquals(WELL,cycles.outbreak().orElseThrow().route()); // The hunt paper stays open.
+            var now = db.sql("SELECT clock_timestamp()").query(java.time.OffsetDateTime.class).single().toInstant();
+            assertEquals(25,cycles.bonus(a,"well",now));
+        } finally {
+            db.sql("DELETE FROM world_event_stops").update();
+        }
+        assertTrue(both.stirs(a,"well"));
+    }
+
+    @Autowired com.zaxxer.hikari.HikariDataSource pool;
+
+    @Test
+    void regionsDuringAnOutbreakNeedOneConnection() throws Exception {
+        assertTrue(checkpoint(TEMPLE,cycles.current(TEMPLE).id(),0,80));
+        try (var one = new com.zaxxer.hikari.HikariDataSource()) {
+            one.setJdbcUrl(pool.getJdbcUrl());
+            one.setUsername(pool.getUsername());
+            one.setPassword(pool.getPassword());
+            one.setMaximumPoolSize(1);
+            one.setConnectionTimeout(1000);
+            var single = JdbcClient.create(one);
+            var regions = new WorldStatusController(single,"-",new WorldCycles(single,java.util.Set.of(TEMPLE))).regions();
+            assertEquals(true,regions.getFirst().get("effects"));
+        }
+    }
+
+    @Test
     void partyMembersInARunReadTheSameRegionStateInOrder() {
         cycles.pin(WELL,List.of(a,b),"together",77L);
         cycles.current(TEMPLE);
@@ -388,6 +426,22 @@ class WorldCyclesTest {
         assertEquals(2,director.advance(NOON.minusHours(2)));
         assertTrue(cycles.current(last).outbreak());
         assertEquals(1,db.sql("SELECT count(*) FROM world_cycles WHERE outbreak_at IS NOT NULL").query(Integer.class).single());
+    }
+
+    @Test
+    void aStoppedRegionIsPassedOverForTheNextOneInLine() {
+        history(30,1);
+        for (String route : WorldCycles.ROUTES) cycles.current(route);
+        db.sql("UPDATE world_cycles SET pressure=85,ready_since=?").param(NOON.minusHours(4)).update();
+        db.sql("UPDATE world_cycles SET ready_since=? WHERE route=?").params(NOON.minusHours(6),WELL).update();
+        db.sql("INSERT INTO world_event_stops(route) VALUES (?)").param(WELL).update();
+        try {
+            director.advance(NOON.minusHours(2));
+            assertFalse(cycles.current(WELL).outbreak());
+            assertEquals(1,db.sql("SELECT count(*) FROM world_cycles WHERE outbreak_at IS NOT NULL").query(Integer.class).single());
+        } finally {
+            db.sql("DELETE FROM world_event_stops").update();
+        }
     }
 
     @Test

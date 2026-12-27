@@ -194,7 +194,7 @@ class QuestBoardApiTest {
         assertTrue(get(api,stranger,POSTS+"/"+route).body().contains("minimum_ready_characters"));
         var paperBody = get(api,stranger,POSTS+"/"+route).body();
         assertTrue(paperBody.contains("death_risk_target"));
-        assertTrue(paperBody.contains("Easy 15% / Medium 40% / Hard 65% / Hell 80%"));
+        assertTrue(paperBody.contains("Easy 10% / Medium 20% / Hard 45% / Hell 65%"));
         assertTrue(paperBody.contains("full_extraction"));
         check(403, manage(api, stranger, route, "withdraw", REASON));
 

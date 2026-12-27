@@ -111,7 +111,7 @@ public class WorldDirector {
         var zone = ZoneId.of(gate.required("zone").asString());
         var stats = activity(r.route,end,zone,gate.required("presence").asDouble());
         double hour = end.atZoneSameInstant(zone).toLocalTime().toSecondOfDay()/3600.0;
-        boolean allowed = stats.population>=gate.required("minimum").asInt()
+        boolean allowed = !cycles.stopped(r.route) && stats.population>=gate.required("minimum").asInt()
                 && (stats.population<gate.required("crowd").asInt() ? stats.present
                 : hour>=gate.required("from").asDouble() && hour<=gate.required("to").asDouble());
         double scale = Math.max(1,stats.departures/cfg.required("popBase").asDouble());
