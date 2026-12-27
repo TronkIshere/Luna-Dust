@@ -319,6 +319,7 @@ class Crew {
     this.commits = new Map();
     this.latest = new Map();
     this.began = Date.now();
+    this.apart = undefined;
     this.moved = undefined; // the last time any command of this party was accepted
     for (let i = 0; i < this.players.length; i++) {
       const player = this.players[i];
@@ -422,8 +423,11 @@ class Crew {
     if (now.view.type === 'combat') return now.turn_owner === player.id ? strike(now.view) : undefined;
     const alive = this.players.filter((p) => this.latest.get(p)?.view.type !== 'complete');
     const rooms = alive.map((p) => this.latest.get(p)?.view.room_id);
-    const crewHere = rooms.every((room) => room === now.view.room_id)
+    const together = rooms.every((room) => room === now.view.room_id)
       && alive.every((p) => this.latest.get(p)?.view.type !== 'combat');
+    // Nobody waits for ever for a companion who took another way: the party meets again further on.
+    this.apart = together ? undefined : this.apart ?? Date.now();
+    const crewHere = together || Date.now() - this.apart > QUICK * 15000;
     return choose(now.view, this.trail, { lead: alive[0] === player, crewHere, leadRoom: this.latest.get(alive[0])?.view.room_id,
       spent: Date.now() - this.began > QUICK * 12 * 60000 });
   }
