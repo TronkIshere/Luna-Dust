@@ -66,6 +66,9 @@ describe('cues', () => {
   it('writes journal lines and intents', () => {
     expect(eventText(events[2] as WireEvent)).toContain('6 damage');
     expect(eventText({ type: 'turn_started', actor_id: 'knight_1' })).toBe('');
+    const warden = 'foe_canto1:tidewarden';
+    expect(eventText({ type: 'unit_died', unit_id: warden, source: 'stilled' })).toContain('Stilled, not slain');
+    expect(eventText({ type: 'unit_died', unit_id: warden })).toContain('has fallen');
     expect(intentText({ enemy_id: 'foe_watchman', intent_type: 'attack', target_id: 'dustreader_4' })).toBe(
       '⚔ Watchman: Attack → Dustreader',
     );

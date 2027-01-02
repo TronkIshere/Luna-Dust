@@ -1,6 +1,6 @@
 {
  "format": "luna-narrative-v1",
- "note": "Boss stage text: intro, return (the intro for a player who cleared this boss before, #519), the phase-change tell, phase 2, and the end. Bosses do not speak; this is narration shown in the combat log.",
+ "note": "Boss stage text: intro, return (the intro for a player who cleared this boss before, #519), return_stilled (the same for a player who stilled it), the phase-change tell, phase 2, and the end. Bosses do not speak; this is narration shown in the combat log.",
  "boss_lines": [
   {
    "id": "canto1:boss_root_mother",
@@ -53,6 +53,7 @@
    "lines": {
     "intro": "canto1:boss.tidewarden.intro",
     "return": "canto1:boss.tidewarden.return",
+    "return_stilled": "canto1:boss.tidewarden.return_stilled",
     "tell": "canto1:boss.tidewarden.tell",
     "phase2": "canto1:boss.tidewarden.phase2",
     "calm": "canto1:boss.tidewarden.calm",

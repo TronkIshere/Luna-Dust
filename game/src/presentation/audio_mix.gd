@@ -210,8 +210,8 @@ func observe_event(event: Dictionary) -> void:
 		play(EVENT_CUES[kind])
 	match kind:
 		"unit_died":
-			var cue := "enemies/maddened-merfolk-retreat.wav" if event.get("source") == "fled" else "combat/c15-death-fall.wav"
-			play(cue)
+			play({"fled": "enemies/maddened-merfolk-retreat.wav", "stilled": "special/s14-heart-stilled.wav"}
+					.get(event.get("source"), "combat/c15-death-fall.wav"))
 		"turn_started":
 			play("ui/u17-turn-start.wav", -22.0)
 		"trap_resolved":

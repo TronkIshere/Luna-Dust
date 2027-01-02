@@ -236,7 +236,7 @@ class WorldCyclesTest {
         refused(paper,a); // Still under way.
         contracts.resolve(a,"lost","desperate_retreat",List.of());
         bind(paper,a,"won");
-        var hero = new lunadust.runtime.CharacterJourney("knight_1","knight",1,TEMPLE,"easy",List.of(),List.of(),1,TEMPLE,0,0,0);
+        var hero = new lunadust.runtime.CharacterJourney("knight_1","knight",1,TEMPLE,"easy",List.of(),List.of(),1,TEMPLE,false,0,0,0);
         cycles.pin(TEMPLE,List.of(a),"won",null);
         assertEquals(50,contracts.resolve(a,"won","full_extraction",List.of(hero)));
         refused(paper,a);
@@ -267,7 +267,7 @@ class WorldCyclesTest {
 
     @Test
     void aBossWinWithoutAPaperCountsOncePerPartyDuringAnOutbreak() {
-        var hero = new lunadust.runtime.CharacterJourney("knight_1","knight",1,WELL,"easy",List.of(),List.of(),1,WELL,0,0,0);
+        var hero = new lunadust.runtime.CharacterJourney("knight_1","knight",1,WELL,"easy",List.of(),List.of(),1,WELL,false,0,0,0);
         cycles.pin(WELL,List.of(a,b),"early",91L); // Left before the outbreak, so without its paper.
         long id = cycles.current(WELL).id();
         assertEquals(0,contracts.resolve(a,"early","full_extraction",List.of(hero)));

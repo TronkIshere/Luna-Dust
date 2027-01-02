@@ -54,6 +54,8 @@ export function eventText(event: WireEvent): string {
     case 'round_started':
       return t('ui.cue.round_begins', num(e['round']));
     case 'action_resolved': {
+      // #519: one more Calm round ends the fight, so the log says that the heart has opened.
+      if (e['skill_id'] === 'canto1:tidewarden_quiet_heart') return t('canto1:boss.tidewarden.calm');
       const delta = num(e['hp_delta']);
       let result = display(str(e['result']));
       if (delta !== 0)
@@ -72,7 +74,7 @@ export function eventText(event: WireEvent): string {
     case 'last_breath_ended':
       return t(`ui.cue.${event.type}`, unit);
     case 'unit_died':
-      return t('ui.cue.fallen', unit);
+      return e['source'] === 'stilled' ? t('canto1:boss.tidewarden.stilled') : t('ui.cue.fallen', unit);
     case 'status_applied': {
       const status = e['status'] as { status_id?: unknown } | string | undefined;
       return t('ui.cue.status_gained', unit, statusName(typeof status === 'string' ? status : str(status?.status_id)));

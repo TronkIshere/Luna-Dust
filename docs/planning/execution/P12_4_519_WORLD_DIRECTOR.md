@@ -74,7 +74,21 @@ Easy has no patrols, so its differences are noise or the extra light cost. To re
 
 ## Boss returns
 
-An online player who cleared a boss in the story gets its return line instead of the intro, once per device. The IDs are `canto1:boss.<boss>.return` in both Canto I string tables. A missing line falls back to the intro. The four lines were drafted by Claude and approved for the game by @mingbugsman on 2026-12-25. The narrative team may replace them. Each one answers the line shown at the earlier defeat. The Tidewarden line is for a player who destroyed it.
+An online player who cleared a boss in the story gets its return line instead of the intro, once per device. The IDs are `canto1:boss.<boss>.return` in both Canto I string tables. A missing line falls back to the intro. The four lines were drafted by Claude and approved for the game by @mingbugsman on 2026-12-25. The narrative team may replace them. Each one answers the line shown at the earlier defeat. The Tidewarden has two: one for a player who destroyed it, one (`return_stilled`) for a player who stilled it. The second was drafted by Claude and approved by @mingbugsman on 2027-01-02. The first story clear decides which, and a later run does not change it. A party with both endings fights the same battle.
+
+## The stilled Tidewarden
+
+[CANTO_I_PLAN](../../canon/CANTO_I_PLAN.md) §6, from layout 15 on. Older runs keep the ending they had: 768 runs on layouts 13 and 14 gave identical results before and after the change.
+
+- In its last phase, below 30% HP, the heart opens when every hero is Calm (Stress under 25). It uses Quiet Heart, does not attack, and the next hit deals 30% more. If every hero is still Calm on its next turn, the fight ends. Two Calm rounds must follow each other. An attack it had already announced still lands in the first one.
+- In a raid with two fronts, both fronts must have been Calm for two rounds.
+- The reward, the story credit and the outbreak bonus are those of a kill. The event is the existing `unit_died` with the source `stilled`, so the wire schema did not change.
+- The Canto I journal and the character memories say which ending it was (Flyway V47). Solo runs appear in the memories only, because only shared runs advance the online story.
+- Both clients show `canto1:boss.tidewarden.stilled` and play the delivered sound S14. The web client also announces the open heart in the combat log. Godot already shows the Calm count.
+
+The simulator does not aim for it. Of 200 solo runs per tier it stilled 22 on Easy, 54 on Medium, 40 on Hard and 25 on Hell. The share of runs with a death changed by at most 0.5 points, so nothing was tuned again.
+
+Not done: the story flag `FLAG_TIDEWARDEN_STILLED` is still not set by any client. No scene reads it.
 
 ## Acceptance checks
 
@@ -88,7 +102,8 @@ Limit: the simulated players in the last check buy no supplies and open no chest
 
 ## Still open
 
-- The stilled Tidewarden. [CANTO_I_PLAN](../../canon/CANTO_I_PLAN.md) §6 defines it: a Calm heart for two rounds in a row ends the fight as "stilled", with the same reward as a kill, and the Chronicle records which. The line `canto1:boss.tidewarden.stilled` and the flag `FLAG_TIDEWARDEN_STILLED` exist, but the rules never end the fight that way: in the last phase two calm rounds only trigger Quiet Heart. When it is built, players who stilled it need a second return line.
+- The two approved animations below are not in the game.
+- The clock and the run effects stay off in release until [#531](https://github.com/TronkIshere/Luna-Dust/issues/531) is done.
 
 ## Approved offline animation references
 

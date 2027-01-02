@@ -1246,7 +1246,8 @@ func _apply_cue(event: Dictionary) -> void:
 		"last_breath":
 			_cue(tr("ui.cue.last_breath") % _name(event["unit_id"]), 3)
 		"unit_died":
-			_cue(tr("ui.cue.fallen") % _name(event["unit_id"]), 4)
+			_cue(tr("canto1:boss.tidewarden.stilled") if event.get("source") == "stilled" else
+					tr("ui.cue.fallen") % _name(event["unit_id"]), 4)
 		"status_applied":
 			_cue(tr("ui.cue.status_gained") % [_name(event["unit_id"]), _status_name(event["status"]["status_id"])], 2)
 		"status_tick":

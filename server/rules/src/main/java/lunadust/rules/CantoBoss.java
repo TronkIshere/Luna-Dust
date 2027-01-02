@@ -75,7 +75,7 @@ final class CantoBoss {
         }
     }
 
-    static String rotation(Kind kind, int phase, int step, int highestStress, Turn turn) {
+    static String rotation(Kind kind, int phase, int step, int highestStress, Turn turn, boolean stilling) {
         if (turn.pending != null) return turn.pending.skill();
         if (turn.recovering) return "";
         return switch (kind) {
@@ -101,7 +101,9 @@ final class CantoBoss {
                             ? "undertow" : skill;
                 }
                 case 1 -> pick(step, "current", "shell_wave", "current", highestStress >= 75 ? "mute" : "current");
-                default -> turn.quiet >= 2 && turn.ordinary - turn.lastQuiet > 3 ? "quiet_heart"
+                // The first Calm round opens the heart. The second one in a row ends the fight (RankedBattle.still).
+                default -> stilling ? highestStress < 25 ? "quiet_heart" : pick(step, "judgment", "anchor")
+                        : turn.quiet >= 2 && turn.ordinary - turn.lastQuiet > 3 ? "quiet_heart"
                         : pick(step, "judgment", "anchor");
             };
         };

@@ -35,6 +35,8 @@ final class CoopBossRaid {
     private String bound = "";
     private int releases;
     private int transitions;
+    private boolean calmA;
+    private boolean calmB;
 
     CoopBossRaid(long a, long b, RankedBattle engine, State initial) {
         this.a = a;
@@ -63,7 +65,7 @@ final class CoopBossRaid {
     private String target() { return "raid:" + objective() + ":" + phase; }
 
     RankedBattle.RaidTurn turn(long fight) {
-        return new RankedBattle.RaidTurn(fight == b ? target() : "", auxiliaryHp, fight == a ? bound : "");
+        return new RankedBattle.RaidTurn(fight == b ? target() : "", auxiliaryHp, fight == a ? bound : "", fight == a ? calmB : calmA);
     }
 
     Map<String,Object> view(long fight) {
@@ -75,6 +77,8 @@ final class CoopBossRaid {
     /** Apply an accepted command once. Never subtract a hit from both the body and its secondary target. */
     Fighter accept(long fight, RankedBattle engine, State result, State main, RankedBattle.Action action) {
         var body = result.fighter(bossId);
+        if (fight == a) calmA = engine.calm(result, bossId);
+        else calmB = engine.calm(result, bossId);
         if (turn(fight).cuts(action) && --auxiliaryHp == 0 && !bound.isEmpty()) {
             releases++;
             bound = "";

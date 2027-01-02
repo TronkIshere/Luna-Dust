@@ -142,6 +142,8 @@ func _name_of(id: String) -> String:
 func _memory(kind: String, entry: Dictionary) -> void:
 	var titles := {"boss": words("First boss slain", "Lần đầu hạ thủ lĩnh"), "rescue": words("A life saved", "Cứu đồng đội"),
 		"escape": words("A breath returned", "Thoát chết"), "memorial": words("Last resting place", "Nơi nằm lại")}
+	if entry.get("stilled", false):
+		titles["boss"] = words("First boss stilled", "Lần đầu xoa dịu thủ lĩnh")
 	_line(_rows, titles[kind] + "    " + entry["at"].left(10), true)
 	var facts := PackedStringArray()
 	for key in ["route", "place", "cause"]:

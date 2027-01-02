@@ -79,6 +79,9 @@ func _text(event: Dictionary) -> String:
 		"last_breath", "last_breath_ended", "unit_died":
 			key = "ui.cue." + ("fallen" if type == "unit_died" else type)
 			args = [unit]
+			if event.get("source") == "stilled":
+				key = "canto1:boss.tidewarden.stilled"
+				args = []
 		"status_applied", "status_tick", "status_expired":
 			var status: String = event["status"]["status_id"] if type == "status_applied" else event["status_id"]
 			var title := STYLE.status_name(status)
