@@ -65,7 +65,7 @@ Co-op study, 300 runs per cell, direct route, the same crew levels. The party mo
 | Tidewarden’s Grotto | 2 | 0.0% → 0.3% | 0.0% → 0.0% | 0.0% → 0.0% | 0.0% → 0.0% |
 | Tidewarden’s Grotto | 4 | 1.0% → 1.0% | 0.0% → 1.0% | 0.7% → 0.7% | 0.3% → 1.3% |
 
-Easy has no patrols, so its differences are noise or the extra light cost. To repeat: `CoopOssuaryTest <root> outbreak 300`. Parties of five to eight and players who split up were not measured.
+Easy has no patrols, so its differences are noise or the extra light cost. To repeat: `CoopOssuaryTest <root> outbreak 300`. The risk of parties of five to eight and of players who split up was not measured.
 
 ## Outbreak bonus and presentation
 
@@ -75,6 +75,16 @@ Easy has no patrols, so its differences are noise or the extra light cost. To re
 ## Boss returns
 
 An online player who cleared a boss in the story gets its return line instead of the intro, once per device. The IDs are `canto1:boss.<boss>.return` in both Canto I string tables. A missing line falls back to the intro. The four lines were drafted by Claude and approved for the game by @mingbugsman on 2026-12-25. The narrative team may replace them. Each one answers the line shown at the earlier defeat. The Tidewarden line is for a player who destroyed it.
+
+## Acceptance checks
+
+These run with the runtime tests (`CoopOssuaryTest`). They also cover the last criterion of [#513](https://github.com/TronkIshere/Luna-Dust/issues/513).
+
+- **A change during play.** One player fights, one mines and one walks when the region breaks out. The turn already shown, the vein and the light stay as they were. Ordinary foes get their speed once, also when the outbreak ends and returns in the same fight. The vein still pays 2 Dust after eight strikes. Each reconnect shows the same state.
+- **A change during a boss fight.** The region changes throughout every raid test. Shared HP, phases, the single prize, story progress and gold stay correct.
+- **Players who part.** Two players take different ways through all four dungeons on all four tiers while outbreaks start and end. Easy, Medium and Hard never change their doors. Hell does, and every group always had a door or an extraction. The Dust budget does not change. Each player leaves alone, and a replay gives the same receipts.
+
+Limit: the simulated players in the last check buy no supplies and open no chests. On Hell most of them died, some of hunger. This shows that nobody gets stuck, not that splitting up on Hell is fair.
 
 ## Still open
 

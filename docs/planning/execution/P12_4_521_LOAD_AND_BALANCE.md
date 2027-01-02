@@ -78,3 +78,5 @@ Limits:
 ## Validation
 
 All 13 steps of `validate_local.py` passed on commit `5f87751d`, run in two parts because of the memory limit. Hosted CI was not used.
+
+On 2027-01-02 the nine default scenarios of `web-game/tools/e2e-online.mjs` passed against a local service with the same server code: two browsers, reconnects, a lost reply, two fights at once, trade, town services and friends.
