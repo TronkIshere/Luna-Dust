@@ -111,5 +111,6 @@
   "web.social.where_map": "đang khám phá",
   "web.social.where_offline": "vắng mặt",
   "web.social.refused": "Chưa thực hiện được (%s).",
-  "web.social.nearby": "Người chơi gần đây"
+  "web.social.nearby": "Người chơi gần đây",
+  "web.social.no_friends": "Chưa có bạn bè. Hãy tìm người chơi theo tên để gửi lời mời."
 }

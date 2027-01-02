@@ -111,5 +111,6 @@
   "web.social.where_map": "exploring",
   "web.social.where_offline": "away",
   "web.social.refused": "Not done (%s).",
-  "web.social.nearby": "Players nearby"
+  "web.social.nearby": "Players nearby",
+  "web.social.no_friends": "No friends yet. Find a player by name to send a request."
 }
