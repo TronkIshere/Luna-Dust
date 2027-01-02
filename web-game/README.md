@@ -16,12 +16,56 @@ web-game/
   src/shared/           API transport, screen contract, settings, input, i18n, update check
   tools/                asset converter (+ tests), rules build and golden check, e2e, failure demonstrations
   rules/                Maven project: server/rules + server/runtime → TeaVM → rules/target/js/rules.js
+  public/world/         map tiles, cast, weather, movement and combat sheets
   public/sw.js          retires the old offline worker (#503)
   public/generated/     converter output, not committed
   dist/                 build output, not committed
 ```
 
 Sources it reads from the rest of the repository: Godot art through [`tools/assets.json`](tools/assets.json), the string tables in `game/i18n/ui.{en,vi}.json`, and the pack manifests in `content/` (for the `X-Content-Packs` header).
+
+## Co-op in the Ossuary Well
+
+Each player brings four heroes. A local fight has four ranks. A solo explorer uses their own surviving company. For two, three or four players, the line splits 2 + 2, 2 + 1 + 1 or 1 + 1 + 1 + 1. Groups of five through eight start in two squads of 3 + 2, 3 + 3, 4 + 3 or 4 + 4. Change squads in the Expedition tab.
+
+Approach a foe with squadmates in the same room to preview ranks, controllers and reserves. Pick your own heroes in front-to-back order. With three players, choose who also controls rank four. Everyone must select Ready again after any change. Stand down to keep exploring. A solo ambush starts immediately.
+
+Up to eight regular battles can run in different rooms. Each has its own 60-second turns. If the timer runs out, the hero defends or passes without spending supplies. Call for aid sends a signal to explorers in your expedition. Recall signal cancels it. Easy shows the room, Medium and Hard only show it to players already there, and Hell always hides the location.
+
+To join an ongoing regular fight, enter its room and request support. Once everyone agrees, the new line takes effect at the start of the next round. Combat continues during the decision. Cancel support before that round to keep the current line. For bosses, gather everyone at the door and confirm both lineups before fighting. Changing a hero or assigning the fourth rank resets readiness for everyone.
+
+## Boss raids
+
+Up to four players fight on a single front. Five to eight players field two lines of four heroes, each with its own turn and timer. Both fronts see the same boss HP, phase and final result. A disconnected controller falls back to the same timed defence as in regular combat.
+
+Front B can spend a turn on the secondary objective shown above the battlefield. This never deals direct damage to the boss. The objective resets each phase.
+
+| Boss               | Front B                                                                  |
+| ------------------ | ------------------------------------------------------------------------ |
+| Root-Mother        | Cut the leech roots, free the bound hero on A, then intercept the brood. |
+| Moonwatch Beast    | Strike the double to weaken the beast.                                   |
+| Tide-Eye Matriarch | Blind the side eye to expose the shell.                                  |
+| Tidewarden         | Break the anchor to soften the tide.                                     |
+
+The boss starts with 100%, 125%, 150%, 180%, 260%, 260%, 350% or 350% of its solo HP for one through eight players respectively. Both fronts draw from that pool. The roster locks at the boss door.
+
+On a crew victory, each account gets one vote on a single weapon. Need requires a surviving hero of the matching class. Greed is for anyone and only wins without a Need vote. Pass or let the 60-second timer run out to decline. The server rolls once and breaks ties using the expedition's saved draw. Extract safely to keep the item. The boss grants no Luna Dust.
+
+Run the online browser suite with `--only well-raid` on the seeded Ossuary fixture to check formation, shared objectives and concurrent turns. Use `--only well-loot` for a two-player victory and reconnect, `--only well-dust-race` for simultaneous final strikes and `--only well-split` for a lost mining reply.
+
+## Exploring Canto I
+
+Use WASD or the arrow keys to walk, hold Shift to run and press E beside a doorway, encounter or deposit. Tab opens the expedition notebook. Switch between Party, Pack and Expedition with Q and E. Selecting a new party leader hands over the lantern. I opens the pack, U uses the selected field item on the chosen recipient and O refuels the lantern. Hold R for one second on the Expedition page to retreat.
+
+M opens the paper map on Easy, Medium and Hard. Easy provides the main route. Press G to record the current room on Medium or Hard. The sketch lasts for the open expedition session. Hell has no map.
+
+In combat, hover over a skill or select it with its number key. Use the arrow keys to choose a legal target and E to confirm, or click the target directly. I opens combat items, M changes formation, J toggles the journal and Escape cancels before pausing. The skill preview and equipment come from the rules for the current turn.
+
+Press E separately for each strike. The eighth confirmed strike gives the miner two carried Luna Dust. Holding E does not repeat the command. Watch the light and be ready for an ambush. The inventory and action buttons remain available below the room.
+
+The browser reads the approved Canto I map geometry from `src/render/world.json` and the animation sheets through `src/render/roster.json`. Combat uses transparent actor frames so targets, phases and damage follow the live encounter. Dungeon layouts come from the current expedition snapshot or its authored template in `game/assets/maps`. The asset exporter copies the Dungeon FINAL textures from the Godot project. A clean checkout needs no local art archives.
+
+Run `node tools/e2e-play.mjs --only desktop-hud,lantern-mining` after building with the test service available. The HUD scenario checks the three notebook pages, keyboard targeting, cancellation and pause. The mining scenario changes leaders, walks to a seam, checks eight separate strikes, retries a depleted seam and refuels.
 
 ## Commands
 
@@ -91,7 +135,7 @@ DEPLOY-01 compares a hosted build against the [E-18 targets](../docs/research/ex
 
 ## Limitations
 
-- The local screen is a plain DOM panel: Sanctuary summary, moving, oil, avoid, extract and retreat. Combat, the camp, room interactions and the Canto story presentation come with PLAY (#445). New Game opens the same save as Continue, starting on the first Canto quest. Credits and the full settings panel come with SYSTEMS (#450). The settings screen covers language and text size. All 21 Godot keys are stored, but only those two apply so far.
+- The browser uses canvas for exploration and Phaser for combat. The inventory, character details and command controls still use the DOM.
 - The title port has no audio, and the dust particles are an approximation of Godot's `CPUParticles2D`. Exact rendering parity is PLAY (#445) work.
 - Only Chrome on Windows was run. The cross-browser cases belong to P16.
 - A reload signs the player out, because tokens are kept in memory only (CONVENTIONS.md §5).

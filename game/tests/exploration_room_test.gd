@@ -69,9 +69,81 @@ func _run() -> void:
 		if flag.begins_with("--capture="):
 			await capture(room, flag.trim_prefix("--capture="))
 	check_tidecave_layouts(room)
+	check_dungeon_courses()
 	check_ossuary(room)
 	print("Godot exploration rooms: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+
+func check_dungeon_courses() -> void:
+	var courses := preload("res://src/presentation/dungeon_courses.gd")
+	var rows := ["#############", "###......####", "#...........#", "#...........#",
+		"#...........#", "#...........#", "#.##...~~...#", "#...........#", "#############"]
+	var before := rows.duplicate()
+	var temple = courses.new(rows, {"north": [3,1]}, true)
+	check(temple.gate.has_area() and temple.gate.get_center().x == 56 and temple.gate.end.y == 16,
+		"An off-centre north entrance reserves exactly one arch on its trigger")
+	var crypt = courses.new(rows, {"west": [1,4]}, false)
+	check(not crypt.gate.has_area() and not crypt.inlay.has_area() and crypt.sample(Vector2i(0,4)) == courses.OUTSIDE,
+		"Side exits do not add a north gate or a lunar dial to an ossuary")
+	check(temple.inlay.has_area() and not temple.inlay.intersects(Rect2i(112,96,32,16))
+		and temple.shoals == [Rect2i(112,96,32,16)] and rows == before,
+		"Moonwatch inlay fits the dry floor and adjacent flooded cells share a bank")
+	check(crypt.plinths == [Vector2(48,112)] and crypt.sample(Vector2i(2,6)) == courses.FLOOR,
+		"Each isolated two-cell island carries one relic with continuous paving underneath")
+	var ring = courses.new(["#########", "#.......#", "#.#####.#", "#.#####.#",
+		"#.#####.#", "#.#####.#", "#.......#", "#########"], {}, false)
+	var filled := true
+	for y in range(2, 6):
+		for x in range(2, 7):
+			filled = filled and ring.sample(Vector2i(x,y)) == courses.ROCK
+	check(filled and ring.sample(Vector2i(4,6)) == courses.FLOOR and ring.sample(Vector2i(4,1)) == courses.BACK,
+		"An enclosed mass has no voids and only the rear perimeter carries a tall face")
+	var stairs = courses.new(["#######", "#.....#", "#.....#", "#.....#", "#######"],
+		{"west": [2,2], "east": [5,2], "south": [3,3]}, false)
+	check(stairs.landings == {"west": Vector2i(1,2), "east": Vector2i(5,2), "south": Vector2i(3,3)}
+		and stairs.sample(Vector2i(0,2)) == courses.OUTSIDE and stairs.sample(Vector2i(6,2)) == courses.OUTSIDE
+		and stairs.sample(Vector2i(3,4)) == courses.OUTSIDE and stairs.sample(Vector2i(2,4)) == courses.ROCK,
+		"Projecting landings open one gap in the rim without removing the adjoining masonry")
+	var margin := Vector2i(courses.PAD, courses.PAD)
+	check(stairs.section.get_pixelv(margin + Vector2i(3,0)).r8 == courses.BACK_HEIGHT
+		and stairs.section.get_pixelv(margin + Vector2i(2,5)).b8 == 1
+		and stairs.section.get_pixelv(margin + Vector2i(2,7)).b8 == courses.DROP_ROWS
+		and stairs.section.get_pixelv(margin + Vector2i(3,5)).b8 == 0,
+		"Raised rear wall and sunken front courses stop at the south stair opening")
+	check(stairs.sample(Vector2i(-1,1)) == courses.ROCK and stairs.sample(Vector2i(-1,3)) == courses.ROCK
+		and stairs.sample(Vector2i(-1,2)) == courses.OUTSIDE and stairs.sample(Vector2i(7,2)) == courses.OUTSIDE,
+		"Lateral stairs have two stone cheeks and an unobstructed flight")
+	var scene := ExplorationRoom.MASONRY.new()
+	root.add_child(scene)
+	scene.build("canto1:riptide.h1", rows, {"west": [1,4]})
+	var model := {"rows": rows, "doors": {"west": [1,4]}, "spawn": [2,4], "stations": [[5,5]]}
+	var ore := [Vector2(136,56)]
+	scene.fill_shallows(model, ore)
+	var depths: Image = scene._pools.mask
+	check(scene._pools.centres.size() >= 2 and depths.get_pixel(7,6) == Color.GREEN
+		and depths.get_pixel(8,3) == Color.BLUE and depths.get_pixel(1,4) == Color.BLUE
+		and depths.get_pixel(2,4) == Color.BLUE and depths.get_pixel(5,5) == Color.BLUE and rows == before,
+		"Riptide adds wadeable pools while protecting deep water, landings, spawn, stations and ore")
+	scene.build("canto1:riptide.h1", rows, {"west": [1,4]})
+	scene.fill_shallows(model, ore)
+	check(depths.get_data() == scene._pools.mask.get_data(),
+		"Returning to the same Riptide layout preserves each shoreline")
+	scene.sort_islands(78)
+	var island: Sprite2D = scene._islands[0]
+	var behind := island.z_index == 2
+	scene.sort_islands(120)
+	check(behind and island.z_index == 0 and scene._rows == before,
+		"Walking behind a relic changes only its drawing order")
+	scene._on_setting("flicker_reduction", true)
+	var still := scene.material == null and bool(scene._pools.material.get_shader_parameter("still"))
+	scene._on_setting("flicker_reduction", false)
+	check(still and scene.material != null and not scene._pools.material.get_shader_parameter("still"),
+		"Flicker reduction freezes the water while preserving the pool layer")
+	scene.build("canto1:moonwatch.a1", rows, {"north": [3,1]})
+	check(scene.material == null and scene._pools == null and scene._islands.size() == 1 and scene._sockets.size() == 1,
+		"Changing region clears the previous tide effect, sockets and props")
+	scene.queue_free()
 
 
 func check_approved_walks(room: ExplorationRoom) -> void:
@@ -224,6 +296,20 @@ func check_ossuary(room: ExplorationRoom) -> void:
 		"The client displays the authoritative procedural floor")
 	check(not room._can_walk(room._tile_center([6, 3])) and room._can_walk(room._tile_center([6, 4])),
 		"Procedural walls and open lanes affect gameplay collision")
+	var plan: Dictionary = procedural["expedition"]["room_plan"]
+	procedural["expedition"].erase("ossuary_station")
+	procedural["expedition"]["actions"] = ["move"]
+	for key: String in ["stations", "relays", "resonators", "current"]:
+		plan[key] = []
+	check(room.present(procedural) == OK and room._masonry.visible and not room.tiles.visible,
+		"Direct travel draws the server floor without requiring a station puzzle")
+	plan["rows"] = plan["rows"].duplicate()
+	plan["rows"][3] = "#..##.#.....#"
+	check(room.present(procedural) == OK and not room._can_walk(room._tile_center([3, 3]))
+		and room._masonry._rows == plan["rows"], "A changed passage redraws at the new collision boundary")
+	plan["resonators"] = [[3, 4], [5, 4], [9, 4]]
+	check(room.present(procedural) == ERR_INVALID_DATA, "Mixed travel and puzzle groups are rejected")
+	plan["resonators"] = []
 	procedural["expedition"]["room_plan"]["doors"]["east"] = [12, 4]
 	check(room.present(procedural) == ERR_INVALID_DATA, "An exit on a procedural wall is rejected")
 	room.mineral_in_reach_changed.connect(hud.set_mineral_in_reach)

@@ -194,4 +194,22 @@ class WorldStateTest {
                 "every admin request, rejected or not, is audited");
         assertEquals(200, activate("ruins", DIM).statusCode(), "re-activating the same revision and value is allowed");
     }
+
+    @Test
+    void anAdminStopsAndResumesTheEventsOfOneDungeon() {
+        logInAdmin();
+        String path = "/admin/world/events/canto1:root_mother";
+        long audits = count("SELECT count(*) FROM audit_log WHERE action LIKE 'world.events_%'");
+        String[] admins = {"Authorization", "Bearer " + admin};
+        assertEquals(List.of("canto1:root_mother"), (List<?>) read(api.post(path, "{\"stopped\":true}", admins), "$.stopped_events"));
+        assertEquals(List.of("canto1:root_mother"), (List<?>) read(api.post(path, "{\"stopped\":true}", admins), "$.stopped_events"));
+        assertEquals(List.of(), (List<?>) read(api.post(path, "{\"stopped\":false}", admins), "$.stopped_events"));
+        for (String body : List.of("{}", "not json", "{\"stopped\":1}", "{\"stopped\":true,\"extra\":1}")) {
+            assertEquals(400, api.post(path, body, admins).statusCode(), body);
+        }
+        assertEquals(404, api.post("/admin/world/events/canto1:atlantis", "{\"stopped\":true}", admins).statusCode());
+        Player player = player();
+        assertEquals(403, api.post(path, "{\"stopped\":true}", "Authorization", "Bearer " + player.token()).statusCode());
+        assertEquals(audits + 3, count("SELECT count(*) FROM audit_log WHERE action LIKE 'world.events_%'"));
+    }
 }

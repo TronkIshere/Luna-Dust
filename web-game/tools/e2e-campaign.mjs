@@ -140,19 +140,27 @@ const settledAfter = (before) =>
     (b) => {
       const run = document.querySelector('#run');
       if (!document.querySelector('#story')?.hidden) return true; // a room dialogue holds the reply
-      return run && Number(run.dataset.revision) !== b && !run.querySelector('[data-presenting], button[disabled]');
+      return run && Number(run.dataset.revision) !== b && !run.querySelector('[data-presenting]');
     },
     before,
     { timeout: 30000 },
   );
 async function choose(command) {
+  if (await page.$('.trace-scene[open]')) {
+    const scene = await page.locator('.trace-scene').getAttribute('data-trace');
+    await page.waitForTimeout(1650);
+    await shot(scene);
+    await page.click('.trace-close');
+  }
   const before = await revision();
   if (command.member_id && command.type !== 'use_field_item') {
     const pick = await page.$(`[data-pick-member="${command.member_id}"]`);
     if (pick && (await pick.getAttribute('aria-pressed')) !== 'true') await pick.click();
   }
+  if (command.type === 'discard') await page.keyboard.press('i');
   if (command.type === 'discard') await page.click(`[data-slot="${command.slot}"]`);
   if (command.type === 'use_skill') await page.click(`[data-skill="${command.skill_id}"]`);
+  if (command.type === 'use_item') await page.keyboard.press('i');
   if (command.type === 'use_item') await page.click(`[data-item="${command.item_id}"]`);
   if (command.type === 'move_rank') await page.click('[data-move]');
   const found = await page.$$eval(
@@ -165,10 +173,15 @@ async function choose(command) {
   );
   assert(found >= 0, `no button sends ${JSON.stringify(command)}`);
   await page.locator('#run button[data-command]').nth(found).click();
+  if (command.type === 'retreat') await page.keyboard.press('e');
   await page
     .waitForSelector('#skip', { timeout: 1500 })
     .then((b) => b.click())
     .catch(() => undefined);
+  if (command.type === 'discard') {
+    await page.waitForFunction((b) => Number(document.querySelector('#run').dataset.revision) > b, before);
+    if (await page.$('#notebook')) await page.keyboard.press('Escape');
+  }
   await settledAfter(before);
   await afterStory();
   await settledAfter(before);
@@ -281,10 +294,13 @@ try {
       await shot('z5-cold');
       // #450 R27: the guild hall board opens the offline preview: pages of six, a filter, a paper with its facts.
       await hook('teleport', await hook('anchor', 'quest_board'));
-      await hook('interact');
+      await page.keyboard.press('KeyE');
       await page.waitForSelector('#quest-board[data-source="preview"][data-page="1"]');
       const first = await page.$$eval('#board-papers [data-paper]', (p) => p.map((e) => e.dataset.paper));
       const total = await page.$eval('#quest-board', (b) => Number(b.dataset.total));
+      await shot('z5-papers');
+      await page.keyboard.press('m');
+      assert(!(await page.$('#region-map')), 'region map opened under the board');
       await page.click('#board-next');
       await page.waitForSelector('#quest-board[data-page="2"]');
       await page.selectOption('#board-filter', 'expedition');
@@ -297,6 +313,10 @@ try {
         expedition_facts: await page.$$eval('#board-detail dt', (d) => d.map((e) => e.dataset.fact)),
         actions: await page.$$eval('#board-detail button', (b) => b.length),
       };
+      assert(
+        (await page.locator('[data-fact="reward"] + dd').innerText()).includes('gold'),
+        'quest reward is not gold',
+      );
       await shot('z5-quest-board');
       await page.keyboard.press('Escape');
       await page.keyboard.press('Escape');
@@ -373,7 +393,15 @@ try {
   report.failures = failures;
   pass = failures.length === 0;
 } catch (error) {
-  report.error = String(error.message ?? error).slice(0, 800);
+  report.error = String(error.stack ?? error).slice(0, 1000);
+  report.lastRun = await page
+    .locator('#run')
+    .evaluate((el) => ({
+      ...el.dataset,
+      disabled: Array.from(el.querySelectorAll(':disabled'), (b) => b.id),
+      text: el.innerText.slice(0, 350),
+    }))
+    .catch(() => null);
   await shot('failure').catch(() => undefined);
 }
 report.pass = pass;

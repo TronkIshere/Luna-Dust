@@ -31,6 +31,7 @@ const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
 const DUST_MINING_FX := preload("res://src/presentation/dust_mining_fx.gd")
+const MASONRY := preload("res://src/presentation/dungeon_masonry.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
 const FOE_MAP := preload("res://assets/art/placeholder/foe_map.tres")
 const RUINS_HALL_MAP := preload("res://scenes/ruins_hall_map.tscn")
@@ -109,6 +110,7 @@ var _light_level := 100.0
 var _light_target := 100.0
 var _light_fade: Tween
 var _mining_fx := DUST_MINING_FX.new()
+var _masonry := MASONRY.new()
 var _pack_margin := 0.0
 var _template := ""
 var _fog_material := ShaderMaterial.new()
@@ -141,6 +143,10 @@ func _ready() -> void:
 	sprite.animation_changed.connect(_place_player_lantern)
 	_place_player_lantern()
 	add_child(_mining_fx)
+	_masonry.name = "DungeonMasonry"
+	_masonry.z_index = -1
+	_masonry.hide()
+	add_child(_masonry)
 	SceneLighting.configure_point(_crystal, Vector2.ZERO, 176.0, true)
 	_crystal.color = SceneLighting.source_colour("crystal")
 	_crystal.hide()
@@ -227,6 +233,7 @@ func present(view: Dictionary) -> Error:
 	_available = view["exits"].duplicate()
 	_pending = false
 	_clear_tidal_pool()
+	_masonry.hide()
 	_show_room_art(room_id, view["exits"], false)
 	_leader_marker.hide()
 	_station_marker.hide()
@@ -284,18 +291,26 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary, light:
 		_projected_leader = leader
 		set_map_character(leader)
 	var art_changed := _show_room_art(data["room_template"], exits, true,
-		not seeded and not generated and data.has("chart_mode"))
-	if entered or _doors != room["doors"] or art_changed or generated and _rows != room["rows"]:
+		not seeded and not generated and data.has("chart_mode"), data.get("chart_mode") == "provided")
+	var flooded: bool = data["room_template"] == "canto1:ossuary.h1_flood"
+	var authored := _authored_dungeon(data["room_template"]) and data.has("chart_mode") and not flooded
+	var modular := not seeded and _geometry.is_empty() and not _hall_art.visible and (generated or authored)
+	art_changed = art_changed or modular != _masonry.visible or (generated and _rows != room["rows"])
+	_masonry.visible = modular
+	if entered or _doors != room["doors"] or art_changed:
 		_clear_tidal_pool()
 		_rows = room["rows"]
 		_doors = room["doors"]
-		if seeded:
+		if modular:
+			tiles.clear()
+			_masonry.build(data["room_template"], _rows, _doors)
+			_update_occluders()
+		elif seeded:
 			tiles.clear()
 			_build_seeded_room(room, data["room_template"])
 			_update_occluders()
 		else:
 			_repaint()
-		var flooded: bool = data["room_template"] == "canto1:ossuary.h1_flood"
 		if not seeded and not generated and (data["room_template"] == "tidecaves_pool" or flooded):
 			_tidal_pool = TERRAIN.new()
 			if _tidal_pool.build_tidal_pool(_rows, _doors, TILE, "ruins" if flooded else ""):
@@ -310,10 +325,10 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary, light:
 		fog.size = (_geometry["floor"] as Rect2).size if _geometry.has("art") \
 			else Vector2(width.length(), _rows.size()) * TILE
 		_fog_material.set_shader_parameter("chamber_size", fog.size)
-	if seeded:
+	if seeded or modular:
 		tiles.hide()
 	var ossuary := _authored_dungeon(data["room_template"])
-	if entered or _prop_feature != data["feature"]:
+	if entered or art_changed or _prop_feature != data["feature"]:
 		_dress_ossuary(room if ossuary and not _geometry.has("art") else {}, data["feature"])
 	_leader_marker.visible = ossuary or data.has("chart_mode")
 	_place_leader_marker()
@@ -354,6 +369,8 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary, light:
 	var deposits: Array = data.get("mineral_deposits", []).duplicate()
 	deposits = data.get("dust_veins", []) + deposits
 	_present_minerals(room, deposits, entered or art_changed)
+	if modular and data["room_template"].begins_with(RIPTIDE_PREFIX):
+		_masonry.fill_shallows(room, _mineral_sites.values())
 	_update_station_proximity()
 	if entered or not _foe.visible or art_changed:
 		var spawn := _tile_center(room["foe"]) if room.has("foe") else _spawn_position(room)
@@ -413,7 +430,9 @@ func _dress_ossuary(room: Dictionary, feature: String) -> void:
 		var texture: Texture2D
 		if kind == "decal":
 			texture = PlaceholderArt.overlay_texture(asset, 0)
-		else:
+		elif _masonry.visible and kind != "loot":
+			texture = _masonry.fixture(asset)
+		if texture == null and kind != "decal":
 			texture = PlaceholderArt.prop_texture(asset, "damaged" if kind == "loot" and feature == "none" else "intact")
 		if texture == null:
 			continue
@@ -426,6 +445,16 @@ func _dress_ossuary(room: Dictionary, feature: String) -> void:
 		prop.offset.y = -texture.get_height() * 0.5 if kind != "decal" else 0.0
 		prop.set_meta("ground", kind == "decal")
 		_ossuary_props.add_child(prop, true)
+		if _masonry.visible and kind != "decal":
+			# Flatten the actual silhouette onto the paving at the same foot anchor.
+			var shadow := Sprite2D.new()
+			shadow.texture = texture
+			shadow.show_behind_parent = true
+			shadow.scale = Vector2(1.08, 0.24)
+			shadow.position.y = -texture.get_height() * 0.06
+			shadow.modulate = Color(0.04, 0.05, 0.05, 0.56)
+			prop.add_child(shadow)
+			prop.self_modulate = Color(0.85, 0.87, 0.89)
 		if kind == "block":
 			_prop_blocks.append(Rect2(prop.position - Vector2(4, 5), Vector2(8, 6)))
 			SceneLighting.prop_shadow(prop)
@@ -525,18 +554,22 @@ func _place_player_lantern() -> void:
 
 
 func play_dust_strike(id: String, light: int) -> void:
-	if not _mineral_sites.has(id):
+	if not _mineral_sites.has(id) or _mining_fx.visible:
 		return
 	var vein := to_global(_mineral_sites[id])
 	var facing := vein - player.global_position
 	if _approved_map and not facing.is_zero_approx():
-		_walk_clip = CharacterArt.walk_clip(facing)
+		_walk_clip = CharacterArt.walk_clip(facing, sprite.sprite_frames)
 	_idle_player()
 	_place_player_lantern()
-	var offhand := -5.0 * signf(_carried_lantern.position.x)
-	var grip := sprite.to_global(Vector2(offhand, _carried_lantern.position.y - 2.0))
-	await _mining_fx.swing(sprite, grip, vein - Vector2(0, 6),
-		_set_lantern_level.bind(light, true), _place_player_lantern)
+	var strikes := 0
+	for node: Dictionary in _mineral_nodes:
+		if node["id"] == id:
+			strikes = int(node.get("strikes", 0))
+			break
+	await _mining_fx.swing(sprite, vein - Vector2(0, 8 if strikes >= 4 else 12),
+		_set_lantern_level.bind(light, true), _place_player_lantern, strikes == DescentGateArt.DUST_STRIKES - 1)
+	_idle_player()
 
 
 func _build_seeded_room(room: Dictionary, template: String) -> void:
@@ -730,6 +763,7 @@ func reset_room() -> void:
 	_clear_occluders()
 
 	_clear_tidal_pool()
+	_masonry.hide()
 	_show_room_art("", [])
 	_available.clear()
 	_pending = false
@@ -776,7 +810,7 @@ func set_display_brightness(value: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if _room_id.is_empty() or _pending:
+	if _room_id.is_empty() or _pending or _mining_fx.visible:
 		return
 
 	delta = minf(delta, 0.05)
@@ -835,9 +869,11 @@ func _present_minerals(room: Dictionary, deposits: Array, entered: bool) -> void
 					if spots.is_empty():
 						continue
 					var index := posmod(str(deposit["id"]).hash(), spots.size())
+					if dust:
+						index = _vein_site(spots, index, _spawn_position(room))
 					_mineral_sites[deposit["id"]] = spots.pop_at(index)
 			if dust:
-				var vein := DescentGateArt.dust_marker(deposit["strikes"] == DescentGateArt.DUST_STRIKES)
+				var vein := DescentGateArt.dust_marker(int(deposit["strikes"]))
 				vein.position = _mineral_sites[deposit["id"]] + Vector2(0, 3)
 				_mineral_markers.add_child(vein)
 				continue
@@ -853,6 +889,44 @@ func _present_minerals(room: Dictionary, deposits: Array, entered: bool) -> void
 			marker.position = _mineral_sites[deposit["id"]] + Vector2(0, 4)
 			_mineral_markers.add_child(marker)
 	_update_mineral_proximity()
+
+
+func _vein_site(spots: Array[Vector2], start: int, spawn: Vector2) -> int:
+	# Prefer a reachable seam at the base of a wall, with standing room to swing.
+	var best := start
+	var best_score := -INF
+	for i in spots.size():
+		var index := (start + i) % spots.size()
+		var at := spots[index]
+		var score := 0.0
+		if _masonry.visible and _masonry.near_dressing(at):
+			score -= 8.0
+		if _masonry.visible:
+			# Keep the player's head and lantern clear on arrival. The fixed
+			# spawn is identical for all party members, whichever door they use.
+			if at.distance_to(spawn) < 36:
+				score -= 12.0
+			for prop: Sprite2D in _ossuary_props.get_children():
+				if not prop.get_meta("ground") and at.distance_to(prop.position) < 24:
+					score -= 8.0
+					break
+		if not _can_walk(at + Vector2.UP * TILE):
+			score += 4.0
+		if not _can_walk(at + Vector2.DOWN * TILE):
+			score -= 2.0
+		for side: int in [-1, 1]:
+			if _can_walk(at + Vector2(side * 20, 4)):
+				score += 1.0
+		for exit: String in _doors:
+			if at.distance_to(_door_position(exit)) < 38:
+				score -= 8.0
+		for other: Vector2 in _mineral_sites.values():
+			if at.distance_to(other) < 52:
+				score -= 12.0
+		if score > best_score:
+			best = index
+			best_score = score
+	return best
 
 
 func _mineral_floor(room: Dictionary) -> Array[Vector2]:
@@ -1065,7 +1139,8 @@ func _show_hall_art(template: String, exits: Array) -> void:
 	tiles.visible = not use_art
 
 
-func _show_room_art(template: String, exits: Array, expedition: bool = true, use_descent := false) -> bool:
+func _show_room_art(template: String, exits: Array, expedition: bool = true, use_descent := false,
+		match_directions := false) -> bool:
 	var old_id := _painted_id
 	var old_tiles := tiles.tile_set
 	var was_hall := _hall_art.visible
@@ -1078,7 +1153,7 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true, use
 	_fissure.set_process(_fissure.visible)
 	if _fissure.visible and not SEEDED.supports(template):
 		_fissure.position = Vector2(150, 102)
-	_geometry = DescentGateArt.geometry(template, exits) if use_descent else {}
+	_geometry = DescentGateArt.geometry(template, exits, match_directions) if use_descent else {}
 	if _geometry.is_empty():
 		_painted_id = RuinsArt.map_id(template, exits)
 		_geometry = RuinsArt.room_geometry(_painted_id)
@@ -1130,12 +1205,19 @@ func _check_door() -> void:
 
 
 func _update_camera() -> void:
+	if _masonry.visible:
+		_masonry.sort_islands(player.position.y)
 	for prop: Sprite2D in _ossuary_props.get_children():
 		prop.z_index = 1 if not prop.get_meta("ground") and prop.position.y > player.position.y else 0
 	if _light_band.is_empty():
 		camera.position = player.position.round()
 	else:
-		camera.follow(player.position, fog.size, _pack_margin)
+		# Leave room for the retaining wall and the lowest step beside each exit.
+		var pad := Vector2(40, 50) if _masonry.visible else Vector2.ZERO
+		camera.follow(player.position + pad, fog.size + pad * 2, _pack_margin)
+		if pad != Vector2.ZERO:
+			camera.position -= pad
+			camera.force_update_scroll()
 		_fog_material.set_shader_parameter("lantern_position", player.position + lantern.position)
 
 

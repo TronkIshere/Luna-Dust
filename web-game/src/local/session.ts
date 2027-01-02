@@ -189,8 +189,8 @@ export class LocalGame {
   }
 
   /** The presentation metadata (equipment, dossiers) of a session at a revision; empty when it moved on. */
-  async presentation(session: string, revision: number): Promise<Record<string, unknown>> {
-    const got = await this.worker.call<Presented>({ op: 'presentation', session, revision });
+  async presentation(session: string, revision: number, skill = '', target = ''): Promise<Record<string, unknown>> {
+    const got = await this.worker.call<Presented>({ op: 'presentation', session, revision, skill, target });
     const parsed = JSON.parse(got.presentation) as { metadata?: Record<string, unknown> };
     return parsed.metadata ?? {};
   }

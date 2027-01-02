@@ -14,6 +14,7 @@ signal campaign_returned(result: Dictionary)
 var campaign_contract := ""
 var campaign_session: RemoteSession
 var campaign_room_cue := Callable()
+@onready var _traces := preload("res://src/ui/canto_traces.gd").new()
 
 const SCENARIOS := ["watch_post", "sealed_watch"]
 const EXPEDITION_ENDINGS := {
@@ -91,6 +92,14 @@ var _pair_fixture := ""
 
 func _ready() -> void:
 	_build_menu_button()
+	$UI.add_child(_traces)
+	_traces.position = Vector2(100, 38)
+	_traces.size = Vector2(440, 24)
+	_traces.hide()
+	_traces.reader.popup_hide.connect(_sync_walk_input)
+	_traces.reader.about_to_popup.connect(func() -> void:
+		if is_instance_valid(_room):
+			_room.set_process(false))
 	_hud.command_requested.connect(_command)
 	_hud.preview_requested.connect(_preview)
 	_hud.retreat_requested.connect(_command.bind({"type": "retreat"}))
@@ -330,7 +339,7 @@ func _request(kind: String) -> Dictionary:
 
 
 func _command(command: Dictionary) -> void:
-	if _busy or _session == null:
+	if _busy or _session == null or _traces.reader.visible:
 		return
 	var data: Dictionary = _view.get("expedition", {})
 	if command.get("type") == "move" and data.has("ossuary_shift"):
@@ -481,7 +490,7 @@ func _refresh_walk_ui() -> void:
 
 func _sync_walk_input() -> void:
 	if _room != null:
-		_room.set_process(not _busy and _view.get("type") == "exploration" and _room.visible
+		_room.set_process(not _busy and not _traces.reader.visible and _view.get("type") == "exploration" and _room.visible
 			and not _explore.has_overlay() and not is_instance_valid(_pause))
 
 
@@ -501,6 +510,7 @@ func _present_exploration(next: Dictionary) -> bool:
 	if not next.has("expedition") or _room.present(next) != OK or _explore.present(next) != OK:
 		return false
 	_audio.observe_exploration(next)
+	_traces.present(next, str(_coop.get("account", "local")), _audio)
 	_sanctuary.hide()
 	if is_instance_valid(_shared):
 		_shared.hide()
@@ -529,6 +539,10 @@ func _present_exploration(next: Dictionary) -> bool:
 
 
 func _hide_exploration() -> void:
+	if is_instance_valid(_shared):
+		_shared.ledger.hide()
+	_traces.reader.hide()
+	_traces.hide()
 	if _room != null:
 		_room.hide()
 		_room.camera.enabled = false
@@ -630,6 +644,8 @@ func _style_menu_button(combat: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _traces.reader.visible:
+		return
 	if event.is_action_pressed("expedition_details") and is_instance_valid(_shared) and _shared.visible \
 			and not is_instance_valid(_pause) and not _shared._overlay_visible():
 		get_viewport().set_input_as_handled()
@@ -889,6 +905,8 @@ func _mount_town(remote: RemoteSession) -> void:
 	$UI.move_child(_shared, _sanctuary.get_index())
 	_shared.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shared.notebook_requested.connect(_toggle_town_notebook)
+	if remote != null:
+		_explore._notebook.legacy_requested.connect(_shared.ledger.open)
 	_shared.coop_choose_roster.connect(_open_coop_roster.bind(_sanctuary.tabs))
 	_shared.quest_preparation_requested.connect(_open_board_prep)
 	_shared.guild_hall_closed.connect(_refresh_after_forge)
@@ -1510,12 +1528,27 @@ func _embark(action: Dictionary) -> void:
 
 func _ready_coop(party_info: Dictionary, action: Dictionary) -> void:
 	_sanctuary.set_embark_pending(false)
-	if action["party"].size() != 2:
+	if action["party"].size() not in [2, 4]:
 		_sanctuary.notice.text = "ui.coop.two_members"
 		return
 	var roster: Array = action["party"].map(func(slot: Dictionary) -> String: return slot["character_id"])
-	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST,
-			"/coop/v1/parties/%s/ready" % party_info["id"], {"roster": roster, "supplies": action.get("supplies", [])})
+	var vote := {"roster": roster, "supplies": action.get("supplies", [])}
+	var base := "/coop/v1/parties/%s" % party_info["id"]
+	if roster.size() == 4:
+		var selection := _shared.quest_preparation
+		var current := await _shared.remote.call_api(HTTPClient.METHOD_GET, "/coop/v1/current")
+		if current.get("response", {}).get("leader", false):
+			var plan := {"scenario_id": action["scenario_id"], "tier": action.get("tier", "easy")}
+			if not selection.is_empty():
+				plan.merge({"quest_paper_id": selection["paper_id"], "party_revision": selection["party_revision"]})
+			current = await _shared.remote.call_api(HTTPClient.METHOD_POST,base + "/plan",plan)
+		var agreed: Dictionary = current.get("response", {}).get("plan", {})
+		if not agreed.get("available",false) or agreed.get("scenario") != action["scenario_id"] or agreed.get("tier") != action.get("tier","easy"):
+			_sanctuary.notice.text = "ui.quest_board.paper_unavailable"
+			return
+		vote["preferred"] = roster.slice(0,2)
+		vote["plan_revision"] = agreed["revision"]
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST, base + "/ready", vote)
 	if result.get("status") != 200:
 		_sanctuary.notice.text = tr("ui.shared.refused") % result.get("response", {}).get("code", "invalid_response")
 		return

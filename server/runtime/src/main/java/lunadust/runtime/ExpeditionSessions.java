@@ -113,6 +113,11 @@ final class ExpeditionSessions {
         layoutOwner = owner;
     }
 
+    private boolean outbreak;
+
+    /** #519: the region state for the next solo command. The caller logs it with the command. */
+    synchronized void outbreak(boolean active) { outbreak = active; }
+
     synchronized void useSoloRoutes(CantoExpeditions routes) { canto = routes; }
 
     synchronized void useCantoRoster(CantoExpeditions source) {
@@ -189,6 +194,16 @@ final class ExpeditionSessions {
     }
 
     /** The classes that embarked on {@code session}, in party order; empty for an unknown session. */
+    synchronized java.time.Instant bossAt(String session) {
+        Run run = sessions.get(session);
+        return run == null ? null : run.journey.bossAt;
+    }
+
+    synchronized List<CharacterJourney> journeys(String session) {
+        Run run = sessions.get(session);
+        return run == null ? List.of() : run.journey.report(run, run.rewardScenario, "");
+    }
+
     synchronized List<String> roles(String session) {
         Run run = sessions.get(session);
         if (run == null) return List.of();
@@ -368,6 +383,7 @@ final class ExpeditionSessions {
             accepted = new Transition(run.snapshot, List.copyOf(opening));
         } else {
             if (run == null) return error(id, "unknown_session", false);
+            run.outbreak = outbreak;
             Step result = advance(run, kind, command, true, null, now);
             if (result instanceof Rejected rejected) return rejection(id, rejected);
             accepted = (Transition) result;
@@ -402,6 +418,7 @@ final class ExpeditionSessions {
         run.acceptDust(accepted.dustHit());
         run.commands.add(Map.copyOf(command));
         if (run.snapshot.ossuary() != null || run.variant != null) run.operationTimes.add(now);
+        run.journey.observe(accepted.events());
         run.events.addAll(accepted.events());
         run.receipts.put(key, new Receipt(expected, Map.copyOf(command), Map.copyOf(response)));
         sessions.putIfAbsent(session, run);
@@ -447,7 +464,7 @@ final class ExpeditionSessions {
     synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto, Integer variant,
                                  boolean forgeEnabled, boolean sharedPriestessRules) throws IOException, LocalSettlement.Refused {
         boolean isCanto = !"expedition".equals(scenario);
-        if (selected.size() != CoopPartyRules.MEMBERS_PER_ACCOUNT || hasActiveRun()
+        if (selected.size() != CoopPartyRules.JOINT_MEMBERS && selected.size() != CoopPartyRules.COMBAT_RANKS || hasActiveRun()
                 || isCanto && (cooperativeCanto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
             throw new LocalSettlement.Refused("invalid_party");
         }
@@ -565,6 +582,17 @@ final class ExpeditionSessions {
     }
 
     /** Characters on an expedition that has not ended cannot be embarked or serviced. */
+    synchronized boolean canDepart(List<String> roster) {
+        try {
+            settlement.embark(roster, away());
+            return true;
+        } catch (LocalSettlement.Refused refused) {
+            return false;
+        } catch (IOException failure) {
+            throw new java.io.UncheckedIOException(failure);
+        }
+    }
+
     private Set<String> away() {
         var away = new TreeSet<String>();
         sessions.values().stream().filter(run -> run.embarked != null && run.snapshot.exploration().ending() == null)
@@ -630,6 +658,10 @@ final class ExpeditionSessions {
                 return new Rejected("ossuary_passage_shifted", true);
             }
             routedDestination = run.visibleExits(state, now).get(command.get("exit_id"));
+            // A closed door can still exist in the static layout. Never fall back to a
+            // static Move for a hidden exit in an explore-and-fight expedition.
+            if (routedDestination == null && run.route != null && run.route.version() >= CantoExpeditions.EXPLORE_AND_FIGHT)
+                return Rejected.INVALID;
         }
         if (progress != null) {
             String room = state.roomId();
@@ -691,6 +723,7 @@ final class ExpeditionSessions {
             }
         }
         if (action == null) return Rejected.INVALID;
+        if ("move".equals(kind)) state = run.engine.withLightDecay(state, Math.min(100, run.modifier.decay() + (run.outbreak ? OUTBREAK_LIGHT : 0)));
         var result = overflow != null && action instanceof Exploration.Interact interaction
                 ? run.engine.interactWithOverflow(state, interaction, mind, overflow) : run.engine.apply(state, action, mind);
         if (result instanceof Exploration.Rejected failure) return new Rejected(failure.code(), failure.retryable());
@@ -712,6 +745,7 @@ final class ExpeditionSessions {
                         (String) event.data().get("source"), (String) event.data().get("room_id"), null);
             }
         }
+        if ("move".equals(kind) && run.patrolWaits(next)) next = run.engine.meetPatrol(next, OssuaryDungeon.PATROL);
         if (next.pendingEncounter() == null || !openRankedBattle) {
             return new Transition(snapshot(run, next, null, mind, consequences, accepted.packBeforeEnding()), events);
         }
@@ -724,6 +758,7 @@ final class ExpeditionSessions {
         var baseline = new HashMap<String, RankedBattle.Unit>();
         run.party.units().forEach(unit -> baseline.put(unit.id(), unit));
         run.battleWorn.clear();
+        run.hastened = false;
         var deployed = new ArrayList<RankedBattle.Unit>();
         for (var member : next.party()) {
             if (member.dead()) continue;
@@ -759,11 +794,16 @@ final class ExpeditionSessions {
         var drawn = run.route == null
                 ? content.formation(encounter, run.tier, new CommandRandom(next.seed() ^ 0x4F0E5EED, next.sequence()))
                 : run.route.formations().get(encounter);
+        // #521: only the fights placed in a room grow with the tier. A patrol met on the way there is one foe.
+        if (run.route != null && encounter.equals(OssuaryDungeon.PATROL)
+                && !(run.route.features().get(next.roomId()) instanceof Exploration.Encounter)) drawn = drawn.subList(0, 1);
         boolean authoredBoss = run.route != null && run.route.boss().equals(encounter);
         var setup = authoredBoss ? run.rules.prepareBattle(drawn, features)
                 : run.rules.prepareBattle(drawn, features, run.tier.enemyLevel(), run.tier.damageBonus(), run.tier.hpBonus());
-        return authoredBoss && run.route.version() >= CantoExpeditions.EXPLORE_AND_FIGHT
-                ? new RankedSessions.BattleSetup(setup.battle().withoutRoomInteractions(), setup.enemies()) : setup;
+        if (!authoredBoss || run.route.version() < CantoExpeditions.EXPLORE_AND_FIGHT) return setup;
+        var foes = run.route.version() < CantoExpeditions.BOSS_TIERS ? setup.enemies()
+                : setup.enemies().stream().map(unit -> DungeonTier.boss(unit, encounter, run.tier.id())).toList();
+        return new RankedSessions.BattleSetup(setup.battle().withoutRoomInteractions(), foes);
     }
 
     private Transition acceptBattle(Run run, Exploration.State state, RankedBattle engine, RankedBattle.Accepted accepted,
@@ -776,6 +816,11 @@ final class ExpeditionSessions {
             run.party.units().stream().filter(unit -> changed.contains(unit.id()))
                     .forEach(unit -> units.put(unit.id(), run.tune(unit, unit.id(), state.light())));
             battle = engine.refreshGear(battle, units);
+        }
+        // The accepted turn keeps its order. Ordinary foes are faster from the next plan, until this fight ends.
+        if (run.hastens(battle) && !run.hastened) {
+            run.hastened = true;
+            battle = engine.hasten(battle, OUTBREAK_SPEED);
         }
         var events = new ArrayList<>(before);
         String battleId = "battle-" + state.sequence();
@@ -805,6 +850,11 @@ final class ExpeditionSessions {
             case ACTIVE -> throw new IllegalStateException("Cannot settle an active battle");
         };
         if (outcome == Exploration.BattleOutcome.VICTORY) {
+            if (run.embarked != null) run.journey.victory(battle, run.embarked.stream()
+                    .map(LocalSettlement.Character::id).toList(), run.route == null ? "" : run.route.boss(),
+                    next.minds(), Map.of());
+            if (run.journey.bossAt == null && run.route != null && run.route.boss().equals(battle.encounterId()))
+                run.journey.bossAt = java.time.Instant.ofEpochMilli(now);
             if (run.recordPatrolVictory(battle.encounterId(), state.roomId(), now)) {
                 consequences = ExpeditionConsequences.recordVictory(consequences, battleId);
             }
@@ -866,6 +916,11 @@ final class ExpeditionSessions {
         }
         return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough(), consequences, receipt, run.snapshot.ossuary());
     }
+
+    // #519 trial values, off unless luna.director.effects is set. Dust, gold, the boss and running fights do not change.
+    static final int OUTBREAK_LIGHT = 1;
+    static final int OUTBREAK_PATROL_PERCENT = 15;
+    static final int OUTBREAK_SPEED = 1;
 
     private static Step mineSolo(Run run, Exploration.State state, Object id) {
         if (state.pendingEncounter() != null || run.engine.encounterId(state) != null) {
@@ -1129,7 +1184,7 @@ final class ExpeditionSessions {
             expedition.put("chart_links", chartRooms.stream().flatMap(cell -> cell.exits().values().stream()
                     .filter(ids::contains).map(target -> cell.id().compareTo(target) < 0
                             ? List.of(cell.id(), target) : List.of(target, cell.id())))
-                    .distinct().toList());
+                    .distinct().sorted(Comparator.comparing(link -> String.join(" ", link))).toList()); // Map.of order differs per JVM
         }
         if (run.procedural() && ProceduralDungeon.generated(room)) {
             expedition.put("room_plan", run.roomPlan(room, exits.keySet()));
@@ -1211,6 +1266,46 @@ final class ExpeditionSessions {
                 .filter(exit -> exit.getValue().equals(next)).map(Map.Entry::getKey).findFirst().orElseThrow();
     }
 
+    /** For the outbreak study: the exit towards {@code target}, or towards the nearest unseen room when it is null. */
+    synchronized String simulationStep(String session, String target) { return simulationStep(sessions.get(session), target); }
+
+    static String simulationStep(Run run, String target) {
+        var state = run.snapshot.exploration();
+        var layout = run.layout;
+        var from = new HashMap<String, String>();
+        var queue = new java.util.ArrayDeque<>(List.of(state.roomId()));
+        from.put(state.roomId(), null);
+        while (!queue.isEmpty()) {
+            String room = queue.removeFirst();
+            boolean found = target == null ? !state.visited().contains(room) && !room.equals(layout.extraction()) : room.equals(target);
+            if (found && from.get(room) != null) {
+                String step = room;
+                while (!from.get(step).equals(state.roomId())) step = from.get(step);
+                String next = step;
+                return run.visibleExits(state, run.embarkedAt).entrySet().stream().filter(exit -> exit.getValue().equals(next))
+                        .map(Map.Entry::getKey).findFirst().orElseThrow();
+            }
+            // Exploring stops short of the boss, so the last leg is the same for both study paths.
+            if (target == null && run.route.boss().equals(encounterIn(run, room))) continue;
+            var exits = room.equals(state.roomId()) ? run.visibleExits(state, run.embarkedAt) : layout.exitsByRoom().get(room);
+            for (String next : exits.values()) if (!from.containsKey(next)) {
+                if (target == null && run.route.boss().equals(encounterIn(run, next))) continue;
+                from.put(next, room);
+                queue.add(next);
+            }
+        }
+        return null;
+    }
+
+    private static String encounterIn(Run run, String room) {
+        return run.route.features().get(room) instanceof Exploration.Encounter encounter ? encounter.id() : null;
+    }
+
+    synchronized List<String> simulationTargets(String session) {
+        var layout = sessions.get(session).layout;
+        return List.of(layout.objective(), layout.extraction());
+    }
+
     private static List<Map<String, Object>> packView(List<Exploration.PackItem> pack) {
         return pack.stream().map(item -> item.kind() == Exploration.ItemKind.MINERAL
                 ? Map.<String, Object>of("id", item.id(), "kind", token(item.kind()), "quantity", item.quantity())
@@ -1261,6 +1356,7 @@ final class ExpeditionSessions {
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}
 
     static final class Run {
+        final CharacterJourney.Log journey = new CharacterJourney.Log();
         final Exploration engine;
         final DungeonGenerator.Layout layout;
         final WorldModifier modifier;
@@ -1343,14 +1439,36 @@ final class ExpeditionSessions {
 
         void acceptDust(DustVeins.Hit hit) {
             if (hit == null) return;
-            dustVeins.accept(hit);
-            if (hit.strikes() == DustVeins.STRIKES) carriedDust += DustVeins.YIELD;
+            carriedDust = Math.addExact(carriedDust, dustVeins.accept(hit));
         }
 
         List<MineralDeposits.Deposit> deposits(Exploration.State state) {
             return minerals == null ? List.of() : minerals.available(layout.rooms().get(state.roomId()).template(),
                     tier.id(), state.seed(), state.objectiveDone(), state.light());
         }
+        /** Whether the region is in outbreak for the command being applied. The caller records it for the replay. */
+        boolean outbreak;
+        /** Rooms any member of the party has entered. Empty for a solo run, which has its own list. */
+        Set<String> partyVisited = Set.of();
+
+        boolean hastened;
+
+        boolean hastens(RankedBattle.State battle) {
+            return outbreak && route != null && !tier.id().equals("easy") && battle.outcome() == RankedBattle.Outcome.ACTIVE
+                    && !route.boss().equals(battle.encounterId());
+        }
+
+        /** Only a room nobody has entered, without an encounter, objective or exit, can hide the extra patrol. Never on Easy. */
+        boolean patrolWaits(Exploration.State entered) {
+            String room = entered.roomId();
+            return outbreak && !tier.id().equals("easy") && route != null && route.formations().containsKey(OssuaryDungeon.PATROL) && snapshot.ossuary() == null
+                    && entered.pendingEncounter() == null && entered.ending() == null && engine.encounterId(entered) == null
+                    && !snapshot.exploration().visited().contains(room) && !partyVisited.contains(room)
+                    && !room.equals(layout.objective()) && !room.equals(layout.extraction()) && !sharedCamp(room)
+                    && !"camp".equals(engine.visibleFeature(entered)) && !(OssuaryDungeon.CAMPS.contains(room) && route.boss().equals(OssuaryDungeon.BOSS))
+                    && new CommandRandom(entered.seed() ^ 0x5190B4EA ^ room.hashCode(), 1).below(100) < OUTBREAK_PATROL_PERCENT;
+        }
+
         long embarkedAt;
         String annexEntry;
         private final Map<String, Long> patrolVictories = new HashMap<>();
@@ -1368,6 +1486,7 @@ final class ExpeditionSessions {
                     || tidewardenGrotto() && TidewardenDungeon.CAMPS.contains(room);
         }
         private long geometryEpoch;
+        void matchRoomGeometry(Run occupant) { geometryEpoch = occupant.geometryEpoch; }
 
         boolean procedural() {
             return route != null && variant != null && (route.version() == ProceduralDungeon.VERSION
@@ -1376,11 +1495,9 @@ final class ExpeditionSessions {
         }
 
         Map<String, Object> roomPlan(DungeonGenerator.Room room, Set<String> exits) {
-            var plan = ProceduralDungeon.plan(room, variant, geometryEpoch, exits);
-            if (route.version() < CantoExpeditions.EXPLORE_AND_FIGHT) return plan;
-            var travel = new TreeMap<>(plan);
-            for (var key : List.of("stations", "relays", "resonators", "current")) travel.put(key, List.of());
-            return Map.copyOf(travel);
+            if (route.version() < CantoExpeditions.EXPLORE_AND_FIGHT)
+                return ProceduralDungeon.plan(room, variant, geometryEpoch, exits);
+            return ProceduralDungeon.travelPlan(room, variant, geometryEpoch, exits, tier.id());
         }
 
         boolean shifting() { return (variant != null || variableOssuary()) && tier.id().equals("hell"); }

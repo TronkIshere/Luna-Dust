@@ -2747,6 +2747,10 @@
    "w": 450,
    "lines": 1
   },
+  "ui.quest_board.rescue_posted": {
+   "w": 450,
+   "lines": 1
+  },
   "ui.quest_board.register": {
    "w": 205,
    "lines": 1

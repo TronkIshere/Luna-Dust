@@ -21,7 +21,7 @@ import lunadust.rules.RankedBattle.UseSkill;
 
 /** Server-side decision policy for one shared encounter. The store owns serialization and durability. */
 final class CoopDecisionPolicy<S> {
-    private static final long TURN_SECONDS = 30;
+    private static final int TURN_SECONDS = 30;
 
     record Window(long id, long battleSequence, String actorId, long ownerAccount, Instant deadline) {}
     record Live(Window window, RankedBattle battle, State state, Map<String, Long> owners, Action rulesForce) {}
@@ -56,22 +56,32 @@ final class CoopDecisionPolicy<S> {
     }
 
     private final Store<S> store;
+    private final int turnSeconds;
     private final Map<String, Skill> skills;
 
     CoopDecisionPolicy(Store<S> store, List<Skill> pinnedCatalog) {
+        this(store, pinnedCatalog, TURN_SECONDS);
+    }
+
+    CoopDecisionPolicy(Store<S> store, List<Skill> pinnedCatalog, int turnSeconds) {
+        this.turnSeconds = turnSeconds;
         this.store = Objects.requireNonNull(store);
         skills = pinnedCatalog.stream().collect(Collectors.toUnmodifiableMap(Skill::id, Function.identity()));
     }
 
     /** Use when a shared fight opens or the previous accepted turn reaches its next player decision. */
     static Window open(long id, State state, Map<String, Long> owners, Instant openedAt) {
+        return open(id, state, owners, openedAt, TURN_SECONDS);
+    }
+
+    static Window open(long id, State state, Map<String, Long> owners, Instant openedAt, int seconds) {
         Fighter actor = state.fighter(state.actorId());
         if (actor == null || actor.side() != Side.PARTY || actor.dead() || actor.condition(Status.STUN) != null) {
             throw new IllegalStateException("The rules have not reached a player decision");
         }
         Long owner = owners.get(actor.id());
         if (owner == null) throw new IllegalStateException("Deciding actor has no frozen owner");
-        return new Window(id, state.sequence(), actor.id(), owner, openedAt.plusSeconds(TURN_SECONDS));
+        return new Window(id, state.sequence(), actor.id(), owner, openedAt.plusSeconds(seconds));
     }
 
     static Window restore(long id, State state, Map<String, Long> owners, Instant deadline) {
@@ -131,7 +141,7 @@ final class CoopDecisionPolicy<S> {
             long id = Math.incrementExact(window.id());
             next = action instanceof RankedBattle.UseItem use && use.itemId().equals(lunadust.rules.ForgeSupplies.RAW)
                     ? restore(id, nextState, live.owners(), window.deadline())
-                    : open(id, nextState, live.owners(), openedAt.isBefore(at) ? at : openedAt);
+                    : open(id, nextState, live.owners(), openedAt.isBefore(at) ? at : openedAt, turnSeconds);
         }
         Receipt receipt = new Receipt(window.id(), window.actorId(), window.ownerAccount(), source, action, at);
         locked.save(receipt, applied, next);

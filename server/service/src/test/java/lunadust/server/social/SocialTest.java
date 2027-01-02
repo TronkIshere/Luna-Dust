@@ -12,9 +12,11 @@ import lunadust.server.ApiClient;
 import lunadust.server.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** #505: friends, the story-map presence, names in the Sanctuary and inviting a friend who is elsewhere. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -22,6 +24,8 @@ import org.springframework.context.annotation.Import;
 class SocialTest {
 
     @Value("${local.server.port}") int port;
+    @Autowired JdbcClient jdbc;
+    @Autowired SanctuaryChat chat;
     ApiClient api;
 
     record Player(String id, String token, String name) {}
@@ -55,6 +59,21 @@ class SocialTest {
 
     private HttpResponse<String> befriend(Player from, Player to) {
         return call(from, "POST", "/social/v1/friends", "{\"account\":\"" + to.id() + "\"}");
+    }
+
+    @Test
+    void chatCleanupKeepsRecentAndReportedMessages() {
+        Player a = player("Chi");
+        Player b = player("Dung");
+        String[] ids = new String[3];
+        for (int i = 0; i < ids.length; i++)
+            ids[i] = read(ok(call(a, "POST", "/social/v1/chat", "{\"channel\":\"world\",\"body\":\"line " + i + "\"}")), "$.id");
+        ok(call(b, "POST", "/social/v1/chat/moderation", "{\"action\":\"report\",\"message\":" + ids[1] + "}"));
+        jdbc.sql("UPDATE sanctuary_messages SET sent_at = now() - interval '8 days' WHERE id IN (?, ?)")
+                .params(Long.parseLong(ids[0]), Long.parseLong(ids[1])).update();
+        assertEquals(1, chat.removeExpired());
+        assertEquals(List.of(ids[1], ids[2]), jdbc.sql("SELECT id::text FROM sanctuary_messages WHERE sender = ? ORDER BY id")
+                .param(Long.parseLong(a.id())).query(String.class).list());
     }
 
     @Test

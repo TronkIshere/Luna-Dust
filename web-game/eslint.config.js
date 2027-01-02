@@ -29,8 +29,8 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['public/sw.js'],
-    languageOptions: { globals: globals.serviceworker },
+    files: ['public/sw.js', 'src/render/landscape.js'],
+    languageOptions: { globals: { ...globals.serviceworker, ...globals.browser } },
   },
   boundary('shared', '/(app|features|render)/', 'shared must not import app, features or render'),
   boundary('render', '/(app|features)/', 'render must not import app or features'),

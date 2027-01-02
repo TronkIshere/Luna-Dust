@@ -37,6 +37,9 @@ export function t(id: string, ...args: (string | number)[]): string {
   return args.length ? text.replace(/%%/g, '%') : text;
 }
 
+/** Whether the current language has this string. */
+export const hasText = (id: string): boolean => Object.hasOwn(strings, id);
+
 const CLASS_NAMES: Record<string, string> = {
   knight: 'ui.role.knight',
   knight_heavy: 'ui.role.knight_heavy',

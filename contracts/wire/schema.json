@@ -37,7 +37,10 @@
       "additionalProperties": false
     },
     "roomPlanPoint": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1, "maximum": 27 } },
-    "roomPlanStations": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/roomPlanPoint" } },
+    "roomPlanStations": { "oneOf": [
+      { "type": "array", "maxItems": 0, "items": { "$ref": "#/$defs/roomPlanPoint" } },
+      { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/roomPlanPoint" } }
+    ] },
     "id": {
       "type": "string",
       "minLength": 1,

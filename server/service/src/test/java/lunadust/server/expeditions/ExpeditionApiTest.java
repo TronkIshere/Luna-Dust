@@ -157,6 +157,13 @@ class ExpeditionApiTest {
         expeditions.evict(account);
         var ended = view(send(session, 2, envelope(session, 1, "retreat", Map.of("type", "desperate_retreat"))));
         assertEquals("desperate_retreat", ended.get("ending"));
+        expeditions.evict(account);
+        send(session, 2, envelope(session, 1, "retreat", Map.of("type", "desperate_retreat")));
+        assertEquals(4, jdbc.sql("""
+                SELECT count(*) FROM character_journeys
+                WHERE account_id=? AND expedition_id=? AND route='canto1:tide_eye_matriarch'
+                  AND victories=0 AND boss='' AND jsonb_array_length(company)=3
+                """).params(account,session).query(Integer.class).single());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package lunadust.server.coop;
 
+import lunadust.server.expeditions.CharacterLegacy;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -35,6 +36,15 @@ import org.springframework.web.bind.annotation.RestController;
 final class CoopController {
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}");
     private static final Map<String, Set<String>> EXPLORATION = Map.ofEntries(
+            Map.entry("loot_vote", Set.of("choice")),
+            Map.entry("call_support", Set.of()), Map.entry("recall_support", Set.of()),
+            Map.entry("formation_extra", Set.of("account")), Map.entry("formation_pick", Set.of("first", "second")),
+            Map.entry("formation_ready", Set.of()), Map.entry("formation_leave", Set.of()), Map.entry("formation_cancel", Set.of()),
+            Map.entry("change_group", Set.of("group")), Map.entry("boss_ready", Set.of()), Map.entry("cancel_boss", Set.of()),
+            Map.entry("withdraw_offer", Set.of()), Map.entry("withdraw_accept", Set.of()), Map.entry("withdraw_decline", Set.of()),
+            Map.entry("accept_support", Set.of("first", "second")), Map.entry("select_pair", Set.of("first", "second")),
+            Map.entry("support", Set.of()), Map.entry("cancel_support", Set.of()), Map.entry("allow_retreat", Set.of()),
+            Map.entry("toggle_lamp", Set.of()), Map.entry("give_oil", Set.of()),
             Map.entry("move", Set.of("exit_id")), Map.entry("approach", Set.of("member_id")),
             Map.entry("avoid", Set.of("member_id")), Map.entry("interact", Set.of("member_id")),
             Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("loot_corpse", Set.of("item_id")),
@@ -43,13 +53,44 @@ final class CoopController {
             Map.entry("desperate_retreat", Set.of()));
 
     private final CoopService service;
+    private final CantoJournal journal;
+    private final CharacterLegacy legacy;
     private final Idempotency idempotency;
     private final Expeditions expeditions;
 
-    CoopController(CoopService service, Idempotency idempotency, Expeditions expeditions) {
+    CoopController(CoopService service, Idempotency idempotency, Expeditions expeditions, CantoJournal journal, CharacterLegacy legacy) {
+        this.journal = journal;
+        this.legacy = legacy;
         this.service = service;
         this.idempotency = idempotency;
         this.expeditions = expeditions;
+    }
+
+    @GetMapping("/legacy")
+    Map<String,Object> legacy(@AuthenticationPrincipal Jwt user) { return legacy.own(account(user)); }
+
+    @GetMapping("/legacy/{owner}")
+    Map<String,Object> shared(@AuthenticationPrincipal Jwt user, @PathVariable long owner) {
+        account(user);
+        return legacy.published(owner);
+    }
+
+    @PostMapping("/legacy/share")
+    Map<String,Object> share(@AuthenticationPrincipal Jwt user, @RequestBody String raw) {
+        var body = fields(ContentJson.read(raw),Set.of("member","kind","visible"));
+        if (!(body.get("visible") instanceof Boolean visible)) throw bad();
+        return legacy.share(account(user),text(body.get("member")),text(body.get("kind")),visible);
+    }
+
+    @GetMapping("/canto")
+    Map<String,Object> canto(@AuthenticationPrincipal Jwt user) { return journal.read(account(user)); }
+
+    @PostMapping("/canto/choice")
+    Map<String,Object> choose(@AuthenticationPrincipal Jwt user, @RequestBody String raw) {
+        var body = fields(ContentJson.read(raw),Set.of("scene","answer"));
+        long answer = number(body.get("answer"),0);
+        if (answer>2) throw bad();
+        return journal.choose(account(user),text(body.get("scene")),(int)answer);
     }
 
     @GetMapping("/current")
@@ -65,13 +106,34 @@ final class CoopController {
     @GetMapping("/expeditions/{id}")
     Map<String, Object> view(@PathVariable long id, @AuthenticationPrincipal Jwt user) { return service.view(id, account(user)); }
 
+    @PostMapping("/parties/{id}/plan")
+    ResponseEntity<String> plan(@PathVariable long id, @AuthenticationPrincipal Jwt user, @RequestBody String raw,
+                                 @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        long account = account(user);
+        return once(account,"plan",id,key,raw,() -> {
+            var parsed = ContentJson.read(raw);
+            boolean board = parsed instanceof Map<?,?> map && map.containsKey("quest_paper_id");
+            var body = fields(parsed,board ? Set.of("scenario_id","tier","quest_paper_id","party_revision")
+                    : Set.of("scenario_id","tier"));
+            return service.plan(account,id,new DeparturePlan.Route(text(body.get("scenario_id")),text(body.get("tier")),
+                    board ? QuestDeparture.paperId(body.get("quest_paper_id")) : null,
+                    board ? text(body.get("party_revision")) : null));
+        });
+    }
+
     @PostMapping("/parties/{id}/ready")
     ResponseEntity<String> ready(@PathVariable long id, @AuthenticationPrincipal Jwt user, @RequestBody String raw,
                                  @RequestHeader(value = "Idempotency-Key", required = false) String key) {
         long account = account(user);
         return once(account, "ready", id, key, raw, () -> {
-            if (!(ContentJson.read(raw) instanceof Map<?, ?> body) || !Set.of("roster", "supplies").containsAll(body.keySet())
-                    || !(body.get("roster") instanceof List<?> choices) || choices.size() != 2) throw bad();
+            if (!(ContentJson.read(raw) instanceof Map<?, ?> body) || !Set.of("roster", "supplies", "preferred", "plan_revision").containsAll(body.keySet())
+                    || !(body.get("roster") instanceof List<?> choices) || !Set.of(2, 4).contains(choices.size())) throw bad();
+            var roster = choices.stream().map(CoopController::text).toList();
+            Object selection = body.containsKey("preferred") ? body.get("preferred") : roster;
+            if (!(selection instanceof List<?> pair) || pair.size() != 2) throw bad();
+            var preferred = pair.stream().map(CoopController::text).toList();
+            if (Set.copyOf(roster).size() != roster.size() || Set.copyOf(preferred).size() != 2
+                    || !roster.containsAll(preferred)) throw bad();
             List<?> supplies = null;
             if (body.containsKey("supplies")) {
                 if (!(body.get("supplies") instanceof List<?> rows) || rows.size() > 16) throw bad();
@@ -84,7 +146,7 @@ final class CoopController {
                 }
                 supplies = rows;
             }
-            return service.ready(account, id, choices.stream().map(CoopController::text).toList(), supplies);
+            return service.ready(account, id, roster, supplies, preferred, body.containsKey("plan_revision") ? text(body.get("plan_revision")) : null);
         });
     }
 
@@ -105,6 +167,18 @@ final class CoopController {
                     board ? QuestDeparture.paperId(body.get("quest_paper_id")) : null,
                     board ? text(body.get("party_revision")) : null);
         });
+    }
+
+    @PostMapping("/expeditions/{id}/position")
+    Map<String, Object> position(@PathVariable long id, @AuthenticationPrincipal Jwt user, @RequestBody String raw) {
+        var data = fields(ContentJson.read(raw), Set.of("room", "member", "x", "y", "face", "step", "swing"));
+        String room = text(data.get("room")), member = text(data.get("member"));
+        long x = number(data.get("x"), 0), y = number(data.get("y"), 0);
+        long face = number(data.get("face"), 0), step = number(data.get("step"), 0);
+        long swing = number(data.get("swing"), 0);
+        if (x > 8192 || y > 8192 || face > 7 || step > 255 || swing > 100) throw bad();
+        return service.position(id, account(user), room, member, Map.of(
+                "member", member, "x", x, "y", y, "face", face, "step", step, "swing", swing));
     }
 
     @PostMapping("/expeditions/{id}/explore")
@@ -145,7 +219,9 @@ final class CoopController {
         var required = EXPLORATION.get(type);
         if (!action.keySet().containsAll(required)) throw bad();
         for (var field : action.entrySet()) {
-            if (field.getKey().equals("slot") && type.equals("discard")) {
+            if (type.equals("mine") && (field.getKey().equals("x") || field.getKey().equals("y"))) {
+                if (number(field.getValue(), 0) > 8192) throw bad();
+            } else if (field.getKey().equals("slot") && type.equals("discard")) {
                 if (number(field.getValue(), 0) > Integer.MAX_VALUE) throw bad();
             }
             else if (field.getKey().equals("ossuary_shift") && type.equals("move")) number(field.getValue(), 0);

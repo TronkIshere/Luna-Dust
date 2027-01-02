@@ -226,6 +226,9 @@ func _advance_dialogue() -> void:
 func _drive_play(play: Node2D) -> void:
 	if play.get("_session") == null or play.get("_busy"):
 		return
+	var reader: PopupPanel = play.get("_traces").reader
+	if reader.visible:
+		reader.hide()
 	play.get_node("Arena/Queue").set_fast_forward(true)
 	var view: Dictionary = play.get("_view")
 	var contract: String = play.get("campaign_contract")

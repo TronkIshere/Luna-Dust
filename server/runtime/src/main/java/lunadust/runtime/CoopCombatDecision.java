@@ -23,6 +23,10 @@ final class CoopCombatDecision {
             this(battle, minds, revealedThrough, bandages, Map.of());
         }
 
+        Snapshot withBattle(RankedBattle.State state) {
+            return new Snapshot(state, minds, revealedThrough, bandages, oil, fieldStock);
+        }
+
         Snapshot {
             minds = Map.copyOf(minds);
             bandages = Map.copyOf(bandages);
@@ -45,7 +49,22 @@ final class CoopCombatDecision {
         }
     }
 
-    record Accepted(Snapshot snapshot, List<Map<String, Object>> events) {}
+    record Accepted(Snapshot snapshot, List<Map<String, Object>> events, Map<String, RankedBattle.Fighter> withdrawn) {}
+
+    CoopCombatDecision include(List<CoopPartyRules.Actor> current, List<CoopPartyRules.Actor> joining,
+                               Map<String, StressMind.Profile> incoming) {
+        var all = new java.util.ArrayList<>(current);
+        joining.stream().filter(actor -> !ownership.containsKey(actor.id())).forEach(all::add);
+        var merged = new TreeMap<>(profiles);
+        merged.putAll(incoming);
+        return new CoopCombatDecision(engine, merged, all);
+    }
+
+    CoopCombatDecision deployed(List<CoopPartyRules.Actor> line) {
+        var selected = new TreeMap<String, StressMind.Profile>();
+        for (var actor : line) selected.put(actor.id(), profiles.get(actor.id()));
+        return new CoopCombatDecision(engine, selected, line);
+    }
 
     private final RankedBattle engine;
     private final Map<String, StressMind.Profile> profiles;
@@ -79,7 +98,18 @@ final class CoopCombatDecision {
         return new CoopDecisionPolicy.Live(window, engine, snapshot.battle(), ownership, rulesForce);
     }
 
+    record Support(long owner, RankedBattle.Reinforcements allies, Map<String, StressMind.State> minds,
+                   Map<String, Integer> fieldStock) {}
+
     Optional<Accepted> apply(Snapshot snapshot, RankedBattle.Action action) {
+        return apply(snapshot, action, null);
+    }
+
+    Optional<Accepted> apply(Snapshot snapshot, RankedBattle.Action action, Support support) {
+        return apply(snapshot, action, support, null);
+    }
+
+    Optional<Accepted> apply(Snapshot snapshot, RankedBattle.Action action, Support support, RankedBattle.RaidTurn raid) {
         var state = snapshot.battle();
         String actor = state.actorId();
         Long account = actor == null ? null : ownership.get(actor);
@@ -105,9 +135,19 @@ final class CoopCombatDecision {
             if (available == 0) return Optional.empty();
             oils.put(account, available - 1);
         }
-        var mind = new ExpeditionMind(profiles, snapshot.minds(), snapshot.revealedThrough());
-        if (!(engine.command(state, action, mind) instanceof RankedBattle.Accepted accepted)) return Optional.empty();
-        var next = new Snapshot(accepted.state(), mind.snapshot(), mind.revealedThrough(), bandages, oils, fieldStock);
-        return Optional.of(new Accepted(next, List.copyOf(accepted.events())));
+        var initial = new TreeMap<>(snapshot.minds());
+        if (support != null) initial.putAll(support.minds());
+        var mind = new ExpeditionMind(profiles, initial, snapshot.revealedThrough());
+        var result = engine.command(state, action, mind, support == null ? null : support.allies(), raid);
+        if (!(result instanceof RankedBattle.Accepted accepted)) return Optional.empty();
+        var minds = new TreeMap<>(mind.snapshot());
+        if (support != null) {
+            if (accepted.state().fighter(support.allies().units().getFirst().id()) != null) {
+                bandages.put(support.owner(), support.allies().supplies().getOrDefault("bandage", 0));
+                fieldStock.put(support.owner(), support.fieldStock());
+            } else minds.keySet().removeAll(support.minds().keySet());
+        }
+        var next = new Snapshot(accepted.state(), minds, mind.revealedThrough(), bandages, oils, fieldStock);
+        return Optional.of(new Accepted(next, List.copyOf(accepted.events()), accepted.withdrawn()));
     }
 }

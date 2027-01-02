@@ -8,9 +8,10 @@ import { h } from '../../shared/dom';
 import { display, t } from '../../shared/i18n';
 import { getSetting } from '../../shared/settings';
 import type { Screen } from '../../shared/screen';
-import { loadManifest } from '../../render/assets';
+
 import { mountCantoMap, type CantoMapView } from '../../render/canto-map';
 import { LocalGame, refusal, type Reply } from '../../local/session';
+import { fieldNotes } from '../../play/traces';
 import { playExpedition } from '../../play/expedition';
 import { openRegionMap } from '../../play/region-map';
 import { openQuestBoard } from '../../shared/quest-board';
@@ -49,6 +50,7 @@ interface Saved {
   contract: number;
   roomDialogue: string[];
   played: string[];
+  answers?: Record<string, number>;
 }
 
 /** The route title of a contract, as ranked_combat.gd `_present_hub`. */
@@ -64,8 +66,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   signal.addEventListener('abort', () => loading.done(false), { once: true });
   const manifest = await localManifest(signal);
   loading.step();
-  const [assets, pack] = await Promise.all([
-    loadManifest(signal),
+  const [pack] = await Promise.all([
     fetch(manifest.pack, { signal }).then((r) => r.json() as Promise<Record<string, string>>),
   ]);
   // A function, so TypeScript does not treat the flag as fixed after the first check.
@@ -87,7 +88,6 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const game = opened.game;
   signal.addEventListener('abort', () => game.close(), { once: true });
 
-  const legend = file('maps/legend.json') as { walkable: string[] };
   const triggers = new Triggers((file('triggers.json') as { triggers: Trigger[] }).triggers);
   const dialogues = new Map<string, Dialogue>();
   for (const name of ['dialogue_prologue', 'dialogue_regions', 'dialogue_sanctuary'])
@@ -103,7 +103,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const zoneOf = (name: string): Zone => {
     let zone = zones.get(name);
     if (!zone) {
-      zone = new Zone(file(`maps/${name}.json`) as MapData, legend.walkable);
+      zone = new Zone(file(`maps/${name}.json`) as MapData);
       zones.set(name, zone);
     }
     return zone;
@@ -116,6 +116,19 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const collected = new Set<string>();
   const roomDialogue = new Set<string>();
   let guildName = '';
+  const answers: Record<string, number> = {};
+  // The personal opening may span a sign-in detour. Only authored option indexes cross to the journal.
+  async function remember(scene: string, answer: number) {
+    if (!guildName || !api.signedIn) return;
+    await api.request({
+      method: 'POST',
+      path: '/coop/v1/canto/choice',
+      body: { scene, answer },
+      signal,
+      idempotent: true,
+      parse: () => true,
+    });
+  }
 
   const caption = h('p', { class: 'caption', id: 'campaign-caption', 'aria-live': 'polite' });
   const canvas = h('div', { class: 'canto-map', id: 'canto-map' });
@@ -139,14 +152,20 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   );
   const nearby = h('ul', { id: 'nearby', class: 'nearby', 'aria-label': t('web.social.nearby') });
   const view = h('div', { class: 'campaign' }, canvas, caption, regionButton, nearby, panel, run);
+  const notes = fieldNotes('local', signal);
+  const townClues = notes.town();
+  view.append(townClues);
   root.append(view);
 
-  const map: CantoMapView = await mountCantoMap(
+  const map: CantoMapView = mountCantoMap(
     canvas,
-    assets,
     {
       canMove: () =>
-        !busy && panel.hidden === true && run.hidden === true && !view.querySelector('#region-map, #quest-board'),
+        !notes.open() &&
+        !busy &&
+        panel.hidden === true &&
+        run.hidden === true &&
+        !view.querySelector('#region-map, #quest-board'),
       moved: (at) => void step(at),
     },
     signal,
@@ -214,6 +233,17 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   document.addEventListener(
     'keydown',
     (event) => {
+      if (
+        notes.open() ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        view.querySelector('#quest-board,#region-map') ||
+        event.target instanceof HTMLInputElement
+      )
+        return;
       if (!panel.hidden && !next.hidden && ['e', 'E', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
         advance?.();
@@ -278,10 +308,13 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   }
 
   async function dialogue(id: string): Promise<void> {
-    for (const row of dialogues.get(id)?.lines ?? []) {
+    for (const [lineIndex, row] of (dialogues.get(id)?.lines ?? []).entries()) {
       if (row.text) await message(row);
       else if (row.choices?.length) {
         const picked = await choose(row.choices.map((c) => t(c.text)));
+        const scene = id.replace('canto1:', '') + '.' + String(lineIndex);
+        answers[scene] = picked;
+        if (guildName) await remember(scene, picked);
         for (const reply of row.choices[picked]?.then ?? []) await message(reply);
       }
     }
@@ -296,6 +329,10 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   }
 
   // ---- map and triggers ----------------------------------------------------------------------------------------
+  function outsideGate() {
+    const gate = zoneOf('z4_poor_quarter').anchor('hunt_gate');
+    return gate ? { x: gate.x, y: gate.y - 38 } : undefined;
+  }
   function showZone(name: string, entry = '', at?: Point): void {
     zone = zoneOf(name);
     // audio_mix.gd SCENES: the cliff-to-quarter prologue bed, the guild hall's own.
@@ -305,22 +342,25 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     const hidden = new Set(
       [...collected].filter((k) => k.startsWith(`${zone.data.id}/`)).map((k) => k.split('/')[1] ?? ''),
     );
-    map.show(zone, arrival, triggers.flags, hidden);
+    map.show(zone, zone.safeArrival(arrival, entry), triggers.flags, hidden);
     view.dataset['zone'] = zone.data.zone;
     update();
   }
 
   function update(): void {
     const target = zone.data.zone === 'Z0' ? openingTarget(triggers.flags) : '';
-    const at = target === 'east' ? zone.arrival('east') : target ? zone.anchor(target) : null;
+    const at = target === 'east' ? zone.door('east') : target ? zone.anchor(target) : null;
     map.mark(getSetting('hints') ? at : null, target === 'sword' || target === 'puddle' ? 'E' : '▼');
     view.dataset['flags'] = [...triggers.flags].sort().join(' ');
+    townClues.hidden = busy || zone.data.zone !== 'Z4' || contract < 3;
     view.dataset['contract'] = String(contract);
     view.dataset['busy'] = busy ? '1' : '';
     captionText();
   }
 
+  let showingLock = false;
   function captionText(): void {
+    showingLock = false;
     const flags = triggers.flags;
     let hint = t('web.campaign.walk');
     const zoneId = zone.data.zone;
@@ -370,9 +410,13 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     if (busy) return;
     for (const area of zone.areasAt(at)) if (await fire('enter', area)) return;
     const exit = zone.exitAt(at);
-    if (!exit) return;
+    if (!exit) {
+      if (showingLock) captionText();
+      return;
+    }
     if (!zone.exitOpen(exit, triggers.flags)) {
-      if (zone.data.zone === 'Z0') caption.textContent += ` · ${t('web.campaign.locked')}`;
+      if (!showingLock) caption.textContent = t('web.campaign.locked');
+      showingLock = true;
       return;
     }
     const door = zone.data.exits[exit];
@@ -382,6 +426,11 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   }
 
   async function interact(): Promise<void> {
+    const exit = zone.exitAt(map.avatar);
+    if (exit && zone.exitOpen(exit, triggers.flags)) {
+      await step(map.avatar);
+      return;
+    }
     const target = zone.nearAnchor(map.avatar);
     if (!target) return;
     if (target.startsWith('quest_board')) {
@@ -418,6 +467,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       collected: [...collected],
       contract,
       roomDialogue: [...roomDialogue],
+      answers,
       played,
     };
     sessionStorage.setItem(DETOUR, JSON.stringify(saved));
@@ -432,7 +482,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     if (!row) {
       await message({ text: `Canto I · ${guildName}` });
       busy = false;
-      showZone('z4_poor_quarter', '', zone.anchor('hunt_gate') ?? undefined);
+      showZone('z4_poor_quarter', '', outsideGate());
       return;
     }
     const [id, before] = row;
@@ -441,7 +491,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     if (signal.aborted) return;
     log('contract', `${id}:${result}`);
     // Back at the hunt gate first: the aftermath plays over the quarter, as on desktop.
-    showZone('z4_poor_quarter', '', zoneOf('z4_poor_quarter').anchor('hunt_gate') ?? undefined);
+    showZone('z4_poor_quarter', '', outsideGate());
     if (result === 'full_extraction') {
       contract++;
       update();
@@ -473,6 +523,15 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
         'section',
         { class: 'panel form', id: 'sanctuary', 'data-route': id },
         h('h2', {}, t('web.campaign.contract', contractName(id))),
+        id === 'canto1:tide_eye_matriarch'
+          ? h(
+              'p',
+              {},
+              document.documentElement.lang === 'vi'
+                ? 'Theo lối đá qua một trong hai ngả triều. Hạ Mẹ Mắt Triều ở hồ, hoàn thành mục tiêu rồi rút trọn vẹn.'
+                : 'Follow either tide channel to the pool. Defeat the Matriarch, finish the objective and fully extract.',
+            )
+          : null,
         h('ul', {}, ...party.map((m) => h('li', {}, display(m.id)))),
         embark,
       ),
@@ -506,6 +565,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
             notice.textContent = text;
             announce(text);
           },
+          presentation: (revision, skill, target) => game.presentation(session, revision, skill, target),
           send: async (command) => {
             const reply = await game.command(session, command);
             last = reply;
@@ -547,11 +607,13 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     for (const key of saved.roomDialogue) roomDialogue.add(key);
     contract = saved.contract;
     played.push(...saved.played);
+    Object.assign(answers, saved.answers ?? {});
     showZone(saved.zone, '', saved.at);
     if (named) {
       // Back from naming the guild on the service (T15 `_name_guild`).
       sessionStorage.removeItem(GUILD_NAMED);
       guildName = named;
+      await Promise.all(Object.entries(answers).map(([scene, answer]) => remember(scene, answer)));
       triggers.flags.add('FLAG_GUILD_NAMED');
       busy = true;
       await dialogue('canto1:prologue_named');
@@ -573,6 +635,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       lunaCampaign: {
         anchor: (name: string) => zone.anchor(name),
         area: (name: string) => {
+          if (name === 'sea_edge') return zone.anchor(name);
           const r = zone.data.areas?.[name];
           return r ? zone.center([r[0] + Math.floor(r[2] / 2), r[1] + Math.floor(r[3] / 2)]) : null;
         },
@@ -583,7 +646,8 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
         exit: (name: string) => {
           const door = zone.data.exits[name];
           if (!door) return;
-          const at = zone.center(door.rect ? [door.rect[0], door.rect[1]] : door.cell);
+          const at = zone.door(name);
+          if (!at) return;
           map.place(at);
           void step(at);
         },

@@ -1,5 +1,6 @@
 extends Control
 
+signal legacy_requested(id: String)
 signal tab_requested(index: int)
 signal close_requested
 signal member_requested(id: String)
@@ -20,6 +21,7 @@ const TABS := ["ui.explore.tab_company", "ui.explore.tab_pack", "ui.explore.tab_
 const GEAR := ["weapon", "armour", "trinket_1", "trinket_2"]
 const GEAR_BOXES := [Rect2(214, 258, 191, 29), Rect2(214, 289, 191, 29),
 	Rect2(214, 320, 94, 27), Rect2(311, 320, 94, 27)]
+const MEMORY_BOX := Rect2(420, 303, 208, 22)
 const LEAD_BOX := Rect2(89, 309, 110, 20)
 
 var members: Array = []
@@ -32,6 +34,7 @@ var _slots: Array[Button] = []
 var _tab_buttons: Array[Button] = []
 var _previous: Button
 var _next: Button
+var _memory: Button
 var _lead: Button
 var _leader := ""
 
@@ -48,6 +51,8 @@ func _ready() -> void:
 	_next = _hotspot(Rect2(357, 36, 20, 19), _cycle.bind(1))
 	_previous.accessibility_name = tr("ui.explore.notebook_prev")
 	_next.accessibility_name = tr("ui.explore.notebook_next")
+	_memory = _hotspot(MEMORY_BOX, func() -> void: legacy_requested.emit(selected["id"]))
+	_memory.hide()
 	_lead = _hotspot(LEAD_BOX, func() -> void: leader_requested.emit(selected["id"]))
 
 
@@ -61,6 +66,9 @@ func present(active_tab: int, chamber: String, party: Array, member: Dictionary,
 	_leader = leader
 	var leading: bool = selected.get("id") == _leader
 	_lead.visible = tab == 0 and not selected.is_empty()
+	_memory.visible = _lead.visible and legacy_requested.has_connections()
+	_memory.disabled = locked
+	_memory.accessibility_name = "Ký ức nhân vật" if TranslationServer.get_locale().begins_with("vi") else "Character memories"
 	_lead.disabled = locked or leading
 	_lead.accessibility_name = tr("ui.notebook.leading" if leading else "ui.notebook.lead")
 	_lead.tooltip_text = _lead.accessibility_name
@@ -251,6 +259,9 @@ func _draw_gear(index: int) -> void:
 
 
 func _draw_stats() -> void:
+	if _memory.visible:
+		_plate(MEMORY_BOX, TILE, GOLD)
+		_text(_memory.accessibility_name, MEMORY_BOX, TEXT, 16, HORIZONTAL_ALIGNMENT_CENTER)
 	_section("ui.explore.notebook_vitals", 43)
 	_vitals(selected, Vector2(419, 52), 140, true)
 	_section("ui.explore.notebook_combat", 96)

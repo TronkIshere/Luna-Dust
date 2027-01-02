@@ -52,6 +52,10 @@ public final class OssuaryDungeonTest {
             checkDustVeins(root);
             return;
         }
+        if (args.length > 2 && args[1].equals("outbreak")) {
+            outbreakStudy(root, Integer.parseInt(args[2]));
+            return;
+        }
         int seed = args.length > 1 ? Integer.parseInt(args[1]) : 11;
         new OssuaryDungeonTest(root, seed).complete(root, false);
         new OssuaryDungeonTest(root, seed).complete(root, true);
@@ -87,6 +91,9 @@ public final class OssuaryDungeonTest {
         new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(true);
         new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(false);
         checkDustVeins(root);
+        checkTiers(root);
+        checkOutbreak(root);
+        CoopOssuaryTest.checkOutbreak(root);
         var generated = new OssuaryDungeonTest(root, 0, ProceduralDungeon.VERSION, 7);
         generated.pinnedVariant = 0;
         generated.complete(root, true, "medium");
@@ -440,11 +447,23 @@ public final class OssuaryDungeonTest {
     }
 
     private static void checkDustVeins(Path root) throws Exception {
-        var routes = CantoExpeditions.load(root, CantoExpeditions.EXPLORE_AND_FIGHT);
+        var routes = CantoExpeditions.load(root, CantoExpeditions.BOSS_TIERS);
         var budgets = Map.of("easy", 10, "medium", 30, "hard", 60, "hell", 110);
+        var sessions = new RankedSessions(routes.ranked(),new WireContract(root.resolve("contracts/wire/schema.json")),
+                () -> 11, ignored -> {});
+        var features = new lunadust.rules.CharacterCombat(Map.of(),Map.of());
+        var percentages = List.of(100,125,150,180,260,260,350,350);
         for (String boss : List.of(OssuaryDungeon.BOSS, MoonwatchDungeon.BOSS, RiptideDungeon.BOSS, TidewardenDungeon.BOSS)) {
             for (var tier : budgets.entrySet()) {
-                var layout = routes.route(boss, tier.getKey(), 11, 0).layout();
+                var route = routes.route(boss, tier.getKey(), 11, 0);
+                var solo = sessions.prepareBattle(route.formations().get(boss),features).enemies().stream()
+                        .filter(unit -> unit.id().equals("foe_"+boss)).findFirst().orElseThrow();
+                for (int i=0;i<percentages.size();i++) {
+                    var scaled = CoopBossRaid.scale(solo,boss,i+1);
+                    check(scaled.hp() == Math.round(solo.hp()*percentages.get(i)/100.0)
+                            && scaled.stats().maxHp() == scaled.hp(), "incorrect raid HP "+boss+" "+tier+" "+(i+1));
+                }
+                var layout = route.layout();
                 var veins = new DustVeins(layout, tier.getKey());
                 var unique = new java.util.HashSet<>();
                 var exits = layout.exitsByRoom();
@@ -455,9 +474,27 @@ public final class OssuaryDungeonTest {
                     String room = pending.removeFirst();
                     if (reachable.add(room)) pending.addAll(exits.get(room).values());
                 }
+                int[] carried = new int[8];
                 for (String room : reachable) {
-                    for (var vein : veins.view(room, null)) check(unique.add(vein.get("id")), vein);
+                    for (var vein : veins.view(room,null)) {
+                        Object id = vein.get("id");
+                        check(unique.add(id),vein);
+                        for (int hit=0;hit<DustVeins.STRIKES-1;hit++)
+                            check(veins.accept(veins.strike(room,id))==0,"premature payout");
+                        var winner = veins.strike(room,id);
+                        var concurrent = veins.strike(room,id);
+                        int carrier = unique.size()%carried.length;
+                        carried[carrier] += veins.accept(winner);
+                        try {
+                            veins.accept(concurrent);
+                            throw new AssertionError("stale strike paid twice");
+                        } catch (IllegalStateException expected) {
+                            check(veins.strike(room,id)==null,"exhausted vein reopened");
+                        }
+                    }
                 }
+                check(java.util.Arrays.stream(carried).sum()==tier.getValue(),"group Dust cap");
+                System.out.println("DRAIN "+boss+" "+tier.getKey()+" veins="+unique.size()+" LD="+tier.getValue());
                 check(unique.size() * DustVeins.YIELD == tier.getValue() && veins.budget == tier.getValue(),
                         boss + " " + tier + " reachable veins=" + unique.size());
             }
@@ -467,8 +504,153 @@ public final class OssuaryDungeonTest {
             int seed = 1;
             int salt = 0x44555354 ^ (DustVeins.PREFIX + "1").hashCode();
             while ((new lunadust.rules.CommandRandom(seed ^ salt, 1).below(100) < 25) != ambush) seed++;
-            new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).dustVein(ambush);
+            new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 3).dustVein(ambush);
         }
+    }
+
+    private record Trip(String ending, int deaths, int ambushes, Map<String, Object> trace) {}
+
+    private boolean over() { return "complete".equals(view.get("type")); }
+
+    private void battle() {
+        for (int turn = 0; "combat".equals(view.get("type")); turn++) {
+            check(turn < 500, "Unfinished fight");
+            for (Object foe : (List<?>) view.get("combatants")) {
+                if (("foe_" + MoonwatchDungeon.BOSS).equals(((Map<?, ?>) foe).get("id"))) bossHp = ((Number) ((Map<?, ?>) foe).get("max_hp")).intValue();
+            }
+            send(ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, sessions, "test", revision));
+        }
+    }
+
+    private void clear() {
+        if (!over() && "encounter".equals(expedition().get("feature"))) {
+            send(Map.of("type", "approach", "member_id", member(), "initiative", "party"));
+            battle();
+        }
+        if (!over() && ((Number) view.get("light")).intValue() < 50 && ((List<?>) expedition().get("actions")).contains("use_oil"))
+            send(Map.of("type", "use_oil"));
+    }
+
+    /** Plays to the objective and the exit. {@code explore}: first enters the nearest unseen rooms until 14 are known. */
+    private Trip tour(String route, boolean explore, String tier, boolean outbreak) {
+        pinnedVariant = 0;
+        mining = true;
+        sessions.outbreak(outbreak);
+        send(Map.of("type", "start_run", "scenario_id", route, "tier", tier, "party_ids", roster));
+        var seen = new java.util.HashSet<>(List.of(room()));
+        var targets = new java.util.ArrayDeque<>(sessions.simulationTargets("test"));
+        int ambushes = 0;
+        for (int step = 0; ; step++) {
+            check(step < 200, "Lost in " + route);
+            clear();
+            if (over()) break;
+            String from = room();
+            if (from.equals(targets.peekFirst())) {
+                targets.removeFirst();
+                if (targets.isEmpty()) {
+                    send(Map.of("type", "extract"));
+                    break;
+                }
+            }
+            String exit = explore && targets.size() == 2 && seen.size() < 14 ? sessions.simulationStep("test", null) : null;
+            if (exit == null) exit = sessions.simulationStep("test", targets.getFirst());
+            int light = ((Number) view.get("light")).intValue();
+            send(moveCommand(exit));
+            if (over()) break; // Hunger can end a run on the road.
+            if ("combat".equals(view.get("type"))) {
+                check(outbreak && !tier.equals("easy"), "A patrol without an outbreak, or on Easy");
+                ambushes++;
+                battle();
+                if (over()) break;
+                if (room().equals(from)) continue; // Driven back. The room is known now, so the next try is quiet.
+                check(seen.add(room()), "A patrol in a room the party already knew");
+            } else {
+                seen.add(room());
+                check(((Number) view.get("light")).intValue() == Math.max(0, light - (outbreak ? 5 : 4)), view);
+            }
+        }
+        if ("full_extraction".equals(view.get("ending"))) check(sessions.bossAt("test") != null, "The boss kill has no time");
+        var receipt = (Map<?, ?>) view.get("settlement");
+        return new Trip((String) view.get("ending"), ((List<?>) receipt.get("deaths")).size(), ambushes, traces.getLast());
+    }
+
+    private static final List<String> BOSSES = List.of(OssuaryDungeon.BOSS, MoonwatchDungeon.BOSS, RiptideDungeon.BOSS, TidewardenDungeon.BOSS);
+
+    /** #521: the foes grow with the tier from layout 14 on. A run recorded on layout 13 meets the foes it had. */
+    private static void checkTiers(Path root) throws Exception {
+        var before = CantoExpeditions.load(root, CantoExpeditions.EXPLORE_AND_FIGHT);
+        var after = CantoExpeditions.load(root, CantoExpeditions.BOSS_TIERS);
+        for (String boss : BOSSES) {
+            double last = 0;
+            for (String tier : ExpeditionContent.TIERS) {
+                int foes = 0;
+                for (int seed = 1; seed <= 400; seed++) {
+                    var old = before.route(boss, tier, seed, 0).formations();
+                    var now = after.route(boss, tier, seed, 0).formations();
+                    var patrol = now.get(OssuaryDungeon.PATROL);
+                    check(old.get(OssuaryDungeon.PATROL).equals(patrol.subList(0, 1)) && old.get(boss).equals(now.get(boss)), now);
+                    check(patrol.size() <= 3 && now.equals(after.route(boss, tier, seed, 0).formations()), now);
+                    foes += patrol.size();
+                }
+                check(foes / 400.0 >= last, boss + " " + tier + " has smaller patrols than the tier below");
+                last = foes / 400.0;
+            }
+        }
+        for (String tier : ExpeditionContent.TIERS) {
+            int authored = bossHp(root, CantoExpeditions.EXPLORE_AND_FIGHT, tier);
+            check(authored == bossHp(root, CantoExpeditions.EXPLORE_AND_FIGHT, "easy"), "Layout 13 keeps the authored boss");
+            int percent = 100 + 10 * ExpeditionContent.TIERS.indexOf(tier);
+            check(bossHp(root, CantoExpeditions.BOSS_TIERS, tier) == (authored * percent + 50) / 100, "Boss HP at " + tier);
+        }
+        System.out.println("TIERS PASS patrol sizes, boss HP and the foes of older runs");
+    }
+
+    /** The Moonwatch boss as the party first sees it. */
+    private static int bossHp(Path root, int version, String tier) throws Exception {
+        for (int seed = 1; ; seed++) {
+            var test = new OssuaryDungeonTest(root, seed, version, 6);
+            if (test.tour(MoonwatchDungeon.BOSS, false, tier, false).trace() != null && test.bossHp > 0) return test.bossHp;
+        }
+    }
+
+    private int bossHp;
+
+    /** Same seed and same region state give the same run. tour() itself checks the light and the patrol rules. */
+    private static void checkOutbreak(Path root) throws Exception {
+        for (String route : BOSSES) {
+            int patrols = 0;
+            for (int seed = 1; seed <= 8; seed++) for (boolean outbreak : List.of(false, true)) {
+                var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 5).tour(route, true, "medium", outbreak);
+                var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 5).tour(route, true, "medium", outbreak);
+                check(first.equals(again), "Outbreak run is not deterministic, seed " + seed + " " + route);
+                patrols += first.ambushes();
+                new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 3).tour(route, true, "easy", outbreak);
+            }
+            check(patrols > 0, "No patrol in eight outbreak runs of " + route);
+            System.out.println("OUTBREAK PASS " + route + " light, new-room patrols and determinism, patrols=" + patrols);
+        }
+    }
+
+    private static void outbreakStudy(Path root, int runs) throws Exception {
+        var levels = Map.of("easy", 3, "medium", 5, "hard", 8, "hell", 10);
+        for (String route : BOSSES) for (boolean explore : List.of(false, true)) for (String tier : ExpeditionContent.TIERS)
+            for (boolean outbreak : List.of(false, true)) {
+                var trips = java.util.stream.IntStream.rangeClosed(1, runs).parallel().mapToObj(seed -> {
+                    try {
+                        return new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, levels.get(tier))
+                                .tour(route, explore, tier, outbreak);
+                    } catch (Exception failed) {
+                        throw new IllegalStateException("seed " + seed + " " + tier, failed);
+                    }
+                }).toList();
+                double all = trips.size() / 100.0;
+                System.out.printf(java.util.Locale.ROOT, "OUTBREAK %s %s %s %s runs=%d full=%.1f%% wipe=%.1f%% with_death=%.1f%% patrols/run=%.2f%n",
+                        route, explore ? "explore" : "direct", tier, outbreak ? "on " : "off", trips.size(),
+                        trips.stream().filter(t -> t.ending().equals("full_extraction")).count() / all,
+                        trips.stream().filter(t -> t.ending().equals("party_wipe")).count() / all,
+                        trips.stream().filter(t -> t.deaths() > 0).count() / all,
+                        trips.stream().mapToInt(Trip::ambushes).average().orElse(0));
+            }
     }
 
     private void dustVein(boolean ambush) {
@@ -512,13 +694,18 @@ public final class OssuaryDungeonTest {
             move("east", "l2");
             move("east", "l3");
             move("east", "b1");
+            int before = revision;
+            long startMs = time.get();
             fight();
+            long elapsedMs = time.get()-startMs;
+            int turns = revision-before-1;
             move("east", "b2");
             move("east", "x1");
             move("east", "h1_flood");
             move("east", "x2");
             send(Map.of("type", "extract"));
             var receipt = (Map<?, ?>) view.get("settlement");
+            System.out.println("BALANCE solo size=1 actions="+turns+" simulated_seconds="+(elapsedMs/1000)+" deaths="+((List<?>)receipt.get("deaths")).size());
             check("full_extraction".equals(view.get("ending")) && receipt.get("dust_awarded").equals(2)
                     && ((Number) receipt.get("gold_awarded")).longValue() >= 100, view);
         }
@@ -589,6 +776,7 @@ public final class OssuaryDungeonTest {
         send(Map.of("type", "approach", "member_id", member(), "initiative", "party"));
         for (int turn = 0; "combat".equals(view.get("type")); turn++) {
             check(turn < 500, "Unfinished fight at " + encounter);
+            if (mining && encounter.equals("b1")) time.addAndGet(5000);
             send(ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, sessions, "test", revision));
         }
         check("exploration".equals(view.get("type")) && room().equals(encounter)

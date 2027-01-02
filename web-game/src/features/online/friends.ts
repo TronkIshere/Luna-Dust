@@ -41,7 +41,7 @@ export function friendsPanel(
   async function find(q: string): Promise<void> {
     lastQuery = q;
     const result = await call(api, 'GET', `/social/v1/players?q=${encodeURIComponent(q)}`, signal);
-    if (signal.aborted) return;
+    if (signal.aborted || q !== lastQuery) return; // A slow answer must not replace a newer search.
     if (!result.ok) {
       say(result.failure);
       return;

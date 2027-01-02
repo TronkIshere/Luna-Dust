@@ -12,7 +12,7 @@ export interface RunJournal {
 export type WorkerCall =
   | { op: 'open'; rules: string; pack: string; seed: number; layout?: number; files: SaveFiles; run: RunJournal | null }
   | { op: 'send'; envelope: string; at?: number }
-  | { op: 'presentation'; session: string; revision: number };
+  | { op: 'presentation'; session: string; revision: number; skill: string; target: string };
 
 export type WorkerRequest = WorkerCall & { id: number };
 

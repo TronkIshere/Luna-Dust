@@ -1,0 +1,234 @@
+/* Desktop QuestBoard: 592 x 328 panel on the 640 x 360 stage. */
+#quest-board {
+  width: min(92.5vw, 164.45vh);
+  height: min(51.25vw, 91.1vh);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid #896442;
+  outline: 1px solid #5e4532;
+  outline-offset: -6px;
+  background: repeating-linear-gradient(0deg, #33251e 0 8.1%, #261b16 8.1% 8.43%, #503b2c 8.43% 8.54%);
+  color: #ded5bc;
+  box-shadow:
+    inset 0 0 40px #100c0bce,
+    0 1em 2em #0302019c;
+  container-type: inline-size;
+  image-rendering: pixelated;
+}
+#quest-board::backdrop {
+  background: #100b09d9;
+}
+#quest-board * {
+  box-sizing: border-box;
+  font-weight: 400;
+}
+#quest-board .board-surface {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42em;
+  padding: 0.72em 1em;
+  font:
+    2.6cqw/1.08 Dust,
+    Viet,
+    sans-serif;
+  font-synthesis: none;
+}
+#quest-board .row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+#quest-board :is(button, select) {
+  font: inherit;
+  padding: 0.15em 0.52em;
+  color: #ded5bc;
+  background: #211b17;
+  border: 1px solid #8f704a;
+  cursor: pointer;
+}
+#quest-board :is(button, select):is(:hover, :focus-visible):not(:disabled) {
+  color: #f5d58b;
+  outline: 1px solid #d3a457;
+  outline-offset: 1px;
+}
+#quest-board :is(h2, h3, h4, p, dl, dd) {
+  margin: 0;
+}
+#board-title {
+  font:
+    1.52em/1 DustTitle,
+    Viet;
+  letter-spacing: 0.02em;
+  flex: 1;
+  color: #e4cf9b;
+  text-shadow: 1px 2px #0d0b0a;
+}
+#quest-board .board-surface > .row {
+  border-bottom: 1px solid #806543;
+  padding-bottom: 0.38em;
+}
+#quest-board .muted {
+  color: #bba886;
+}
+#quest-board .board-list {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 0.36em;
+  grid-template-rows: auto 1fr auto;
+}
+#quest-board .board-list > .row:last-child {
+  justify-content: space-between;
+}
+#quest-board .papers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.3em 0.46em;
+  min-height: 0;
+}
+#quest-board .paper {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  text-align: left;
+  gap: 0.18em;
+  color: #39271c;
+  border: 0;
+  background: transparent;
+  padding: 0.65em 0.75em 0.44em;
+  --paper: #dfc59a;
+  filter: drop-shadow(0.12em 0.18em 0.08em #140e0a99);
+}
+#quest-board .paper-event {
+  --paper: #cbd0a8;
+}
+#quest-board .paper-bounty {
+  --paper: #d8ab8b;
+}
+#quest-board .paper:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+  mask: url('/generated/hud/paper.png') center/100% 100%;
+  box-shadow: inset 0 0 1.5em #63482766;
+}
+#quest-board .paper:after {
+  content: '';
+  position: absolute;
+  left: 49%;
+  top: 10%;
+  width: 0.3em;
+  height: 0.3em;
+  background: #74382f;
+  box-shadow:
+    1px 2px #44251e,
+    inset 1px 1px #b37156;
+}
+#quest-board .paper > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#quest-board .paper small {
+  font-size: 0.84em;
+  color: #684830;
+}
+#quest-board .paper strong {
+  font:
+    1.01em/1.1 DustTitle,
+    Viet;
+}
+#quest-board .paper span {
+  font-size: 0.91em;
+}
+#quest-board .paper:is(:hover, :focus-visible):not(:disabled) {
+  color: #24180f;
+  filter: brightness(1.09);
+  outline: 1px solid #d3a457;
+}
+#board-back {
+  align-self: center;
+}
+#board-detail {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+  padding: 0.65em 1.15em;
+  background: #1b1612e6;
+  border: 1px solid #896442;
+  scrollbar-color: #806543 #211b17;
+}
+#board-detail h3 {
+  font:
+    1.4em DustTitle,
+    Viet;
+  color: #e4cf9b;
+}
+#board-detail p {
+  margin: 0.16em 0 0.35em;
+}
+#board-detail h3 + p {
+  color: #ba9c73;
+}
+#board-detail dl {
+  display: grid;
+  grid-template-columns: minmax(0, 42%) 1fr;
+  font-size: 0.94em;
+}
+#board-detail :is(dt, dd) {
+  padding: 0.17em 0.28em;
+  border-top: 1px solid #49382c;
+  overflow-wrap: anywhere;
+}
+#board-detail dt {
+  color: #bfa783;
+}
+#board-detail dd {
+  color: #eee1c4;
+}
+#board-detail [data-fact='reward'] + dd,
+#board-detail [data-fact='difficulty'] + dd {
+  color: #e7bd65;
+}
+#board-detail .board-actions:not(:empty),
+#board-prepare {
+  margin-top: 0.48em;
+}
+#board-status {
+  color: #ecd194;
+}
+#quest-board:lang(vi) .board-surface {
+  font-size: 2.25cqw;
+}
+#quest-board:lang(vi) .paper strong {
+  font-family: Viet;
+}
+
+#board-detail[data-paper] {
+  font-size: 0.91em;
+}
+#quest-board .paper:after {
+  top: 17%;
+  width: 0.38em;
+  height: 0.38em;
+}
+#quest-board .paper:before {
+  inset: -4% 0;
+}
+#quest-board .paper {
+  padding-left: 1em;
+  padding-right: 1em;
+}
+#quest-board .paper strong {
+  font-size: 0.97em;
+}

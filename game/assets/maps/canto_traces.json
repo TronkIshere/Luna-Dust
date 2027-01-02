@@ -1,0 +1,59 @@
+{
+  "town": ["town_talk", "julian_inn", "alice_chapel"],
+  "traces": {
+    "town_talk": {
+      "title": ["Fish market", "Chợ cá"],
+      "object": ["Three brass tags", "Ba thẻ đồng"],
+      "inscription": ["Three divers' tags hang above the stall. Someone has scratched out the names. The fourth nail is new.", "Ba thẻ thợ lặn treo trên sạp. Ai đó đã cạo mất tên. Chiếc đinh thứ tư còn mới."],
+      "quote": "01"
+    },
+    "julian_inn": {
+      "title": ["Low Lantern  /  Julian", "Quán Đèn Thấp  /  Julian"],
+      "object": ["The bottom of a cup", "Đáy cốc"],
+      "inscription": ["Julian sets down his cup. In the beer he draws three strokes, leaves a gap, then draws three more.", "Julian đặt cốc xuống. Ông vạch ba nét trên vũng bia, chừa một khoảng, rồi vạch thêm ba nét."],
+      "quote": "06", "art": "julian"
+    },
+    "alice_chapel": {
+      "title": ["Patched Chapel  /  Alice", "Nhà nguyện Vá  /  Alice"],
+      "object": ["A votive candle", "Nến cầu hồn"],
+      "inscription": ["The wick is cold. A green light shines through the wax where it meets the stone.", "Bấc nến đã nguội. Chỗ sáp dính vào nền đá vẫn hắt lên một quầng xanh."],
+      "quote": "04", "art": "alice"
+    },
+    "tidecaves_entry": {
+      "title": ["Cavern mouth", "Cửa hang"],
+      "object": ["Claw marks", "Vết cào"],
+      "inscription": ["Three strokes, a gap, three more. Only the last groove is deep. A scrap of a diver's line is wedged in it.", "Ba nét, một khoảng trống, rồi ba nét nữa. Chỉ rãnh cuối cùng hằn sâu. Một mẩu dây lặn mắc trong đó."],
+      "quote": "01", "room": "riptide.a1"
+    },
+    "tidecaves_deep": {
+      "title": ["Beyond the tide channels", "Sau hai ngả triều"],
+      "object": ["A broken charm", "Bùa vỡ"],
+      "inscription": ["A diver's knot holds the two halves together. Beneath the salt, three strokes on either side of the break.", "Một nút dây thợ lặn giữ hai nửa bùa. Dưới lớp muối, mỗi bên vết vỡ đều có ba nét khắc."],
+      "quote": "04", "room": "riptide.g1", "art": "maddened_merfolk"
+    },
+    "ossuary_well": {
+      "title": ["Ossuary Well", "Giếng Hài Cốt"], "art": "root_mother",
+      "object": ["Root-Mother", "Mẹ Rễ"], "quote": "02",
+      "inscription": ["One of the roots wears a wedding band. As the lantern draws near, the finger curls.", "Một nhánh rễ đeo nhẫn cưới. Đèn vừa rọi tới, ngón tay co lại."],
+      "family": "ossuary", "stage": "boss_ossuary_well", "high": ["l3"], "medium": ["l1","l2","c2"]
+    },
+    "moonwatch_temple": {
+      "title": ["Moonwatch Temple", "Đền Vọng Nguyệt"], "art": "moonwatch_beast",
+      "object": ["Moonwatch Beast", "Thú Vọng Nguyệt"], "quote": "03",
+      "inscription": ["Every dial faces the moon. One has been wrenched round to face the door you came through.", "Mọi mặt đồng hồ đều hướng về trăng. Riêng một chiếc bị bẻ ngoặt về phía cửa ngươi vừa bước qua."],
+      "family": "moonwatch", "stage": "boss_moonwatch", "high": ["o2"], "medium": ["g2","g3","o1"]
+    },
+    "tide_pool": {
+      "title": ["Tide pool", "Hồ triều"], "art": "tide_eye_matriarch",
+      "object": ["Tide-Eye Matriarch", "Mẹ Mắt Triều"], "quote": "02",
+      "inscription": ["Three notches above the water. Three below. At the first ripple, the lower three open their eyes.", "Ba vạch trên mặt nước. Ba vạch bên dưới. Nước vừa gợn, ba vạch dưới mở mắt."],
+      "family": "riptide", "stage": "boss_tide_matriarch", "high": ["g4"], "medium": ["g1","g2","g3","c2"]
+    },
+    "grotto_approach": {
+      "title": ["The grotto", "Hang sâu"], "art": "tidewarden",
+      "object": ["Tidewarden", "Kẻ Canh Triều"], "quote": "01",
+      "inscription": ["The lamp swings towards the sea. Its flame bends the other way, towards a pulse beneath the iron.", "Đèn chao về phía biển. Ngọn lửa nghiêng ngược lại, về phía một nhịp đập dưới lớp sắt."],
+      "family": "warden_grotto", "stage": "boss_tidewarden_grotto", "high": ["g3"], "medium": ["g1","g2","c2"]
+    }
+  }
+}

@@ -88,6 +88,8 @@ class Mixer {
   private stress = 0;
   private light = 'bright';
   private highTide = false;
+  private safe = false;
+  private unrest = 0;
   private intents = new Map<string, string>();
   private intentRound = -1;
   private readonly pendingIntents = new Map<string, string>();
@@ -123,6 +125,18 @@ class Mixer {
   private url(cue: string): string | null {
     const url = this.manifest?.audio?.[cue];
     return url ? `/${url}` : null;
+  }
+
+  /** #519: how restless the region is (0 calm to 3 outbreak). It adds a quiet bed under the dungeon ambience. */
+  region(stage: number): void {
+    if (stage === this.unrest) return;
+    this.unrest = stage;
+    if (this.mode === 'exploration') this.unrestBed();
+  }
+
+  private unrestBed(): void {
+    const bed = this.safe || this.unrest === 0 ? '' : 'm02-whispers-in-the-fog.ogg';
+    this.bed('Detail', bed, bed ? ([QUIET, -36, -31, -26][this.unrest] ?? QUIET) : QUIET);
   }
 
   // ---- scenes ----------------------------------------------------------------------------------------------------
@@ -168,7 +182,8 @@ class Mixer {
     this.bed('Music', music, safe ? -17 : musicLevel(stress));
     this.bed('Ambience', ambience, safe ? -21 : -26);
     this.bed('Tide', tidecaves && highTide && !safe && light !== 'pitch' ? 'm06-tide-pad.ogg' : '', -24);
-    this.bed('Detail', '', QUIET);
+    this.safe = safe;
+    this.unrestBed();
     if (tidecaves && highTide && !this.highTide) this.play('library/a05-surge.wav', -21);
     this.highTide = tidecaves && highTide;
   }

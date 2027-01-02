@@ -179,7 +179,7 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** DONE (local hosting, owner ruling 2026-12-05)
+- **Status:** DONE
 - **Started:** —
 - **Branch:** feature/454-p15-deploy-01
 - **PR:** #500 (merged); gate PR records the local host
@@ -189,7 +189,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** web-game/deploy/{serve.mjs,release.mjs,README.md}, web-game/tools/e2e-deploy.mjs, web-game/src/app/main.ts, web-game/src/shared/strings/web.{en,vi}.json, web-game/.gitignore, docs/planning/phases/evidence/p15-deploy/{README.md,e2e-deploy.json,deploy-fresh.png}
 - **Tests run and results:** e2e-deploy PASS; e2e 11/11, e2e-local 15/15, e2e-play 10/10, e2e-campaign PASS, e2e-online 6/6, unit 48
 - **AC status:** All six met at local scope: the owner ruled on 2026-12-05 to run on local hosting. Build p15-9c548291 is live at http://127.0.0.1:18096 (deploy/releases); e2e-deploy PASS again on 9c548291 (results in evidence/p15-gate/e2e-deploy.json).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** `web-game/deploy/serve.mjs` (`LUNA_RELEASES`, `LUNA_API`, `PORT`; `/api`, `/healthz`, `/readyz`, `/client-log`) and `web-game/deploy/release.mjs` (publish, rollback, list), documented in `web-game/deploy/README.md`.
 - **Known limitations / remaining work:** No hosting target named in the plan; audio 95.6 MB WAV/FLAC untranscoded (no encoder in the toolchain); only Chrome 158 measured; loopback network.
 - **Blockers:** #444 open, #445 open, #449 open, #450 open, #453 open
 - **Decisions made during execution:** —

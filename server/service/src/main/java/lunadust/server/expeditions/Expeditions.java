@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import lunadust.server.worldstate.WorldCycles;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedAuthority;
 import lunadust.runtime.DungeonRotation;
@@ -52,6 +53,7 @@ public class Expeditions {
     private final Forge forge;
     private final JdbcClient jdbc;
     private final QuestDeparture departure;
+    private final WorldCycles cycles;
     private final CantoPacks cantos;
     private final WorldState world;
     private final TradeJournal trades;
@@ -109,7 +111,7 @@ public class Expeditions {
      * Loads the deployed pack (content root) and every archived version under {@code <archive>/core/<any>}, so logs
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
-    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world, QuestDeparture departure,
+    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world, QuestDeparture departure, WorldCycles cycles,
                        TradeJournal trades, FallenRecoveryStore recovery, Forge forge,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
@@ -120,6 +122,7 @@ public class Expeditions {
         this.recovery = recovery;
         this.jdbc = jdbc;
         this.departure = departure;
+        this.cycles = cycles;
         this.cantos = cantos;
         this.world = world;
         this.trades = trades;
@@ -231,6 +234,7 @@ public class Expeditions {
             synchronized (lock(account)) {
                 int[] version = {0};
                 long[] acceptedAt = {0};
+                boolean[] outbreak = {false};
                 var layout = new java.util.HashMap<String, Object>();
                 boolean start = request.get("command") instanceof Map<?, ?> action && "start_run".equals(action.get("type"));
                 if (paper != null && !start) {
@@ -250,7 +254,10 @@ public class Expeditions {
                         throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The session name is reserved for paired expeditions.");
                     }
                     if (paper != null) {
-                        departure.solo(account, paper, ((Map<?, ?>) request.get("command")).get("scenario_id"));
+                        var cmd=(Map<?,?>)request.get("command");
+                        if (departure.solo(account,paper,cmd.get("scenario_id")) &&
+                                (!(cmd.get("party_ids") instanceof java.util.List<?> ids) || ids.size()!=4))
+                            throw lunadust.server.sanctuary.QuestContracts.unavailable();
                     }
                     Host host = host(account, seq - 1);
                     int active = activeVersion();
@@ -275,7 +282,18 @@ public class Expeditions {
                                 """).params(LOG_TYPE, Long.toString(account), historyKey).query(Long.class).single();
                         variant = DungeonRotation.pick(scenario, difficulty, "account:" + account, ordinal, rewardRandom.nextInt(), layoutVersion);
                     }
+                    outbreak[0] = cycles.stirs(account, sessionId);  // logged below: a replay must see the same region
+                    host.authority.outbreak(outbreak[0]);
                     Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion, true, true, true);
+                    if (paper!=null && !knownSession && "command_result".equals(reply.get("type"))) {
+                        var cmd=(Map<?,?>)request.get("command");
+                        departure.bind(paper,java.util.List.of(account),sessionId,cmd.get("tier") instanceof String t?t:"easy");
+                    }
+                    if ("command_result".equals(reply.get("type")) && request.get("command") instanceof Map<?,?> cmd) {
+                        if (start && !knownSession && cmd.get("scenario_id") instanceof String route)
+                            cycles.pin(route, java.util.List.of(account), sessionId, null);
+                        if ("mine".equals(cmd.get("type"))) cycles.mined(account, sessionId, cmd, reply);
+                    }
                     if (!knownSession && variant != null && "command_result".equals(reply.get("type"))) {
                         layout.put("layout_variant", variant);
                         layout.put("layout_version", layoutVersion);
@@ -283,7 +301,9 @@ public class Expeditions {
                     }
                     host.lastSeq = seq;
                     settlements.chargeRest(account, request, reply);
-                    settlements.project(account, reply);  // same transaction: settles exactly once with the command
+                    settlements.project(account, reply, null, java.util.List.of(),
+                            reply.get("view") instanceof Map<?,?> v && v.containsKey("settlement")
+                                    ? host.authority.journeys(sessionId) : java.util.List.of(), host.authority.bossAt(sessionId));
                     if (reply.get("view") instanceof Map<?, ?> view && view.containsKey("settlement")) {
                         var fallen = host.authority.recoveryOrigin(sessionId);
                         if (fallen != null) recovery.open(account, sessionId, null, host.version, fallen);
@@ -293,6 +313,7 @@ public class Expeditions {
                     return new StoredResponse(200, ContentJson.write(reply));
                 }, () -> "{\"pack_version\":" + version[0] + ",\"recovery_v1\":true"
                         + ",\"dust_drop_v1\":" + dustDrop + ",\"mining_v1\":true,\"forge_v1\":true,\"priestess_v1\":true,\"accepted_at_ms\":" + acceptedAt[0]
+                        + (outbreak[0] ? ",\"outbreak\":true" : "")
                         + (layout.containsKey("layout_variant") ? ",\"layout_variant\":" + layout.get("layout_variant")
                                 + ",\"layout_version\":" + layout.get("layout_version") : "")
                         + (layout.containsKey("layout_history_key") ? ",\"layout_history_key\":" + ContentJson.write(layout.get("layout_history_key")) : "")
@@ -391,14 +412,15 @@ public class Expeditions {
 
     public Object cooperativeModifier() { return world.activeModifier(REGION); }
 
-    /** Called under both account sequence locks so a new paired ID cannot alias legacy solo history. */
-    public String newCooperativeSession(long first, long second) {
+    /** Called under all account sequence locks so a new paired ID cannot alias legacy solo history. */
+    public String newCooperativeSession(java.util.List<Long> members) {
         String session = COOP_SESSION_PREFIX + java.util.UUID.randomUUID();
         boolean used = jdbc.sql("""
-                SELECT EXISTS (SELECT 1 FROM command_log WHERE resource_type = ? AND resource_id IN (?, ?)
-                        AND coalesce(command->'request', command)->>'session_id' = ?)
-                   OR EXISTS (SELECT 1 FROM coop_expeditions WHERE pinned_inputs->>'session_id' = ?)""")
-                .params(LOG_TYPE, Long.toString(first), Long.toString(second), session, session).query(Boolean.class).single();
+                SELECT EXISTS (SELECT 1 FROM command_log WHERE resource_type = :type AND resource_id IN (:members)
+                        AND coalesce(command->'request', command)->>'session_id' = :session)
+                   OR EXISTS (SELECT 1 FROM coop_expeditions WHERE pinned_inputs->>'session_id' = :session)""")
+                .param("type", LOG_TYPE).param("members", members.stream().map(Object::toString).toList())
+                .param("session", session).query(Boolean.class).single();
         if (used) throw new IllegalStateException("A new paired expedition ID is already in use");
         return session;
     }
@@ -432,6 +454,7 @@ public class Expeditions {
                 restoreEffect(account, rebuilt, events.removeFirst());
             }
             rebuilt.seeds.at(entry.seq());
+            rebuilt.authority.outbreak(Boolean.TRUE.equals(logged.get("outbreak")));
             Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"), Boolean.TRUE.equals(logged.get("recovery_v1")),
                     (Boolean) logged.get("dust_drop_v1"),
                     logged.get("accepted_at_ms") instanceof Number clock ? clock.longValue() : null,

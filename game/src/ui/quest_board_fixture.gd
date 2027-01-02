@@ -74,7 +74,7 @@ func _detail(row: Array, locale: String) -> Dictionary:
 			facts = [
 				_fact("difficulty", "Độ khó" if vi else "Difficulty", difficulty),
 				_fact("duration", "Thời lượng" if vi else "Duration", duration),
-				_fact("reward", "Thưởng hoàn tất" if vi else "Completion reward", "%d LD" % entry[4]),
+				_fact("reward", "Thưởng hoàn tất" if vi else "Completion reward", ("%d vàng" if vi else "%d gold") % entry[4]),
 				_fact("partial_reward", "Rút sớm" if vi else "Partial extraction",
 					"Chiến lợi phẩm đã bảo toàn" if vi else "Secured loot"),
 				_fact("minimum_players", "Người chơi tối thiểu" if vi else "Minimum players",
@@ -99,11 +99,11 @@ func _detail(row: Array, locale: String) -> Dictionary:
 				_fact("open_seats", "Chỗ trống" if vi else "Open seats", "1/2"),
 				_fact("departure", "Giờ dự kiến" if vi else "Departure", "21:00")]
 		"bounty":
-			summary = "Thưởng 18 LD" if vi else "18 LD reward"
+			summary = "Thưởng 18 vàng" if vi else "18 gold reward"
 			body = "Nhận truy nã tại khu vực săn chỉ định." if vi else "A bounty for the designated hunt area."
 			facts = [_fact("target", "Mục tiêu" if vi else "Target", row[3] if vi else row[2]),
 				_fact("area", "Khu vực" if vi else "Area", "Ancient Ruins"),
-				_fact("reward", "Tiền thưởng" if vi else "Reward", "18 LD"),
+				_fact("reward", "Tiền thưởng" if vi else "Reward", "18 vàng" if vi else "18 gold"),
 				_fact("deadline", "Hạn nhận" if vi else "Deadline", "22:00")]
 		"notice":
 			summary = "Tin từ Hội Quán" if vi else "Guild Hall notice"

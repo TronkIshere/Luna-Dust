@@ -154,7 +154,7 @@ Synchronised from the GitHub issue:
 - **Status:** DONE
 - **Started:** 2026-12-04
 - **Branch:** `feature/444-p15-local-01`
-- **PR:** —
+- **PR:** #488
 - **Last verified commit:** —
 - **Merged commit:** b1bb6da4
 - **Work completed:** Local play in the browser. `web-game/rules/` compiles `server/rules` and `server/runtime` with TeaVM 0.17.0 through the server's Maven wrapper, adding only `BrowserRules` (the entry point) and JDK stand-ins for `MessageDigest` and `FileChannel`. The server sources take only the `ContentText.read`/`hex` helpers in place of `Files.readString`/`HexFormat`, with no lock patches. The exporter publishes the bundle and content pack under hashed names. The `src/local/` Worker answers wire v2 envelopes in player mode and journals the run in progress, so a reload restores it after a replay check. The IndexedDB save uses two slots written in one transaction; a failed write aborts. A Web Lock gives one tab the save. Recovery covers newer, unreadable and refused saves; export and import also accept desktop `settlements-v1.json`. Storage problems show on a status line. `public/sw.js` pins one build per cache and never caches `/api`; the update banner hands over to a waiting worker. Title Continue and New Game open local play. Also: `rules-check.mjs` (11 golden replays), `e2e-local.mjs` (12 scenarios), CONVENTIONS §6, README, D-69.

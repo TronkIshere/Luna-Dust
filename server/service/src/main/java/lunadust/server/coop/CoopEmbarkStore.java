@@ -13,8 +13,9 @@ final class CoopEmbarkStore {
         Party { members = List.copyOf(members); }
     }
 
-    record Choice(long account, List<String> roster, List<?> supplies) {
-        Choice { roster = List.copyOf(roster); }
+    record Choice(long account, List<String> roster, List<?> supplies, List<String> preferred) {
+        Choice { roster = List.copyOf(roster); preferred = List.copyOf(preferred); }
+        Choice(long account, List<String> roster, List<?> supplies) { this(account, roster, supplies, roster); }
     }
 
     record Boundary(long sequence, long effect) {}
@@ -49,32 +50,37 @@ final class CoopEmbarkStore {
 
     void saveChoice(Party locked, Choice choice) {
         requireTransaction();
-        if (!locked.members().contains(choice.account()) || choice.roster().size() != 2 || choice.roster().getFirst().equals(choice.roster().getLast())) {
+        if (!locked.members().contains(choice.account()) || !List.of(2, 4).contains(choice.roster().size())
+                || choice.roster().stream().distinct().count() != choice.roster().size()
+                || choice.preferred().size() != 2 || choice.preferred().stream().distinct().count() != 2
+                || !choice.roster().containsAll(choice.preferred())) {
             throw new IllegalArgumentException("Select two distinct members for an account in the forming party");
         }
         jdbc.sql("""
-                INSERT INTO coop_roster_choices (party_id, account_id, roster, packed_supplies) VALUES (?, ?, ?::jsonb, ?::jsonb)
-                ON CONFLICT (party_id, account_id) DO UPDATE SET roster = EXCLUDED.roster, packed_supplies = EXCLUDED.packed_supplies""")
-                .params(locked.id(), choice.account(), ContentJson.write(choice.roster()), ContentJson.write(choice.supplies())).update();
+                INSERT INTO coop_roster_choices (party_id, account_id, roster, packed_supplies, preferred) VALUES (?, ?, ?::jsonb, ?::jsonb, ?::jsonb)
+                ON CONFLICT (party_id, account_id) DO UPDATE SET roster = EXCLUDED.roster, preferred = EXCLUDED.preferred, packed_supplies = EXCLUDED.packed_supplies""")
+                .params(locked.id(), choice.account(), ContentJson.write(choice.roster()), ContentJson.write(choice.supplies()), ContentJson.write(choice.preferred())).update();
     }
 
     List<Choice> choices(Party locked) {
         return jdbc.sql("""
-                SELECT c.account_id, c.roster::text, coalesce(c.packed_supplies::text, 'null') FROM coop_roster_choices c JOIN party_members m
+                SELECT c.account_id, c.roster::text, coalesce(c.packed_supplies::text, 'null'), coalesce(c.preferred,c.roster)::text FROM coop_roster_choices c JOIN party_members m
                 ON m.party_id = c.party_id AND m.account_id = c.account_id
                 WHERE c.party_id = ? AND m.left_at IS NULL ORDER BY c.account_id""")
                 .param(locked.id()).query((row, index) -> new Choice(row.getLong(1), ((List<?>) ContentJson.read(row.getString(2)))
-                        .stream().map(String.class::cast).toList(), (List<?>) ContentJson.read(row.getString(3)))).list();
+                        .stream().map(String.class::cast).toList(), (List<?>) ContentJson.read(row.getString(3)),
+                        ((List<?>) ContentJson.read(row.getString(4))).stream().map(String.class::cast).toList())).list();
     }
 
     /** Called after both company stream locks are held and both prepared rosters pass the real rules capacity check. */
     long embark(Party locked, long requestingAccount, int packVersion, int seed, Map<String, Object> pinned,
                 List<Choice> validated, Map<Long, Boundary> boundaries) {
         requireTransaction();
-        if (requestingAccount != locked.leader() || locked.members().size() != 2
+        if (requestingAccount != locked.leader() || locked.members().size() < 2
+                || locked.members().size() > lunadust.runtime.HostedCoopExpedition.MAX_ACCOUNTS
                 || !validated.stream().map(Choice::account).sorted().toList().equals(locked.members())
                 || !boundaries.keySet().containsAll(locked.members())) {
-            throw new IllegalArgumentException("Only a leader with two validated rosters can embark");
+            throw new IllegalArgumentException("Only a leader with validated rosters can embark");
         }
         long run = jdbc.sql("""
                 INSERT INTO coop_expeditions (sanctuary_party_id, content_version, layout_seed, pinned_inputs)

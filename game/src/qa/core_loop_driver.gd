@@ -55,7 +55,7 @@ func run(controller: Node, fixture_path: String) -> void:
 		var ending: String = _view()["ending"]
 		await _capture("expedition-%d-result" % (index + 1))
 		(_controller.get_node("UI/Result/Again") as Button).pressed.emit()
-		if not await _until(func() -> bool: return _screen.visible and not _controller.get("_busy")):
+		if not await _until(_back_home):
 			_fail("The game did not return to the Sanctuary")
 			return
 		var after: Dictionary = _hub()
@@ -255,6 +255,12 @@ func _rest() -> bool:
 	return true
 
 
+## Offline the Sanctuary screen returns; online the town does, with the notebook closed (#482).
+func _back_home() -> bool:
+	var town: Variant = _controller.get("_shared")
+	return (_screen.visible or (is_instance_valid(town) and town.visible)) and not _controller.get("_busy")
+
+
 func _hub() -> Dictionary:
 	return _controller.get("_hub_view")
 
@@ -307,7 +313,7 @@ func _session(minutes: float, tester: int, pace_ms: int) -> void:
 		var ending: String = _view()["ending"]
 		await get_tree().create_timer(pace_ms / 1000.0).timeout
 		(_controller.get_node("UI/Result/Again") as Button).pressed.emit()
-		if not await _until(func() -> bool: return _screen.visible and not _controller.get("_busy")):
+		if not await _until(_back_home):
 			_fail("The game did not return to the Sanctuary")
 			return
 		var after: Dictionary = _hub()

@@ -69,7 +69,8 @@ class IdentityTest {
     void registrationErrorsAreDocumented() {
         String email = email();
         assertError(api.post("/auth/register", credentials("not-an-email", "long enough password")), 400, "invalid_request");
-        assertError(api.post("/auth/register", credentials(email, "short")), 400, "invalid_request");
+        assertError(api.post("/auth/register", credentials(email, "seven77")), 400, "invalid_request");
+        assertEquals(201, api.post("/auth/register", credentials(email(), "eight888")).statusCode());
         assertError(api.post("/auth/register", "{not json"), 400, "invalid_request");
         assertEquals(201, api.post("/auth/register", credentials(email, "long enough password")).statusCode());
         assertError(api.post("/auth/register", credentials(email.toUpperCase(), "long enough password")), 409, "email_taken");

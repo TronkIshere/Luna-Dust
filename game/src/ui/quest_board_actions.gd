@@ -69,6 +69,20 @@ func _refresh() -> void:
 				_status.text = "ui.quest_board.unavailable"
 				return
 			_render_activity(events["response"], applications["response"])
+			if _source is HostedQuestBoard:
+				var contracts: Dictionary = await _source.request("/contracts")
+				if not is_inside_tree() or _version != version:
+					return
+				var vi := Localization.language() == "vi"
+				_action(_content, "Xin cứu hộ cho tổn thất gần nhất" if vi else "Request rescue for latest loss", "/rescue")
+				for entry: Dictionary in contracts.get("response", {}).get("contracts", []):
+					var amount := 0 if entry["status"] == "failed" else int(entry["reward"])
+					var badge := "Đã xuất phát · Quyền thưởng còn hiệu lực" if vi else "Departed · Reward protected"
+					if entry["status"] == "failed":
+						badge = "Thất bại" if vi else "Failed"
+					elif entry["status"] == "paid":
+						badge = "Đã trả" if vi else "Paid"
+					_line("%s   /   %s   /   %d %s" % [Localization.display(entry["route"]), badge, amount, "vàng" if vi else "gold"])
 	_status.text = ""
 
 
@@ -157,6 +171,8 @@ func _perform(path: String) -> void:
 	_acting = false
 	if result.get("status", 0) in [200, 201]:
 		await _refresh()
+		if is_inside_tree() and path == "/rescue":
+			_status.text = "ui.quest_board.rescue_posted"
 		if is_inside_tree() and path == "/parties":
 			_status.text = "ui.quest_board.party_created"
 	else:

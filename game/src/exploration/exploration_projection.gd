@@ -114,9 +114,15 @@ static func _valid_room_plan(plan: Variant, exits: Variant) -> bool:
 	for key: String in ["spawn", "foe"]:
 		if not _room_point(plan.get(key), rows, width):
 			return false
+	# Direct travel has no station mechanics. A puzzle plan still needs all three groups.
+	var travel: bool = plan.get("stations") == []
 	for key: String in ["stations", "relays", "resonators", "current"]:
 		var points: Variant = plan.get(key)
-		if not points is Array or (points.size() > 8 if key == "current" else points.size() != 3):
+		if not points is Array:
+			return false
+		if travel and not points.is_empty():
+			return false
+		if not travel and (points.size() > 8 if key == "current" else points.size() != 3):
 			return false
 		for site: Variant in points:
 			if not _room_point(site, rows, width):

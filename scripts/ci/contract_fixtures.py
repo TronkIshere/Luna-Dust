@@ -164,6 +164,12 @@ def contract_cases():
     }
     expedition_view = {**view_result, 'view': {**exploration, 'expedition': expedition}}
     p3('public expedition projection with sixteen pack slots', expedition_view)
+    travel = {'rows': ['#############'] + ['#...........#'] * 7 + ['#############'],
+              'doors': {'east': [11, 4]}, 'spawn': [2, 4], 'foe': [9, 4],
+              'stations': [], 'relays': [], 'resonators': [], 'current': []}
+    for name, plan, valid in [('direct travel without puzzles', travel, True),
+                              ('partial station list', {**travel, 'stations': [[3, 4]]}, False)]:
+        p3(name, {**view_result, 'view': {**exploration, 'expedition': {**expedition, 'room_plan': plan}}}, valid)
     p3('expedition room shows its foe by type', {**view_result, 'view': {**exploration, 'expedition': {
         **expedition, 'feature': 'encounter', 'foe_type_id': 'canto1:repeater'}}})
     p3('expedition foe_type_id must be an ID', {**view_result, 'view': {**exploration, 'expedition': {

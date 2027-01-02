@@ -33,7 +33,7 @@ public final class Exploration {
 
     public enum ItemKind { SUPPLY, FOUND_LOOT, RECOVERED_GEAR, MINERAL }
     public enum CampSkill { TEND, COMFORT }
-    public enum BattleOutcome { VICTORY, RETREAT, WIPE }
+    public enum BattleOutcome { VICTORY, RETREAT, WIPE, OVERRUN }
     public enum Reward { FULL, PARTIAL, NONE }
 
     public enum Ending {
@@ -96,7 +96,7 @@ public final class Exploration {
             }
         }
 
-        Member vitals(int hp, int stress, boolean dead) {
+        public Member vitals(int hp, int stress, boolean dead) {
             return new Member(id, maxHp, hp, stress, checkAttribute, stealthModifier, deathblowResistance, dead);
         }
 
@@ -324,6 +324,25 @@ public final class Exploration {
         return stroke.accept();
     }
 
+    /** #519: the light cost of the next moves, for a region whose state changes during a run. */
+    public State withLightDecay(State state, int decay) {
+        if (decay < 1 || decay > 100) throw new IllegalArgumentException("Invalid light decay");
+        return decay == state.lightDecay() ? state : new State(state.rulesHash(), state.seed(), state.sequence(), state.roomId(),
+                state.previousRoom(), state.light(), decay, state.transitions(), state.party(), state.pack(), state.visited(),
+                state.resolved(), state.discoveredHidden(), state.objectiveDone(), state.pendingEncounter(), state.ending());
+    }
+
+    /** #519: a patrol meets the party as it enters an open room. The foe is seen first, so the opening is normal. */
+    public State meetPatrol(State state, String encounter) {
+        if (state.pendingEncounter() != null || state.ending() != null || state.previousRoom() == null
+                || currentFeature(state) instanceof Encounter) throw new IllegalArgumentException("No room for a patrol");
+        requireId(encounter);
+        return new State(state.rulesHash(), state.seed(), state.sequence(), state.roomId(), state.previousRoom(), state.light(),
+                state.lightDecay(), state.transitions(), state.party(), state.pack(), state.visited(), state.resolved(),
+                state.discoveredHidden(), state.objectiveDone(),
+                new PendingEncounter(encounter, RankedBattle.Opening.NORMAL, false), null);
+    }
+
     public String visibleFeature(State state) {
         Feature feature = currentFeature(state);
         if (feature instanceof Curio) return "curio";
@@ -408,6 +427,7 @@ public final class Exploration {
         if (state.pendingEncounter() == null || battle.outcome() == null || battle.acceptedSequence() < state.sequence()
                 || battle.acceptedSequence() == Long.MAX_VALUE
                 || battle.outcome() == BattleOutcome.RETREAT && (state.previousRoom() == null || state.pendingEncounter().sealed())
+                || battle.outcome() == BattleOutcome.OVERRUN && !state.pendingEncounter().sealed() && state.previousRoom() != null
                 || battle.light() < 0 || battle.light() > 100 || battle.pack().size() > MAX_PACK_SLOTS
                 || battle.party().size() != state.party().size()
                 || (battle.outcome() == BattleOutcome.WIPE) != battle.party().stream().allMatch(Member::dead)
@@ -655,6 +675,7 @@ public final class Exploration {
             if (battle.outcome() == BattleOutcome.VICTORY) {
                 if (features.get(roomId) instanceof Encounter) resolved.add(roomId);
             } else if (battle.outcome() == BattleOutcome.WIPE) finish(Ending.PARTY_WIPE);
+            else if (battle.outcome() == BattleOutcome.OVERRUN) finish(Ending.DESPERATE_RETREAT);
             else {
                 String encounterRoom = roomId;
                 roomId = previousRoom;

@@ -1,6 +1,6 @@
 {
  "format": "luna-narrative-v1",
- "note": "Boss stage text: intro, the phase-change tell, phase 2, and the end. Bosses do not speak; this is narration shown in the combat log.",
+ "note": "Boss stage text: intro, return (the intro for a player who cleared this boss before, #519), the phase-change tell, phase 2, and the end. Bosses do not speak; this is narration shown in the combat log.",
  "boss_lines": [
   {
    "id": "canto1:boss_root_mother",
@@ -10,6 +10,7 @@
    ],
    "lines": {
     "intro": "canto1:boss.root_mother.intro",
+    "return": "canto1:boss.root_mother.return",
     "tell": "canto1:boss.root_mother.tell",
     "phase2": "canto1:boss.root_mother.phase2",
     "defeat": "canto1:boss.root_mother.defeat"
@@ -23,6 +24,7 @@
    ],
    "lines": {
     "intro": "canto1:boss.moonwatch_beast.intro",
+    "return": "canto1:boss.moonwatch_beast.return",
     "tell": "canto1:boss.moonwatch_beast.tell",
     "phase2": "canto1:boss.moonwatch_beast.phase2",
     "defeat": "canto1:boss.moonwatch_beast.defeat"
@@ -36,6 +38,7 @@
    ],
    "lines": {
     "intro": "canto1:boss.tide_eye_matriarch.intro",
+    "return": "canto1:boss.tide_eye_matriarch.return",
     "tell": "canto1:boss.tide_eye_matriarch.tell",
     "phase2": "canto1:boss.tide_eye_matriarch.phase2",
     "defeat": "canto1:boss.tide_eye_matriarch.defeat"
@@ -49,6 +52,7 @@
    ],
    "lines": {
     "intro": "canto1:boss.tidewarden.intro",
+    "return": "canto1:boss.tidewarden.return",
     "tell": "canto1:boss.tidewarden.tell",
     "phase2": "canto1:boss.tidewarden.phase2",
     "calm": "canto1:boss.tidewarden.calm",

@@ -73,7 +73,7 @@
   "web.account.have_account": "Already have an account? Sign in",
   "web.account.display_name": "In-game name",
   "web.account.display_name_hint": "3 to 24 letters or digits; spaces, ' and - between words. Other players see this name.",
-  "web.account.password_hint": "At least 12 characters.",
+  "web.account.password_hint": "At least 8 characters.",
   "web.account.password_confirm": "Confirm password",
   "web.account.password_mismatch": "The passwords do not match.",
   "web.account.birth_date": "Date of birth",

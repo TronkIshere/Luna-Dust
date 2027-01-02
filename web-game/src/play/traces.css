@@ -1,0 +1,210 @@
+.trace-scene {
+  padding: 0;
+  width: min(46rem, 94vw);
+  max-height: 88dvh;
+  background: #100f0e;
+  color: #d8cdb6;
+  border: 1px solid #857052;
+  outline: 1px solid #493c2c;
+  outline-offset: 4px;
+  box-shadow: 0 1rem 4rem #000b;
+}
+.trace-scene::backdrop {
+  background: #080909b8;
+}
+.trace-scene article {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  background: linear-gradient(115deg, #23211c, #0e0e0e 63%);
+}
+.trace-scene section {
+  padding: clamp(1rem, 3vw, 2rem);
+  align-self: center;
+}
+.trace-scene h2 {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  color: #ebdfc3;
+  margin: 0.6rem 0 1rem;
+}
+.trace-scene small,
+.trace-scene summary,
+.field-notes summary {
+  color: #ceb281;
+  cursor: pointer;
+}
+.trace-scene p,
+.trace-scene blockquote {
+  line-height: 1.48;
+  font-size: 1.04rem;
+  margin: 1rem 0;
+}
+.trace-scene blockquote {
+  border-left: 2px solid #786140;
+  padding-left: 1rem;
+  color: #bfbaa9;
+}
+.trace-close {
+  margin-top: 1.4rem;
+}
+.trace-art,
+.trace-scores {
+  align-self: center;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse, #61594966, transparent 70%);
+}
+.trace-art img {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0.6rem 0.3rem #0009);
+}
+.trace-art[data-art='moonwatch_beast'] img {
+  width: 188%;
+  max-width: none;
+  position: absolute;
+  left: -41.65%;
+  top: 5%;
+  clip-path: inset(3.2% 24.6% 71.6% 22.2%);
+}
+.trace-scores {
+  display: grid;
+  place-items: center;
+  font:
+    italic 2.75rem Georgia,
+    serif;
+  color: #907d5d;
+  text-shadow: 1px 2px #050504;
+  transform: rotate(-12deg);
+}
+.town-stories:not([hidden]),
+.field-notes[open] {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+.field-notes summary {
+  flex: 1 0 100%;
+}
+.town-stories button,
+.field-notes button {
+  font-size: 0.94rem;
+  color: #cbb893;
+}
+#run .room-signs {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 54%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  pointer-events: none;
+  color: #e0d4b9;
+  font-size: clamp(0.83rem, 1.55cqw, 1.15rem);
+  text-align: center;
+}
+#run .room-signs span:not(:empty) {
+  background: #0d0c0be8;
+  padding: 0.35em 0.75em;
+  border-bottom: 1px solid #827157;
+}
+#run .room-signs button {
+  font-size: inherit;
+  pointer-events: auto;
+  padding: 0.25em 0.65em;
+  color: #e3c38d;
+  background: #171613ed;
+  border-color: #857054;
+}
+#run .room-signs:is([data-risk='high'], [data-risk='certain'], .danger) span {
+  color: #ffd3a6;
+  border-color: #ab5034;
+}
+#run .room-signs:is([data-risk='high'], [data-risk='certain'], .danger) span::before {
+  content: '⚠  ';
+}
+#run .room-signs[hidden],
+#run .dungeon:has(#notebook, .deployment) .room-signs {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trace-scene[open] .trace-art {
+    animation: trace-reveal 1.6s ease-out;
+  }
+}
+@keyframes trace-reveal {
+  from {
+    filter: brightness(0.12);
+  }
+  to {
+    filter: brightness(1);
+  }
+}
+@media (max-width: 650px) {
+  .trace-scene article {
+    grid-template-columns: 1fr;
+  }
+  .trace-art,
+  .trace-scores {
+    width: min(32vw, 20dvh);
+    justify-self: center;
+  }
+  .trace-scene section {
+    padding-top: 0;
+  }
+  #run .room-signs {
+    top: 19%;
+    max-width: 90%;
+    width: max-content;
+  }
+}
+
+.trace-scene {
+  font:
+    1.55rem/1.08 Dust,
+    Viet,
+    serif;
+}
+.trace-scene h2 {
+  font:
+    normal 2.2rem/1.15 DustTitle,
+    Viet,
+    serif;
+}
+.trace-scene:lang(vi) {
+  font:
+    1rem/1.5 Viet,
+    sans-serif;
+}
+.trace-art[data-art='root_mother'] img {
+  transform: translateY(-21%) scale(1.38);
+}
+.trace-scene :is(button, summary) {
+  font: inherit;
+}
+
+.trace-scene :is(p, blockquote) {
+  font: inherit;
+}
+.trace-scene:lang(vi) h2 {
+  font:
+    normal 1.5rem/1.3 Viet,
+    sans-serif;
+}
+.trace-scene:lang(en) small {
+  font-size: 1.3rem;
+}
+#run .room-signs:lang(en),
+.town-stories:lang(en) button,
+.field-notes:lang(en) button {
+  font:
+    1.32rem/1 Dust,
+    serif;
+}

@@ -7,7 +7,7 @@ import java.util.Objects;
 
 /** Ownership and reward rules shared by the co-op exploration and encounter authorities. */
 final class CoopPartyRules {
-    static final int MEMBERS_PER_ACCOUNT = 2;
+    static final int JOINT_MEMBERS = 2;
     static final int COMBAT_RANKS = 4;
 
     record Member(String localId, int size) {
@@ -21,9 +21,9 @@ final class CoopPartyRules {
     record Company(long account, List<Member> members) {
         Company {
             members = List.copyOf(members);
-            if (account <= 0 || members.size() != MEMBERS_PER_ACCOUNT
-                    || new HashSet<>(members.stream().map(Member::localId).toList()).size() != MEMBERS_PER_ACCOUNT) {
-                throw new IllegalArgumentException("Each account must choose two different members");
+            if (account <= 0 || members.size() != JOINT_MEMBERS && members.size() != COMBAT_RANKS
+                    || new HashSet<>(members.stream().map(Member::localId).toList()).size() != members.size()) {
+                throw new IllegalArgumentException("Each account must choose distinct members");
             }
         }
     }
@@ -35,7 +35,9 @@ final class CoopPartyRules {
 
     static void validateBoth(Company first, Company second) {
         if (first.account() == second.account()) throw new IllegalArgumentException("Co-op needs two distinct accounts");
-        int ranks = usedRanks(first) + usedRanks(second);
+        if (first.members().size() != second.members().size()) throw new IllegalArgumentException("Mismatched roster sizes");
+        int ranks = first.members().size() == COMBAT_RANKS ? Math.max(usedRanks(first), usedRanks(second))
+                : usedRanks(first) + usedRanks(second);
         if (ranks > COMBAT_RANKS) throw new IllegalArgumentException("Combined formation exceeds four ranks");
     }
 
@@ -45,9 +47,10 @@ final class CoopPartyRules {
             throw new IllegalStateException("Triggering company is unavailable for a new encounter");
         }
         var formation = new ArrayList<Actor>();
-        append(formation, initiating, 1);
-        if (!second.inEncounter() && Objects.equals(first.room(), second.room())) {
-            append(formation, partner, usedRanks(initiating) + 1);
+        boolean joint = !second.inEncounter() && Objects.equals(first.room(), second.room());
+        append(formation, initiating, 1, joint);
+        if (joint) {
+            append(formation, partner, JOINT_MEMBERS + 1, true);
         }
         return List.copyOf(formation);
     }
@@ -56,9 +59,9 @@ final class CoopPartyRules {
         return company.members().stream().mapToInt(Member::size).sum();
     }
 
-    private static void append(List<Actor> formation, Company company, int firstRank) {
+    private static void append(List<Actor> formation, Company company, int firstRank, boolean joint) {
         int rank = firstRank;
-        for (Member member : company.members()) {
+        for (Member member : joint ? company.members().subList(0, JOINT_MEMBERS) : company.members()) {
             formation.add(new Actor(company.account() + ":" + member.localId(), company.account(), member.localId(), rank, member.size()));
             rank += member.size();
         }

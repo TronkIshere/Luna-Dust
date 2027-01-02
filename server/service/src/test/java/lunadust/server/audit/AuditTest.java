@@ -66,6 +66,7 @@ class AuditTest {
                 "/admin/packs/{pack}/activate", new String[] {"POST", "/admin/packs/core/activate", "{\"version\":1}"},
                 "/admin/packs/{pack}/deactivate", new String[] {"POST", "/admin/packs/canto1/deactivate", ""},
                 "/admin/world", new String[] {"GET", "/admin/world", null},
+                "/admin/world/events/{route}", new String[] {"POST", "/admin/world/events/canto1:root_mother", "{\"stopped\":false}"},
                 "/admin/world/regions/{region}/modifier", new String[] {"POST", "/admin/world/regions/ruins/modifier", "{\"modifier\":null}"});
         assertEquals(calls.keySet().stream().sorted().toList(), adminPaths(), "update this test when adding admin endpoints");
         String token = adminToken();

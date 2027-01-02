@@ -276,24 +276,41 @@ func _read(id: String) -> void:
 		_status.text = "ui.quest_board.unavailable"
 		return
 	_status.hide()
-	var heading := _label(str(post["title"]))
-	heading.theme_type_variation = &"HeadingLabel"
-	_facts.add_child(heading)
-	_facts.add_child(_label(tr("ui.quest_board." + str(post["kind"])) + " · " + tr("ui.quest_board." + str(post["status"]))))
-	_facts.add_child(_label(str(post["body"])))
-	for fact: Dictionary in post["facts"]:
-		_facts.add_child(_label("%s · %s" % [fact["label"], fact["value"]]))
+	if post.has("writ"):
+		var sheet := preload("res://src/ui/contract_paper.gd").new()
+		_facts.add_child(sheet)
+		sheet.present(post)
+	else:
+		var heading := _label(str(post["title"]))
+		heading.theme_type_variation = &"HeadingLabel"
+		_facts.add_child(heading)
+		_facts.add_child(_label(tr("ui.quest_board." + str(post["kind"])) + " · " + tr("ui.quest_board." + str(post["status"]))))
+		_facts.add_child(_label(str(post["body"])))
+		for fact: Dictionary in post["facts"]:
+			_facts.add_child(_label("%s · %s" % [fact["label"], fact["value"]]))
 	if source is HostedQuestBoard and post.get("kind") in ["event", "recruitment"]:
 		var actions := QuestBoardActions.new()
 		_facts.add_child(actions)
 		actions.show_paper(source, post)
-	if source is HostedQuestBoard and post.get("kind") in ["expedition", "recruitment"] and post.get("status") in ["open", "full"]:
-		_facts.add_child(_button("ui.quest_board.prepare", _prepare_paper.bind(id)))
+	if post.get("own_request", false):
+		_facts.add_child(_label("Một đội khác sẽ đi tìm thẻ đồng." if Localization.language() == "vi" else "Another party must recover the tag."))
+	elif source is HostedQuestBoard and post.get("kind") in ["expedition", "recruitment"] and post.get("status") in ["open", "full"]:
+		var caption := "ui.quest_board.prepare"
+		if post.has("previous"):
+			caption = "Xác nhận lại" if Localization.language() == "vi" else "Reconfirm"
+		_facts.add_child(_button(caption, _prepare_paper.bind(str(post["id"]), post.has("writ"))))
 	_detail.scroll_vertical = 0
 
 
-func _prepare_paper(id: String) -> void:
+func _prepare_paper(id: String, issued := false) -> void:
 	var generation := _generation
+	if issued:
+		var fresh: Dictionary = await source.post(id, Localization.language())
+		if generation != _generation or not visible:
+			return
+		if fresh.get("id") != id or fresh.get("status") != "open":
+			await _read(id)
+			return
 	var result: Dictionary = await source.request("/posts/" + id.uri_encode() + "/preparation")
 	if not is_inside_tree() or not visible or generation != _generation:
 		return

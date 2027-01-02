@@ -78,8 +78,8 @@ public class IdentityService {
         if (email == null || email.length() > 254 || !EMAIL.matcher(email).matches()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "A valid email address is required.");
         }
-        if (password == null || password.length() < 12 || password.length() > 128) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The password must be 12 to 128 characters.");
+        if (password == null || password.length() < 8 || password.length() > 128) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The password must be 8 to 128 characters.");
         }
         try {
             long id = jdbc.sql("INSERT INTO accounts (email, password_hash) VALUES (?, ?) RETURNING id")

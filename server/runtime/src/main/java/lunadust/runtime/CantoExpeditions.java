@@ -3,6 +3,7 @@ package lunadust.runtime;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,8 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         this(ranked, grammar, grammar == null ? 1 : grammar.version());
     }
     static final int EXPLORE_AND_FIGHT = 13;
+    /** #521: the boss and the patrols grow with the difficulty tier. Older runs keep the foes they met. */
+    static final int BOSS_TIERS = 14;
     private static final String PACK = "content/cantos/canto_01";
     private static final String PATROL = "canto1:patrol";
     private static final String RUINS_SCOUT = "canto1:quest_ruins";
@@ -35,7 +38,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
 
     static CantoExpeditions load(Path root) throws IOException {
         return load(root, Integer.getInteger("lunadust.review.cantoLayout",
-                Boolean.getBoolean("lunadust.review.cantoWorld") ? 3 : EXPLORE_AND_FIGHT));
+                Boolean.getBoolean("lunadust.review.cantoWorld") ? 3 : BOSS_TIERS));
     }
 
     static CantoExpeditions load(Path root, int version) throws IOException {
@@ -49,7 +52,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         }
         // The review grammar is opt-in until its content and recovery migration are accepted.
         var grammar = switch (version) {
-            case 1, 4, 5, 6, 7, OssuaryDungeon.VERSION, DungeonRotation.VERSION, RiptideDungeon.VERSION, TidewardenDungeon.VERSION, ProceduralDungeon.VERSION, EXPLORE_AND_FIGHT -> null;
+            case 1, 4, 5, 6, 7, OssuaryDungeon.VERSION, DungeonRotation.VERSION, RiptideDungeon.VERSION, TidewardenDungeon.VERSION, ProceduralDungeon.VERSION, EXPLORE_AND_FIGHT, BOSS_TIERS -> null;
             case 2 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar.json"));
             case 3 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar_v3.json"));
             default -> throw new IllegalArgumentException("Unknown Canto I layout version " + version);
@@ -79,7 +82,8 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
                 if (feature instanceof Exploration.Curio curio) features.put(room, new Exploration.Treasure(curio.loot()));
                 else if (!(feature instanceof Exploration.Trap) && !(feature instanceof Exploration.AuthoredEvent)) features.put(room, feature);
             });
-            return new Route(base.boss(), base.layout(), base.light(), Map.copyOf(features), base.formations(), EXPLORE_AND_FIGHT);
+            return new Route(base.boss(), base.layout(), base.light(), Map.copyOf(features), version < BOSS_TIERS || RUINS_WELL.equals(id) ? base.formations()
+                    : largerPatrols(base, tier, seed), version);
         }
         if (version >= ProceduralDungeon.VERSION && ProceduralDungeon.supports(id)) {
             int authored = DungeonRotation.authoredVersion(id);
@@ -125,6 +129,20 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         features.put(well ? "room-11" : "room-4", new Exploration.Encounter(PATROL, !well, 0));
         return new Route(boss, layout, light, Map.copyOf(features),
                 Map.of(boss, encounter.enemies(), PATROL, List.of(well ? "canto1:lamp_keeper" : patrol)), routeVersion);
+    }
+
+    /** #521: a patrol grows with the tier. Its first foe is the one this seed always drew. */
+    private Map<String, List<String>> largerPatrols(Route base, String tier, int seed) {
+        var formations = new HashMap<>(base.formations());
+        formations.computeIfPresent(PATROL, (key, drawn) -> {
+            var pool = ranked.spawnTables().get(ranked.enemies().get(base.boss()).region()).get(tier);
+            var random = new CommandRandom(seed ^ 0x3C7A521, 1);
+            int size = DungeonTier.patrol(base.boss(), tier, random.below(100));
+            var foes = new ArrayList<>(drawn);
+            while (foes.size() < size) foes.add(pool.get(random.below(pool.size())));
+            return List.copyOf(foes);
+        });
+        return Map.copyOf(formations);
     }
 
     private static Layout legacyLayout(String id) {

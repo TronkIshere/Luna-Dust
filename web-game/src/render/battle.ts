@@ -2,27 +2,17 @@
 // fighter drawn with its class or enemy combat sheet, and the events of a reply played on it as the timeline shows
 // them (attack clips, hits with the damage, deaths, rank moves, the acting fighter). It only draws: targets and
 // commands stay on the DOM surface (src/play/expedition.ts), and every frame follows the rules' view.
-// shortcut: no normal-mapped lights, cinematics, status effects or boss environments, and enemies are scaled per
-// sheet size rather than by their measured silhouettes; the art pass of #445 adds them.
 import Phaser from 'phaser';
 import { getSetting } from '../shared/settings';
-import { createAnimations, loadManifest, queueAssets, type Manifest } from './assets';
+import { bindRole, combatArt, isBoss, loadRole, phaseClips, isTransformation } from './combat-art';
 import type { WireEvent } from '../play/timeline';
-import { fighterArt, foeArt, type Fighter } from './fighter-art';
+import { type Fighter } from './fighter-art';
 
 // The arena's rows (ranked_arena.gd) on a 640 px wide stage, cropped to the band the fighters stand in.
-const VIEW = { w: 640, h: 220 };
-const TOP = 40;
+const VIEW = { w: 640, h: 262 };
+const TOP = 0;
 const FEET_Y = 169; // ROW_Y 135 + the 34 px feet offset of CharacterArt.place_combat
 const BODY = 90 * 0.68 * 1.3; // a one-slot fighter's body height (slot scale 0.68, COMBAT_SCALE 1.3)
-// ranked_arena.gd PARTY_COLORS: the placeholder figure of a class without art takes the class colour.
-const PARTY_COLORS: Record<string, number> = {
-  knight: 0xdee8ff,
-  rogue: 0xb0f2b8,
-  barber: 0xffc99e,
-  dustreader: 0xcfbdff,
-};
-
 export interface BattleView {
   readonly combatants: readonly Fighter[];
   readonly active_actor_id: string;
@@ -55,14 +45,21 @@ class BattleScene extends Phaser.Scene {
   /** Each clip played for an event ("<sheet>:<clip>"), for the page's test evidence. */
   clipped: (key: string) => void = () => undefined;
 
-  constructor(private readonly manifest: Manifest) {
+  constructor(private readonly surface: HTMLElement) {
     super('battle');
   }
 
+  private backdrop!: Phaser.GameObjects.Image;
+  preload(): void {
+    for (const key of ['ossuary', 'moonwatch', 'grotto', 'tide'])
+      this.load.image(key, '/generated/dungeon/' + key + '.png');
+  }
   create(): void {
-    this.add.rectangle(0, TOP, VIEW.w, VIEW.h, 0x15161c).setOrigin(0);
-    this.add.rectangle(0, FEET_Y - 6, VIEW.w, TOP + VIEW.h - FEET_Y + 6, 0x24232a).setOrigin(0);
-    this.add.ellipse(VIEW.w / 2, FEET_Y, 560, 40, 0x2e2c33);
+    this.backdrop = this.add
+      .image(0, TOP - 48, 'ossuary')
+      .setOrigin(0)
+      .setDisplaySize(VIEW.w, 390);
+    this.add.rectangle(0, TOP, VIEW.w, VIEW.h, 0x090910, 0.31).setOrigin(0);
     this.shade = this.add.rectangle(0, TOP, VIEW.w, VIEW.h, 0x000000, 0).setOrigin(0).setDepth(20);
     this.marker = this.add.triangle(0, 0, 0, 0, 10, 0, 5, 7, 0xd9a441).setDepth(21).setVisible(false);
     this.cameras.main.setZoom(2).centerOn(VIEW.w / 2, TOP + VIEW.h / 2);
@@ -71,16 +68,17 @@ class BattleScene extends Phaser.Scene {
 
   show(view: BattleView | null): void {
     this.latest = view;
+    delete this.surface.dataset['ready'];
     if (!view) {
       for (const entry of this.entries.values()) this.destroyEntry(entry);
       this.entries.clear();
       this.marker.setVisible(false);
       return;
     }
-    const needed = [...new Set(view.combatants.map((f) => this.artFor(f)))].filter((id) => !this.textures.exists(id));
+    const needed = [...new Set(view.combatants.map((f) => combatArt(f)))].filter((id) => !this.textures.exists(id));
     if (needed.length > 0) {
       // Art loads per fight, only for the fighters in it (E-18 budget: art per zone, not up front).
-      queueAssets(this, this.manifest, needed);
+      for (const key of needed) loadRole(this, key);
       this.load.once(Phaser.Loader.Events.COMPLETE, () => {
         if (this.latest) this.sync(this.latest);
       });
@@ -90,6 +88,16 @@ class BattleScene extends Phaser.Scene {
   }
 
   private sync(view: BattleView): void {
+    const boss = view.combatants.map(combatArt).find(isBoss);
+    const terrain = boss ?? this.surface.dataset['terrain'] ?? '';
+    const scene = terrain.includes('warden')
+      ? 'grotto'
+      : terrain.includes('riptide') || terrain.includes('tide_eye')
+        ? 'tide'
+        : terrain.includes('moonwatch')
+          ? 'moonwatch'
+          : 'ossuary';
+    this.backdrop.setTexture(scene).setDisplaySize(VIEW.w, 390);
     const live = new Set(view.combatants.filter((f) => !f.dead).map((f) => f.id));
     for (const [id, entry] of this.entries) {
       if (!live.has(id)) {
@@ -100,63 +108,75 @@ class BattleScene extends Phaser.Scene {
     for (const fighter of view.combatants) {
       if (fighter.dead) continue;
       let entry = this.entries.get(fighter.id);
-      const art = this.artFor(fighter);
+      const art = combatArt(fighter);
       // Recreate a placeholder once its art has loaded.
-      if (entry && entry.art === null && this.textures.exists(art)) {
+      if (entry && entry.art !== art && this.textures.exists(art)) {
         this.destroyEntry(entry);
         entry = undefined;
       }
       entry ??= this.makeEntry(fighter, art);
+      if (entry.sprite instanceof Phaser.GameObjects.Sprite) {
+        const clips = phaseClips(art, entry.data.boss_phase, fighter.boss_phase);
+        if (clips.length) {
+          const s = entry.sprite;
+          const pending = (s.getData('phases') as string[] | undefined) ?? [];
+          pending.push(...clips);
+          s.setData('phases', pending);
+          if (!s.getData('transforming')) this.nextPhase(s, art, pending);
+        }
+      }
       entry.data = fighter;
       this.entries.set(fighter.id, entry);
       this.place(entry);
     }
+    if ([...this.entries.values()].every((entry) => entry.art)) this.surface.dataset['ready'] = 'true';
     this.mark(view.active_actor_id);
     const band = view.light > 75 ? 'bright' : view.light > 50 ? 'dim' : view.light > 25 ? 'dark' : 'pitch';
     // The light band darkens the stage (ranked_arena.gd LIGHT_BANDS ambient), with the band named in the HUD.
     this.shade.setFillStyle(0x0b1030, { bright: 0, dim: 0.15, dark: 0.32, pitch: 0.48 }[band]);
   }
 
-  /** The fighter's sheet, or the placeholder figure of its side when the content has no art yet. */
-  private artFor(fighter: Fighter): string {
-    const id = fighter.side === 'party' ? fighterArt(fighter.id) : foeArt(fighter);
-    if (this.manifest.assets[id]) return id;
-    return fighter.side === 'party' ? 'fighter.placeholder' : 'foe.placeholder';
+  private nextPhase(sprite: Phaser.GameObjects.Sprite, art: string, pending: string[]) {
+    const clip = pending.shift();
+    sprite.setData('transforming', !!clip);
+    if (clip) {
+      sprite.play(art + ':' + clip);
+      this.clipped(art + ':' + clip);
+    }
   }
-
   private makeEntry(fighter: Fighter, art: string): Entry {
     const loaded = this.textures.exists(art);
     let sprite: Entry['sprite'];
     if (loaded) {
-      createAnimations(this, this.manifest, art);
       const s = this.add.sprite(0, FEET_Y, art).setDepth(5);
+      s.setData('anchor', bindRole(this, art, s));
       s.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+        if (s.getData('transforming')) {
+          this.nextPhase(s, art, s.getData('phases') as string[]);
+          if (s.getData('transforming')) return;
+        }
         if (!this.entries.get(fighter.id)?.data.dead) this.idle(s, art, this.entries.get(fighter.id)?.data);
       });
       this.idle(s, art, fighter);
-      if (art === 'foe.placeholder') s.setFlipX(true);
-      if (art === 'fighter.placeholder') {
-        const role = Object.keys(PARTY_COLORS).find((r) => fighterArt(fighter.id).startsWith(`fighter.${r}`));
-        if (role) s.setTint(PARTY_COLORS[role] ?? 0xffffff);
-      }
       sprite = s;
     } else {
       sprite = this.add
         .rectangle(0, FEET_Y, 26, 54, fighter.side === 'party' ? 0x8fa3c9 : 0x9a6fb5)
         .setOrigin(0.5, 1)
+        .setVisible(false)
         .setDepth(5);
     }
     const back = this.add.rectangle(0, FEET_Y + 8, 40, 4, 0x000000, 0.7).setDepth(6);
     const bar = this.add
-      .rectangle(0, FEET_Y + 8, 40, 4, fighter.side === 'party' ? 0x6fbf73 : 0xc45a4a)
+      .rectangle(0, FEET_Y + 8, 40, 4, 0xa3463a)
       .setOrigin(0, 0.5)
       .setDepth(7);
     return { data: fighter, sprite, art: loaded ? art : null, bar, back };
   }
 
   private idle(sprite: Phaser.GameObjects.Sprite, art: string, fighter: Fighter | undefined): void {
-    const lower = fighter !== undefined && fighter.hp * 2 <= fighter.max_hp;
-    const clip = lower && this.anims.exists(`${art}:idle_phase_2`) ? 'idle_phase_2' : 'idle';
+    const phase = fighter?.boss_phase ?? 1;
+    const clip = phase > 1 ? 'idle_phase_' + String(phase) : 'idle';
     if (this.anims.exists(`${art}:${clip}`)) sprite.play(`${art}:${clip}`, true);
   }
 
@@ -167,18 +187,9 @@ class BattleScene extends Phaser.Scene {
     const slot = size === 1 ? 1 : 1.5;
     sprite.x = x;
     if (sprite instanceof Phaser.GameObjects.Sprite && entry.art) {
-      // Class sheets: a 181 px body in a 256 px cell (CharacterArt.COMBAT_BODY_HEIGHT); enemy cells hold about 120,
-      // boss cells (208 px) about 150. Bosses draw at COMBAT_BOSS_SCALE (2) within the stage (ARENA_BOSS_BOUNDS).
-      const boss = entry.art.startsWith('foe.') && sprite.height > 180;
-      const body = entry.art.endsWith('.placeholder')
-        ? 96 / 1.3 // RankedArena: a placeholder figure is drawn at slot scale x COMBAT_SCALE
-        : entry.art.startsWith('fighter.')
-          ? 181
-          : boss
-            ? 150
-            : 120;
-      const height = boss ? Math.min(BODY * slot * 2, FEET_Y - TOP - 12) : BODY * slot;
-      sprite.setScale(height / body);
+      const factor = isBoss(entry.art) ? Math.min(BODY * slot * 2, 145) / 200 : (BODY * slot) / 181;
+      sprite.setData('scale', factor);
+      (sprite.getData('anchor') as () => void)();
     }
     const width = 40 * slot;
     entry.back.setPosition(x, FEET_Y + 8).setSize(width, 4);
@@ -189,7 +200,7 @@ class BattleScene extends Phaser.Scene {
 
   private setHp(entry: Entry, hp: number): void {
     const width = entry.back.width;
-    entry.bar.setSize(Math.max(0, (width * hp) / Math.max(1, entry.data.max_hp)), 4);
+    entry.bar.setSize(Math.max(0, (width * hp) / Math.max(1, entry.data.max_hp)), 3);
   }
 
   private mark(id: string): void {
@@ -210,6 +221,7 @@ class BattleScene extends Phaser.Scene {
         const actor = typeof event['actor_id'] === 'string' ? this.entries.get(event['actor_id']) : undefined;
         if (!actor) return;
         const skill = typeof event['skill_id'] === 'string' ? event['skill_id'].replace(/^canto1:/, '') : '';
+        if (actor.art && isTransformation(actor.art, skill)) return;
         this.clip(actor, [skill, skill.slice(skill.indexOf('_') + 1), 'attack', 'strike', 'guard']);
         const lunge = actor.data.side === 'party' ? 12 : -12;
         // combat_feedback.gd: no lunge with reduced combat motion.
@@ -252,6 +264,7 @@ class BattleScene extends Phaser.Scene {
 
   private clip(entry: Entry, names: readonly string[]): void {
     if (!(entry.sprite instanceof Phaser.GameObjects.Sprite) || !entry.art) return;
+    if (entry.sprite.getData('transforming')) return;
     const name = names.find((n) => n && this.anims.exists(`${entry.art ?? ''}:${n}`));
     if (name) {
       entry.sprite.play(`${entry.art}:${name}`);
@@ -282,8 +295,7 @@ class BattleScene extends Phaser.Scene {
 
 /** Mounts the stage into `parent` until the signal aborts. */
 export async function mountArena(parent: HTMLElement, signal: AbortSignal): Promise<Arena> {
-  const manifest = await loadManifest(signal);
-  const scene = new BattleScene(manifest);
+  const scene = new BattleScene(parent);
   const ready = new Promise<void>((resolve) => (scene.ready = resolve));
   const game = new Phaser.Game({
     type: Phaser.AUTO,

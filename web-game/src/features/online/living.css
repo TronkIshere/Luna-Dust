@@ -1,0 +1,211 @@
+.sanctuary-chat,
+.travel-terms,
+.seat-notices:not(:empty) {
+  color: #ded4bc;
+  background: #161617;
+  border: 1px solid #585446;
+  border-left: 3px solid #8d7956;
+  padding: 0.65rem 0.85rem;
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+.online .town > * {
+  min-width: 0;
+}
+.sanctuary-chat summary,
+.travel-terms strong,
+.chat-log strong {
+  color: #dab780;
+  cursor: pointer;
+}
+.chat-tabs,
+.sanctuary-chat form,
+.travel-terms > div,
+.seat-notices > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.85rem;
+  align-items: center;
+  margin: 0.35rem 0;
+}
+.sanctuary-chat [aria-pressed='true'] {
+  border-color: #d0ab68;
+  color: #efd099;
+  background: #322a1d;
+}
+.sanctuary-chat input:not([type]) {
+  flex: 1;
+  min-width: 8rem;
+  background: #0e0d0e;
+  color: inherit;
+  padding: 0.5rem;
+  border: 1px solid #645949;
+}
+.chat-log {
+  height: 8rem;
+  overflow: auto;
+  background: #0e0e10;
+  padding: 0.55rem;
+  line-height: 1.6;
+}
+.chat-log details {
+  display: inline-block;
+  margin-left: 0.6rem;
+}
+.chat-log summary {
+  display: inline;
+}
+.sanctuary-chat .chat-ping,
+.sanctuary-chat .chat-danger {
+  color: #ed947c;
+}
+.travel-terms small,
+.seat-notices > div {
+  color: #e0bc7e;
+}
+.travel-terms s {
+  color: #c09d91;
+}
+.travel-terms strong {
+  cursor: auto;
+}
+.online .coop-ready {
+  min-width: 0;
+  margin: 0;
+}
+.online .coop-ready select {
+  max-width: 100%;
+}
+@media (max-width: 780px) {
+  .online .town {
+    grid-template-columns: 1fr;
+  }
+}
+
+.street-profile {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0.6rem;
+  background: #201d19;
+  border: 1px solid var(--edge);
+}
+.online .street-name {
+  border: 0;
+  background: none;
+  color: #d8bd89;
+  padding: 0.45rem 0;
+}
+.online .street-name:hover {
+  text-decoration: underline;
+}
+.online
+  :is(
+    .travel-terms,
+    .sanctuary-chat,
+    .coop-ready,
+    .players,
+    .street-profile,
+    .social,
+    .services,
+    .seat-notices,
+    .notice
+  ),
+.online :is(.town, .sanctuary-chat) :is(button, select, input) {
+  font:
+    1.45rem/1.08 Dust,
+    Viet,
+    sans-serif;
+}
+:lang(vi)
+  .online
+  :is(
+    .travel-terms,
+    .sanctuary-chat,
+    .coop-ready,
+    .players,
+    .street-profile,
+    .social,
+    .services,
+    .seat-notices,
+    .notice,
+    button,
+    select,
+    input
+  ) {
+  font:
+    0.95rem/1.45 Viet,
+    sans-serif;
+}
+.online .coop-ready input[type='checkbox'] {
+  accent-color: #b9985e;
+}
+.online .coop-ready :is(button, select) {
+  margin: 0.2rem 0.18rem;
+}
+.online :is(.services, .players, .sanctuary-chat, .social) button {
+  background: #24211f;
+  color: #dbd0ba;
+  border: 1px solid #605649;
+}
+.online :is(.services, .players, .sanctuary-chat, .social) button:hover,
+.online .sanctuary-chat [aria-pressed='true'] {
+  color: #ffdfa0;
+  border-color: #bc9655;
+  background: #32291d;
+}
+.online :is(.services, .players, .sanctuary-chat, .social) button:disabled {
+  color: #867f72;
+  border-color: #342f27;
+}
+
+.online #canto-journal,
+.online .canto-paper {
+  margin: 0.65rem 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #716045;
+  background: #1b1814;
+  color: #e5d7bd;
+  font:
+    1.42rem/1.15 Dust,
+    Viet,
+    sans-serif;
+}
+:lang(vi) .online :is(#canto-journal, .canto-paper) {
+  font:
+    0.95rem/1.5 Viet,
+    sans-serif;
+}
+.online #canto-journal summary,
+.online .canto-paper strong {
+  color: #e0ba7a;
+  cursor: pointer;
+}
+.canto-paper [data-role] {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid #493f30;
+}
+.canto-paper [data-role='story'] span:last-child {
+  color: #e8c688;
+}
+.canto-paper small {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+#quest-board .paper-party:not(:empty) {
+  margin: 0.7rem 0;
+  padding: 0.65rem;
+  border: 1px solid currentColor;
+}
+#quest-board .paper-party [data-role] {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}

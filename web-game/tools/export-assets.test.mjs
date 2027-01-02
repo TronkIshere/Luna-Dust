@@ -13,7 +13,8 @@ const scratch = () => {
   made.push(dir);
   return dir;
 };
-afterAll(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+// Removing the exported copies can take longer than the default 10 s on a busy disk.
+afterAll(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })), 60_000);
 
 function broken(edit) {
   const file = join(scratch(), 'broken.tres');

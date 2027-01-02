@@ -112,6 +112,52 @@ export function exportAssets({
   if (spec.format !== 'luna-web-assets-v1') fail(manifestFile, `unknown format ${spec.format}`);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
+  if (!list) {
+    const art = join(gameDir, 'assets/art');
+    const hud = join(out, 'hud');
+    const ui = JSON.parse(readFileSync(join(art, 'ui/ui_art.json'), 'utf8'));
+    for (const group of ['items', 'skills', 'status', 'status_cb']) {
+      mkdirSync(join(hud, group), { recursive: true });
+      for (const [id, path] of Object.entries(ui[group]))
+        writeFileSync(join(hud, group, id + '.png'), readFileSync(join(art, path)));
+    }
+    mkdirSync(join(hud, 'portraits'), { recursive: true });
+    for (const file of readdirSync(join(art, 'portraits')).filter((f) => f.endsWith('.png')))
+      writeFileSync(join(hud, 'portraits', file), readFileSync(join(art, 'portraits', file)));
+    writeFileSync(join(hud, 'heart.png'), readFileSync(join(gameDir, 'assets/ui/combat-heart.png')));
+    writeFileSync(join(hud, 'paper.png'), readFileSync(join(art, 'ui/controls/expedition_parchment.png')));
+    const dir = join(out, 'dungeon');
+    mkdirSync(dir, { recursive: true });
+    for (const name of [
+      'ossuary',
+      'briar',
+      'moonwatch',
+      'sanctum',
+      'oculus',
+      'tide',
+      'brood',
+      'grotto',
+      'ironreef',
+      'edges',
+      'eastwell',
+      'stairwell',
+      'remnants',
+      'moon_pick',
+      'moon_vein',
+      'relics',
+    ]) {
+      writeFileSync(join(dir, name + '.png'), png(join(art, 'environment/descent_gate', name + '.png')).bytes);
+    }
+    for (const from of [
+      'environment/props/hanging_lamp',
+      'environment/canto_modules/terrain/water',
+      ...readdirSync(join(art, 'items/minerals'))
+        .filter((f) => f.endsWith('.png'))
+        .map((f) => 'items/minerals/' + f.slice(0, -4)),
+    ]) {
+      writeFileSync(join(dir, from.split('/').at(-1) + '.png'), png(join(art, from + '.png')).bytes);
+    }
+  }
   const manifest = { format: 'luna-web-manifest-v1', assets: {} };
   const write = (id, name, bytes) => {
     const url = `${id}.${hashed(bytes)}.${name}`;

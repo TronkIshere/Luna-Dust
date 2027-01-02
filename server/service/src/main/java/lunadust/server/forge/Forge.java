@@ -432,6 +432,13 @@ public class Forge {
         if (remainder == 0) supplies.remove(id); else supplies.put(id, remainder);
     }
 
+    /** Snapshot all mutable recipe inputs so an ongoing raid survives catalogue changes. */
+    public Map<String,Object> bossPrize(String code, long rollSeed) {
+        var row = recipe(code);
+        return Map.of("template",row.get("id"), "name_en",row.get("name_en"), "name_vi",row.get("name_vi"),
+                "role",((List<?>)row.get("classes")).getFirst(), "wear",newWear(row,code).snapshot(), "seed",rollSeed);
+    }
+
     private static ForgeWear newWear(Map<?, ?> recipe, String code) {
         var profile = (Map<?, ?>) recipe.get("maintenance");
         int durability = ((Number) profile.get("durability")).intValue();

@@ -19,6 +19,7 @@ const MARKET_APPROACH := Vector2(466, 597)
 const MARKET_RANGE := 42.0
 const TOWN_FOOTPRINTS := [Rect2(684, 704, 112, 25), Rect2(802, 724, 20, 12), Rect2(425, 571, 83, 19)]
 
+var ledger := preload("res://src/ui/character_legacy.gd").new()
 var remote: RemoteSession
 var cooperative := false
 var hunt_roster: Array[String] = []
@@ -70,6 +71,7 @@ var _hall_prompt: Button
 var _map: CantoMap
 var _region_map: CantoRegionMap
 var quest_preparation: Dictionary = {}
+var _traces := preload("res://src/ui/canto_traces.gd").new()
 
 
 func _init() -> void:
@@ -96,6 +98,9 @@ func _init() -> void:
 	_side.add_child(_button("ui.bounty.title", _show_bounties))
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.text = "ui.shared.solo"
+	_traces.vertical = true
+	_traces.town()
+	_side.add_child(_traces)
 	_side.add_child(notice)
 	var services := ScrollContainer.new()
 	services.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -110,6 +115,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	ledger.remote = remote
+	add_child(ledger)
 	get_tree().root.size_changed.connect(_resize_street)
 	_resize_street()
 
@@ -147,6 +154,7 @@ func close() -> void:
 	if not opened:
 		return
 	opened = false
+	ledger.hide()
 	_services.hide()
 	if is_instance_valid(_region_map):
 		_region_map.hide()
@@ -170,6 +178,7 @@ func present(view: Dictionary) -> Error:
 	if not area is Dictionary or not view.get("players") is Array or not view.get("invitations") is Array or not view.has("you"):
 		return ERR_INVALID_DATA
 	snapshot = view
+	_traces.set_profile(str(view.you))
 	var size := Vector2(area["width"], area["height"])
 	if minf(size.x, size.y) <= 0.0:
 		return ERR_INVALID_DATA
@@ -346,8 +355,10 @@ func _rebuild_social(view: Dictionary, present_ids: Array[String]) -> void:
 			row.add_child(_button("ui.shared.invite", _act.bind("/sanctuary/invitations", {"to": account})))
 		if account != you and remote != null:
 			row.add_child(_button("ui.trade.title", _show_trade.bind(account)))
+			row.add_child(_button(ledger.words("Pages", "Ký ức"), ledger.open.bind("", account)))
 		_players.add_child(row)
 	if remote != null:
+		_social.add_child(_button(ledger.words("Memories & Memorial", "Ký ức và Tưởng niệm"), ledger.open))
 		_social.add_child(_button("ui.trade.pending", _show_trade.bind("")))
 	for invitation: Dictionary in view["invitations"]:
 		var row := HBoxContainer.new()
@@ -454,7 +465,7 @@ func _close_guild_hall() -> void:
 
 
 func _overlay_visible() -> bool:
-	return (is_instance_valid(_trade) and _trade.visible) or (is_instance_valid(_recovery) and _recovery.visible) \
+	return ledger.visible or _traces.reader.visible or (is_instance_valid(_trade) and _trade.visible) or (is_instance_valid(_recovery) and _recovery.visible) \
 		or (is_instance_valid(_bounties) and _bounties.visible) or is_instance_valid(_guild_hall) \
 		or (is_instance_valid(_forge) and _forge.visible) or (is_instance_valid(_market) and _market.visible) \
 		or (is_instance_valid(_region_map) and _region_map.visible)

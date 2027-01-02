@@ -33,6 +33,17 @@ public final class ProceduralDungeonTest {
                 verifyGates(layout, baseline);
                 var entry = layout.rooms().get(layout.entry());
                 check(floorPlans.add(ProceduralDungeon.plan(entry, variant, 0, Set.of("east")).get("rows")), "Repeated floor " + variant);
+                var exits = Set.of("east");
+                var medium = ProceduralDungeon.travelPlan(entry, variant, 0, exits, "medium");
+                var hard = ProceduralDungeon.travelPlan(entry, variant, 0, exits, "hard");
+                var shifting = ProceduralDungeon.travelPlan(entry, variant, 0, exits, "hell");
+                var shifted = ProceduralDungeon.travelPlan(entry, variant, 1, exits, "hell");
+                check(Set.of(medium.get("rows"), hard.get("rows"), shifting.get("rows"), shifted.get("rows")).size() == 4,
+                        "Indistinguishable crossings " + variant);
+                check(hard.equals(ProceduralDungeon.travelPlan(entry, variant, 1, exits, "hard")), "Hard moved mid-run");
+                verifyPlan(hard);
+                verifyPlan(shifting);
+                verifyPlan(shifted);
                 topology.add(layout.exitsByRoom());
                 if (variant % 31 == 0) {
                     for (var room : layout.rooms().values()) {
@@ -40,6 +51,11 @@ public final class ProceduralDungeonTest {
                         var doors = room.exits().keySet().stream().map(value -> value.name().toLowerCase(java.util.Locale.ROOT)).collect(Collectors.toSet());
                         verifyPlan(ProceduralDungeon.plan(room, variant, 0, doors));
                         verifyPlan(ProceduralDungeon.plan(room, variant, 37, doors));
+                        for (String tier : List.of("medium", "hard", "hell")) {
+                            var direct = ProceduralDungeon.travelPlan(room, variant, 37, doors, tier);
+                            verifyPlan(direct);
+                            check(((List<?>) direct.get("stations")).isEmpty(), "Unexpected puzzle in travel");
+                        }
                     }
                 }
             }
