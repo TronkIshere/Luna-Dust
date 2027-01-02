@@ -24,7 +24,9 @@ const date = (v: unknown) => new Date(text(v)).toLocaleDateString(currentLocale(
 function memory(kind: string, entry: Json) {
   const lines: Record<string, string[]> = {
     boss: [
-      tr('Lần đầu hạ thủ lĩnh', 'First boss slain'),
+      entry['stilled']
+        ? tr('Lần đầu xoa dịu thủ lĩnh', 'First boss stilled')
+        : tr('Lần đầu hạ thủ lĩnh', 'First boss slain'),
       tr('Khi tiếng gầm tắt, tôi vẫn đếm nhịp thở sau lưng.', 'When the roar died, I kept counting breaths behind me.'),
     ],
     rescue: [

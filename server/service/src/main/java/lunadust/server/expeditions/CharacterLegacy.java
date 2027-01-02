@@ -25,10 +25,10 @@ public final class CharacterLegacy {
             var peers = t.foughtTogether().stream().map(id -> id.contains(":") ? id : account + ":" + id).toList();
             db.sql("""
                     INSERT INTO character_journeys(account_id,expedition_id,member_id,role,level,route,tier,
-                        company,fought_together,victories,boss,rescues,recoveries,relief)
-                    VALUES (?,?,?,?,?,?,?,?::jsonb,?::jsonb,?,?,?,?,?) ON CONFLICT DO NOTHING
+                        company,fought_together,victories,boss,stilled,rescues,recoveries,relief)
+                    VALUES (?,?,?,?,?,?,?,?::jsonb,?::jsonb,?,?,?,?,?,?) ON CONFLICT DO NOTHING
                     """).params(account, session, t.member(), t.role(), t.level(), t.route(), t.tier(),
-                    ContentJson.write(t.company()), ContentJson.write(peers), t.victories(), t.boss(),
+                    ContentJson.write(t.company()), ContentJson.write(peers), t.victories(), t.boss(), t.stilled(),
                     t.rescues(), t.recoveries(), t.relief()).update();
         }
     }
@@ -93,7 +93,7 @@ public final class CharacterLegacy {
                 // Descending traversal overwrites the milestone with its earliest occurrence.
                 if (!boss.isEmpty()) {
                     life.bossWins++;
-                    life.milestones.put("boss",Map.of("route",route,"boss",boss,"at",at));
+                    life.milestones.put("boss",Map.of("route",route,"boss",boss,"stilled",r.getBoolean("stilled"),"at",at));
                 }
                 if (saved>0) life.milestones.put("rescue",Map.of("route",route,"at",at));
                 if (escapes>0) life.milestones.put("escape",Map.of("route",route,"at",at));

@@ -46,20 +46,23 @@ export function signs(template: string, room: string, encounter: boolean) {
   return { risk, clue, boss: key } as const;
 }
 
+/** How a player's own story ended for a boss. Only the Tidewarden can be stilled. */
+export type Cleared = '' | 'defeated' | 'stilled';
+
 /** #519: the boss's lead-in. A player who cleared it before gets its return line, once the team has written one. */
-export function leadIn(boss: string, returning: boolean, written: (id: string) => boolean): string {
-  const back = `canto1:boss.${boss}.return`;
-  return returning && written(back) ? back : `canto1:boss.${boss}.intro`;
+export function leadIn(boss: string, cleared: Cleared, written: (id: string) => boolean): string {
+  const back = `canto1:boss.${boss}.return${cleared === 'stilled' ? '_stilled' : ''}`;
+  return cleared && written(back) ? back : `canto1:boss.${boss}.intro`;
 }
 
 // Only presentation history lives on this device. No command, story flag or reward is derived from it.
 const memory = new Set<string>();
-export function fieldNotes(owner: string, signal: AbortSignal, cleared: (boss: string) => boolean = () => false) {
+export function fieldNotes(owner: string, signal: AbortSignal, cleared: (boss: string) => Cleared = () => '') {
   const lead = (art: string) => leadIn(art, cleared(art), hasText);
   /** A return line is read apart from the first meeting, so it still opens once for someone who saw the intro. */
   const page = (key: string) => {
     const item = traces[key];
-    return item?.family && item.art && lead(item.art).endsWith('.return') ? key + '.return' : key;
+    return item?.family && item.art && !lead(item.art).endsWith('.intro') ? key + '.return' : key;
   };
   const prefix = 'luna.traces.' + owner + '.';
   const read = (key: string) => {

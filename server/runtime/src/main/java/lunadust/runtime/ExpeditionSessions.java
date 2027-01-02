@@ -803,7 +803,9 @@ final class ExpeditionSessions {
         if (!authoredBoss || run.route.version() < CantoExpeditions.EXPLORE_AND_FIGHT) return setup;
         var foes = run.route.version() < CantoExpeditions.BOSS_TIERS ? setup.enemies()
                 : setup.enemies().stream().map(unit -> DungeonTier.boss(unit, encounter, run.tier.id())).toList();
-        return new RankedSessions.BattleSetup(setup.battle().withoutRoomInteractions(), foes);
+        var battle = setup.battle().withoutRoomInteractions();
+        if (run.route.version() >= CantoExpeditions.STILLED && encounter.equals(TidewardenDungeon.BOSS)) battle = battle.withStilling();
+        return new RankedSessions.BattleSetup(battle, foes);
     }
 
     private Transition acceptBattle(Run run, Exploration.State state, RankedBattle engine, RankedBattle.Accepted accepted,

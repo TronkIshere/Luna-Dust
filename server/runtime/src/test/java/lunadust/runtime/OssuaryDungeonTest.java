@@ -92,6 +92,7 @@ public final class OssuaryDungeonTest {
         new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(false);
         checkDustVeins(root);
         checkTiers(root);
+        checkStilled(root);
         checkOutbreak(root);
         CoopOssuaryTest.checkOutbreak(root);
         var generated = new OssuaryDungeonTest(root, 0, ProceduralDungeon.VERSION, 7);
@@ -447,7 +448,7 @@ public final class OssuaryDungeonTest {
     }
 
     private static void checkDustVeins(Path root) throws Exception {
-        var routes = CantoExpeditions.load(root, CantoExpeditions.BOSS_TIERS);
+        var routes = CantoExpeditions.load(root, CantoExpeditions.STILLED);
         var budgets = Map.of("easy", 10, "medium", 30, "hard", 60, "hell", 110);
         var sessions = new RankedSessions(routes.ranked(),new WireContract(root.resolve("contracts/wire/schema.json")),
                 () -> 11, ignored -> {});
@@ -504,7 +505,7 @@ public final class OssuaryDungeonTest {
             int seed = 1;
             int salt = 0x44555354 ^ (DustVeins.PREFIX + "1").hashCode();
             while ((new lunadust.rules.CommandRandom(seed ^ salt, 1).below(100) < 25) != ambush) seed++;
-            new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 3).dustVein(ambush);
+            new OssuaryDungeonTest(root, seed, CantoExpeditions.STILLED, 3).dustVein(ambush);
         }
     }
 
@@ -605,6 +606,23 @@ public final class OssuaryDungeonTest {
         System.out.println("TIERS PASS patrol sizes, boss HP and the foes of older runs");
     }
 
+    /** #519: a solo crew that stills the Tidewarden finishes the run like one that killed it. */
+    private static void checkStilled(Path root) throws Exception {
+        for (int seed = 1; ; seed++) {
+            check(seed <= 40, "No stilled Tidewarden in 40 runs");
+            var test = new OssuaryDungeonTest(root, seed, CantoExpeditions.STILLED, 5);
+            var trip = test.tour(TidewardenDungeon.BOSS, false, "medium", false);
+            var winners = test.sessions.journeys("test").stream().filter(hero -> !hero.boss().isEmpty()).toList();
+            if (winners.isEmpty() || !winners.getFirst().stilled()) continue;
+            check(winners.stream().allMatch(CharacterJourney::stilled) && trip.ending().equals("full_extraction"), trip);
+            var older = new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 5);
+            older.tour(TidewardenDungeon.BOSS, false, "medium", false);
+            check(older.sessions.journeys("test").stream().noneMatch(CharacterJourney::stilled), "Layout 14 has no stilled ending");
+            System.out.println("STILLED PASS solo run, same exit, layout 14 unchanged, seed " + seed);
+            return;
+        }
+    }
+
     /** The Moonwatch boss as the party first sees it. */
     private static int bossHp(Path root, int version, String tier) throws Exception {
         for (int seed = 1; ; seed++) {
@@ -620,11 +638,11 @@ public final class OssuaryDungeonTest {
         for (String route : BOSSES) {
             int patrols = 0;
             for (int seed = 1; seed <= 8; seed++) for (boolean outbreak : List.of(false, true)) {
-                var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 5).tour(route, true, "medium", outbreak);
-                var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 5).tour(route, true, "medium", outbreak);
+                var first = new OssuaryDungeonTest(root, seed, CantoExpeditions.STILLED, 5).tour(route, true, "medium", outbreak);
+                var again = new OssuaryDungeonTest(root, seed, CantoExpeditions.STILLED, 5).tour(route, true, "medium", outbreak);
                 check(first.equals(again), "Outbreak run is not deterministic, seed " + seed + " " + route);
                 patrols += first.ambushes();
-                new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, 3).tour(route, true, "easy", outbreak);
+                new OssuaryDungeonTest(root, seed, CantoExpeditions.STILLED, 3).tour(route, true, "easy", outbreak);
             }
             check(patrols > 0, "No patrol in eight outbreak runs of " + route);
             System.out.println("OUTBREAK PASS " + route + " light, new-room patrols and determinism, patrols=" + patrols);
@@ -637,7 +655,7 @@ public final class OssuaryDungeonTest {
             for (boolean outbreak : List.of(false, true)) {
                 var trips = java.util.stream.IntStream.rangeClosed(1, runs).parallel().mapToObj(seed -> {
                     try {
-                        return new OssuaryDungeonTest(root, seed, CantoExpeditions.BOSS_TIERS, levels.get(tier))
+                        return new OssuaryDungeonTest(root, seed, CantoExpeditions.STILLED, levels.get(tier))
                                 .tour(route, explore, tier, outbreak);
                     } catch (Exception failed) {
                         throw new IllegalStateException("seed " + seed + " " + tier, failed);

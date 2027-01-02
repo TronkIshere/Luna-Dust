@@ -15,7 +15,7 @@ import { matches } from '../shared/input';
 import { refusal, type Reply } from '../local/session';
 import { eventText, resultLines } from './cues';
 import type { Intent, Settlement } from './cues';
-import { fieldNotes, roomSignals } from './traces';
+import { fieldNotes, roomSignals, type Cleared } from './traces';
 import { audio } from '../render/audio';
 import { mountArena, type Arena, type BattleView } from '../render/battle';
 import { stationCue, type Station } from './station';
@@ -138,8 +138,8 @@ const LIGHT_BAND = (light: number) => (light > 75 ? 'bright' : light > 50 ? 'dim
 
 export interface ExpeditionHost {
   notesOwner?: string;
-  /** Whether this player cleared the boss in an earlier run (#519). */
-  cleared?: (boss: string) => boolean;
+  /** How this player cleared the boss in the story, '' if not yet (#519). */
+  cleared?: (boss: string) => Cleared;
   legacy?: (id: string) => void;
   walk?: WalkSync;
   crewName?: (account: string) => string;

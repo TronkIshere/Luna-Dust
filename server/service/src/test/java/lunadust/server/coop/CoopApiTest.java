@@ -40,6 +40,7 @@ class CoopApiTest {
     @Autowired TransactionTemplate tx;
     @Autowired Expeditions expeditions;
     @Autowired BountyOpportunities bounties;
+    @Autowired CantoJournal journal;
 
     record Player(String id, String token) {}
     private static final Map<String, Object> ROSTER = Map.of("roster", List.of("knight_1", "rogue_2"));
@@ -294,6 +295,32 @@ class CoopApiTest {
                     VALUES (?,?,?,true,true,true,'full_extraction',true,50)
                     """).params(account,run,route).update();
         }
+    }
+
+    /** #519: the first clear is the player's own ending. A later kill does not rewrite it. */
+    @Test
+    void theJournalRemembersThatTheTidewardenWasStilled() {
+        var api = new ApiClient(port);
+        var player = present(api);
+        nameGuild(api,player);
+        previousStory(player,3);
+        assertEquals(false,read(ok(call(api,player,"GET","/coop/v1/canto",null,key())),"$.stilled"));
+        long account = Long.parseLong(player.id());
+        for (boolean stilled : List.of(true,false)) {
+            long party = jdbc.sql("INSERT INTO parties(leader_account_id,status) VALUES (?,'embarked') RETURNING id")
+                    .param(account).query(Long.class).single();
+            long run = jdbc.sql("""
+                    INSERT INTO coop_expeditions(sanctuary_party_id,content_version,layout_seed,pinned_inputs,phase)
+                    VALUES (?,1,1,'{}','settled') RETURNING id
+                    """).param(party).query(Long.class).single();
+            jdbc.sql("INSERT INTO coop_expedition_members VALUES (?,?,'[\"knight_1\",\"rogue_2\"]',0,0,now())").params(run,account).update();
+            journal.settle(run,account,Map.of("ending","full_extraction","canto",Map.of("route","canto1:tidewarden","story",stilled,
+                    "boss_defeated",true,"stilled",stilled,"objective_done",true,"advanced",stilled,"first_gold",stilled?50:0)));
+        }
+        var view = ok(call(api,player,"GET","/coop/v1/canto",null,key()));
+        assertEquals(4,(int)read(view,"$.cleared"));
+        assertEquals(true,read(view,"$.stilled"));
+        assertEquals(List.of(false,true),read(view,"$.history[?(@.route=='canto1:tidewarden')].stilled"));
     }
 
     @Test
@@ -621,8 +648,8 @@ class CoopApiTest {
 
     @Test
     void aPairKeepsLayoutHistoryAndMineralTurnsAcrossNewParties() {
-        verifyPairLayoutHistory("canto1:tide_eye_matriarch", "14");
-        verifyPairLayoutHistory("canto1:tidewarden", "14");
+        verifyPairLayoutHistory("canto1:tide_eye_matriarch", "15");
+        verifyPairLayoutHistory("canto1:tidewarden", "15");
     }
 
     private void verifyPairLayoutHistory(String scenario, String version) {

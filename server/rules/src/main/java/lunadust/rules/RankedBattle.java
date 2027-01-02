@@ -257,6 +257,7 @@ public final class RankedBattle {
     private final boolean prologue;
     private final boolean duel;
     private final boolean roomInteractions;
+    private final boolean stilling;
     private final Map<String, Integer> scriptedFalls;
     private final EnemyCombat enemies;
 
@@ -322,15 +323,17 @@ public final class RankedBattle {
         this.prologue = false;
         this.duel = false;
         this.roomInteractions = true;
+        this.stilling = false;
         this.scriptedFalls = Map.of();
     }
 
     private RankedBattle(RankedBattle base, Map<String, Integer> falls, boolean duel) {
-        this(base, falls, duel, base.roomInteractions);
+        this(base, falls, duel, base.roomInteractions, false);
     }
 
-    private RankedBattle(RankedBattle base, Map<String, Integer> falls, boolean duel, boolean roomInteractions) {
+    private RankedBattle(RankedBattle base, Map<String, Integer> falls, boolean duel, boolean roomInteractions, boolean stilling) {
         this.roomInteractions = roomInteractions;
+        this.stilling = stilling;
         var ordered = new TreeMap<String, Integer>();
         falls.forEach((id, round) -> {
             identifier(id);
@@ -343,10 +346,10 @@ public final class RankedBattle {
         planner = base.planner;
         characters = base.characters;
         enemies = base.enemies;
-        prologue = roomInteractions ? !duel : base.prologue;
+        prologue = roomInteractions && !stilling ? !duel : base.prologue;
         this.duel = duel;
         scriptedFalls = Collections.unmodifiableMap(ordered);
-        rulesHash = digest(base.rulesHash + (!roomInteractions ? "\ncombat_only_rooms"
+        rulesHash = digest(base.rulesHash + (stilling ? "\nstilling_v1" : !roomInteractions ? "\ncombat_only_rooms"
                 : duel ? "\nhunt_duel_v1" : "\nprologue " + ordered));
     }
 
@@ -436,7 +439,7 @@ public final class RankedBattle {
     }
 
     /** The expedition authority supplies the auxiliary target, never a client. */
-    public record RaidTurn(String target, int remaining, String bound) {
+    public record RaidTurn(String target, int remaining, String bound, boolean peerCalm) {
         boolean broken() { return remaining == 0; }
         public boolean cuts(Action action) {
             return !target.isEmpty() && !broken() && action instanceof UseSkill use
@@ -482,7 +485,7 @@ public final class RankedBattle {
         var run = new Run(state, mind);
         run.allies = allies;
         // The last hit must take effect before an enemy response in this very turn.
-        run.raid = cut ? new RaidTurn(raid.target(), raid.remaining() - 1, raid.bound()) : raid;
+        run.raid = cut ? new RaidTurn(raid.target(), raid.remaining() - 1, raid.bound(), raid.peerCalm()) : raid;
         if (cut) run.emit("raid_objective_hit", "actor_id", actor.id(), "target_id", raid.target());
         else run.execute(actor, action);
         if (action instanceof UseItem use && use.itemId().equals(ForgeSupplies.RAW)) {
@@ -650,8 +653,16 @@ public final class RankedBattle {
     }
 
     public RankedBattle withoutRoomInteractions() {
-        return new RankedBattle(this, scriptedFalls, duel, false);
+        return new RankedBattle(this, scriptedFalls, duel, false, false);
     }
+
+    /** #519: in its last phase a Tidewarden that sees a Calm party for two rounds in a row is stilled (CANTO_I_PLAN §6). */
+    public RankedBattle withStilling() {
+        return new RankedBattle(this, scriptedFalls, duel, roomInteractions, true);
+    }
+
+    /** Whether this front has been Calm for two of the boss's turns in a row. */
+    public boolean calm(State state, String boss) { return new CantoBoss.Turn(state.bosses().get(boss)).quiet >= 2; }
 
     private String bossInteraction(State state, Fighter actor, Fighter boss) {
         if (!roomInteractions) return "";
@@ -1126,7 +1137,7 @@ public final class RankedBattle {
             var party = snapshot().living(Side.PARTY);
             if (party.isEmpty()) return null;
             int stress = party.stream().mapToInt(this::stressOf).max().orElse(0);
-            String key = CantoBoss.rotation(kind, phase, t.step, stress, t);
+            String key = CantoBoss.rotation(kind, phase, t.step, stress, t, stilling);
             if (t.pending != null) {
                 var targets = bossTargets(t.pending, party);
                 return new UseSkill(key, targets.isEmpty() ? actor.id() : targets.getFirst().id());
@@ -1188,6 +1199,10 @@ public final class RankedBattle {
             var party = snapshot().living(Side.PARTY);
             int highest = party.stream().mapToInt(this::stressOf).max().orElse(0);
             if (kind == CantoBoss.Kind.WARDEN && phase == 2) t.quiet = highest < 25 ? t.quiet + 1 : 0;
+            if (stilling && t.quiet >= 2 && (raid == null || raid.peerCalm())) {
+                still(actor);
+                return;
+            }
             if (t.mark != null && t.mark.skill().endsWith("_trace") && t.mark.expires() <= t.ordinary) t.mark = null;
             if (t.recovering) {
                 if (t.burned > 0) t.burned--;
@@ -1208,7 +1223,7 @@ public final class RankedBattle {
                 return;
             }
 
-            String key = CantoBoss.rotation(kind, phase, t.step, highest, t);
+            String key = CantoBoss.rotation(kind, phase, t.step, highest, t, stilling);
             String fallback = switch (kind) {
                 case ROOT -> phase == 0 ? "entangle" : "lash";
                 case MOON -> "maul_chained";
@@ -1288,7 +1303,7 @@ public final class RankedBattle {
                 actionEvent(actor, skills.get(id), actor, "hit", 0);
                 t.vulnerability = key.equals("still") ? 20 : 30;
                 t.lastQuiet = t.ordinary;
-                if (key.equals("quiet_heart")) t.quiet = 0;
+                if (key.equals("quiet_heart") && !stilling) t.quiet = 0;
             } else {
                 Skill skill = skills.get(id);
                 if (skill.target() == Target.SELF) target = actor;
@@ -1819,6 +1834,14 @@ public final class RankedBattle {
                 fled = true;
             }
             if (fled) arrange(snapshot().living(boss.side()));
+        }
+
+        /** The heart stops. Nobody is killed: whoever still fights beside it leaves, as the merfolk do. */
+        private void still(Fighter boss) {
+            for (Fighter foe : snapshot().living(boss.side())) {
+                fighters.put(foe.id(), new Fighter(foe.unit(), foe.side(), 0, 0, List.of()));
+                emit("unit_died", "unit_id", foe.id(), "source", foe.id().equals(boss.id()) ? "stilled" : "fled");
+            }
         }
 
         private void applyCharacterSkill(Fighter actor, Fighter target, Skill skill, boolean landed) {

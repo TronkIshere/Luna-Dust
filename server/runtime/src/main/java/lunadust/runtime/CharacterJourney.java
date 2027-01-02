@@ -7,13 +7,15 @@ import lunadust.rules.StressMind;
 /** Private settlement evidence. Qualified companion IDs never belong in a public receipt. */
 public record CharacterJourney(String member, String role, int level, String route, String tier,
                                List<String> company, List<String> foughtTogether, int victories,
-                               String boss, int rescues, int recoveries, int relief) {
+                               String boss, boolean stilled, int rescues, int recoveries, int relief) {
     static final class Log {
         final Map<String, Set<String>> comrades = new TreeMap<>();
         final Map<String, Integer> wins = new TreeMap<>(), saved = new TreeMap<>(), recovered = new TreeMap<>();
         final Map<String, String> bosses = new TreeMap<>();
         /** When the route's boss fell, on the authority's clock. Null until then. */
         java.time.Instant bossAt;
+        /** The route's boss was stilled, not killed. */
+        boolean stilled;
         final Map<String, Integer> relief = new TreeMap<>();
 
         // Attribute a rescue only to an actual healing action on the unit leaving Last Breath.
@@ -21,6 +23,7 @@ public record CharacterJourney(String member, String role, int level, String rou
             var help = new HashMap<String, String>();
             for (var e : events) {
                 String kind = String.valueOf(e.get("type"));
+                if ("unit_died".equals(kind) && "stilled".equals(e.get("source"))) stilled = true;
                 if (("action_resolved".equals(kind) && e.get("hp_delta") instanceof Number delta && delta.intValue()>0
                         || "item_used".equals(kind))
                         && e.get("actor_id") instanceof String actor && e.get("target_id") instanceof String target
@@ -62,7 +65,7 @@ public record CharacterJourney(String member, String role, int level, String rou
                 return new CharacterJourney(hero.id(), hero.role(), hero.level(), route, run.tier.id(),
                         run.embarked.stream().map(LocalSettlement.Character::id).filter(peer -> !peer.equals(hero.id())).toList(),
                         List.copyOf(comrades.getOrDefault(id, Set.of())), wins.getOrDefault(id, 0),
-                        bosses.getOrDefault(id, ""), saved.getOrDefault(id, 0), recovered.getOrDefault(id, 0),
+                        bosses.getOrDefault(id, ""), stilled && bosses.containsKey(id), saved.getOrDefault(id, 0), recovered.getOrDefault(id, 0),
                         relief.getOrDefault(id, 0));
             }).toList();
         }

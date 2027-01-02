@@ -56,13 +56,16 @@ final class CantoJournal {
         Integer step = steps(List.of(actor)).get(actor);
         if (step==null) return Map.of("status","guild_required");
         var history = db.sql("""
-                SELECT expedition_id::text AS expedition,route,story,boss_defeated,objective_done,ending,advanced,first_gold
+                SELECT expedition_id::text AS expedition,route,story,boss_defeated,stilled,objective_done,ending,advanced,first_gold
                 FROM canto_journal WHERE account_id=? ORDER BY recorded_at DESC,expedition_id DESC LIMIT 20
                 """).param(actor).query().listOfRows();
         var choices = new TreeMap<String,Integer>();
         db.sql("SELECT scene,answer FROM canto_choices WHERE account_id=?").param(actor)
                 .query((row,index)->choices.put(row.getString(1),row.getInt(2))).list();
-        return Map.of("status",step<ROUTES.size()?"ready":"complete","cleared",step,
+        // The personal ending is the first clear. A later run does not change it.
+        boolean stilled = db.sql("SELECT EXISTS (SELECT 1 FROM canto_journal WHERE account_id=? AND advanced AND stilled)")
+                .param(actor).query(Boolean.class).single();
+        return Map.of("status",step<ROUTES.size()?"ready":"complete","cleared",step,"stilled",stilled,
                 "route",step<ROUTES.size()?ROUTES.get(step):"", "history",history,"choices",choices);
     }
 
@@ -79,9 +82,9 @@ final class CantoJournal {
     void settle(long id,long actor, Map<String,Object> receipt) {
         if (!(receipt.get("canto") instanceof Map<?,?> entry)) return;
         db.sql("""
-                INSERT INTO canto_journal(account_id,expedition_id,route,story,boss_defeated,objective_done,ending,advanced,first_gold)
-                VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT (account_id,expedition_id) DO NOTHING
+                INSERT INTO canto_journal(account_id,expedition_id,route,story,boss_defeated,stilled,objective_done,ending,advanced,first_gold)
+                VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT (account_id,expedition_id) DO NOTHING
                 """).params(actor,id,entry.get("route"),entry.get("story"),entry.get("boss_defeated"),
-                        entry.get("objective_done"),receipt.get("ending"),entry.get("advanced"),entry.get("first_gold")).update();
+                        Boolean.TRUE.equals(entry.get("stilled")),entry.get("objective_done"),receipt.get("ending"),entry.get("advanced"),entry.get("first_gold")).update();
     }
 }

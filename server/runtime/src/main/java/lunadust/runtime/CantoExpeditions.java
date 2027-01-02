@@ -24,6 +24,8 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
     static final int EXPLORE_AND_FIGHT = 13;
     /** #521: the boss and the patrols grow with the difficulty tier. Older runs keep the foes they met. */
     static final int BOSS_TIERS = 14;
+    /** #519: a Calm party can still the Tidewarden instead of killing it. */
+    static final int STILLED = 15;
     private static final String PACK = "content/cantos/canto_01";
     private static final String PATROL = "canto1:patrol";
     private static final String RUINS_SCOUT = "canto1:quest_ruins";
@@ -38,7 +40,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
 
     static CantoExpeditions load(Path root) throws IOException {
         return load(root, Integer.getInteger("lunadust.review.cantoLayout",
-                Boolean.getBoolean("lunadust.review.cantoWorld") ? 3 : BOSS_TIERS));
+                Boolean.getBoolean("lunadust.review.cantoWorld") ? 3 : STILLED));
     }
 
     static CantoExpeditions load(Path root, int version) throws IOException {
@@ -52,7 +54,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         }
         // The review grammar is opt-in until its content and recovery migration are accepted.
         var grammar = switch (version) {
-            case 1, 4, 5, 6, 7, OssuaryDungeon.VERSION, DungeonRotation.VERSION, RiptideDungeon.VERSION, TidewardenDungeon.VERSION, ProceduralDungeon.VERSION, EXPLORE_AND_FIGHT, BOSS_TIERS -> null;
+            case 1, 4, 5, 6, 7, OssuaryDungeon.VERSION, DungeonRotation.VERSION, RiptideDungeon.VERSION, TidewardenDungeon.VERSION, ProceduralDungeon.VERSION, EXPLORE_AND_FIGHT, BOSS_TIERS, STILLED -> null;
             case 2 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar.json"));
             case 3 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar_v3.json"));
             default -> throw new IllegalArgumentException("Unknown Canto I layout version " + version);

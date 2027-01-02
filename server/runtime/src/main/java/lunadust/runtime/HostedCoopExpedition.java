@@ -177,7 +177,7 @@ public final class HostedCoopExpedition {
         int gold = ((Number)receipt.get("gold_awarded")).intValue();
         if (full && !(victory && goal)) gold = Math.max(0,gold-100);
         receipt.put("gold_awarded",gold+firstGold);
-        receipt.put("canto",Map.of("route",scenario,"story",story,"boss_defeated",victory,
+        receipt.put("canto",Map.of("route",scenario,"story",story,"boss_defeated",victory,"stilled",victory && journey.stilled,
                 "objective_done",goal,"advanced",advanced,"first_gold",firstGold));
     }
 

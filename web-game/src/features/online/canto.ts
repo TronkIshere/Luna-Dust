@@ -2,6 +2,7 @@ import { h } from '../../shared/dom';
 import { currentLocale, display, t } from '../../shared/i18n';
 import type { ApiClient } from '../../shared/api';
 import type { Plan } from './api';
+import type { Cleared } from '../../play/traces';
 import { call, list, record, text } from './services';
 
 export function cantoPaper(plan: Plan, name: (id: string) => string, follow?: () => void) {
@@ -79,6 +80,7 @@ export function cantoJournal(api: ApiClient, signal: AbortSignal, openGuild: () 
   const root = h('details', { id: 'canto-journal' }, summary, body);
   let generation = 0;
   let steps = 0;
+  let stilled = false;
   async function refresh(answer?: number) {
     const token = ++generation;
     const result =
@@ -94,6 +96,7 @@ export function cantoJournal(api: ApiClient, signal: AbortSignal, openGuild: () 
     const data = result.value;
     const route = text(data['route']);
     steps = Number(data['cleared'] ?? 0);
+    stilled = data['stilled'] === true;
     root.dataset['route'] = route;
     if (data['status'] === 'guild_required') {
       body.append(
@@ -154,8 +157,17 @@ export function cantoJournal(api: ApiClient, signal: AbortSignal, openGuild: () 
           : vi
             ? 'Chưa hạ boss'
             : 'Boss still alive';
-      body.append(h('p', { 'data-entry': text(row['expedition']) }, display(text(row['route'])) + '  /  ' + label));
+      const calm = row['stilled'] ? (vi ? '  /  Xoa dịu, không giết' : '  /  Stilled, not slain') : '';
+      body.append(
+        h('p', { 'data-entry': text(row['expedition']) }, display(text(row['route'])) + '  /  ' + label + calm),
+      );
     }
   }
-  return { root, refresh, cleared: (boss: string) => ORDER.indexOf(boss) >= 0 && ORDER.indexOf(boss) < steps };
+  const cleared = (boss: string): Cleared =>
+    ORDER.indexOf(boss) < 0 || ORDER.indexOf(boss) >= steps
+      ? ''
+      : stilled && boss === 'tidewarden'
+        ? 'stilled'
+        : 'defeated';
+  return { root, refresh, cleared };
 }

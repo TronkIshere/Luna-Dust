@@ -39,9 +39,12 @@ describe('Canto I observations', () => {
   it('uses a return line only after a clear and only when it is written', () => {
     const none = () => false;
     const all = () => true;
-    expect(leadIn('tidewarden', true, none)).toBe('canto1:boss.tidewarden.intro');
-    expect(leadIn('tidewarden', false, all)).toBe('canto1:boss.tidewarden.intro');
-    expect(leadIn('tidewarden', true, all)).toBe('canto1:boss.tidewarden.return');
+    expect(leadIn('tidewarden', 'defeated', none)).toBe('canto1:boss.tidewarden.intro');
+    expect(leadIn('tidewarden', '', all)).toBe('canto1:boss.tidewarden.intro');
+    expect(leadIn('tidewarden', 'defeated', all)).toBe('canto1:boss.tidewarden.return');
+    expect(leadIn('tidewarden', 'stilled', all)).toBe('canto1:boss.tidewarden.return_stilled');
+    for (const locale of [vi, en])
+      expect(Object.hasOwn(locale.strings, 'canto1:boss.tidewarden.return_stilled')).toBe(true);
   });
   it('uses published dialogue keys in both languages and leaves other maps alone', () => {
     expect(signs('hall', 'b1', true)).toBeUndefined();

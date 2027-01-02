@@ -29,6 +29,7 @@ public final class CantoEnemiesTest {
         repeater(content, sessions);
         dustRoot(content, sessions);
         bosses(content, sessions);
+        stilled(sessions);
         telegraphed(content, sessions);
         winRates(content, sessions);
         wire(root, content);
@@ -310,6 +311,53 @@ public final class CantoEnemiesTest {
                     "light " + light.getKey() + " sets the Beast's accuracy to " + light.getValue());
         }
         System.out.println("PASS bosses: " + new TreeMap<>(Map.of("observed", List.copyOf(new java.util.TreeSet<>(seen)))));
+    }
+
+    /** #519, CANTO_I_PLAN §6: a Calm heart for two rounds in a row ends the fight without a kill. */
+    private static void stilled(RankedSessions sessions) {
+        var rules = sessions.prepareBattle(List.of("canto1:tidewarden"), sessions.prepare(CantoBossSimulator.ROLES, 2)).battle().withStilling();
+        var calm = heart(sessions, rules, round -> 24, round -> null);
+        int opened = indexOf(calm.events(), "action_resolved", "skill_id", "canto1:tidewarden_quiet_heart");
+        int end = indexOf(calm.events(), "unit_died", "source", "stilled");
+        require(calm.outcome() == RankedBattle.Outcome.VICTORY && opened >= 0 && end > opened, "a Calm party stills the heart");
+        require(indexOf(calm.events(), "last_breath", "unit_id", "foe_canto1:tidewarden") < 0
+                && calm.events().stream().filter(event -> "unit_died".equals(event.get("type"))).count() == 1, "stilled, not slain");
+        require(calm.events().equals(heart(sessions, rules, round -> 24, round -> null).events()), "the same commands still it again");
+
+        require(heart(sessions, rules, round -> 25, round -> null).outcome() == RankedBattle.Outcome.ACTIVE, "Uneasy never stills it");
+        require(heart(sessions, rules, round -> round % 2 == 0 ? 0 : 25, round -> null).outcome() == RankedBattle.Outcome.ACTIVE,
+                "the two Calm rounds must follow each other");
+        var older = sessions.prepareBattle(List.of("canto1:tidewarden"), sessions.prepare(CantoBossSimulator.ROLES, 2)).battle();
+        require(heart(sessions, older, round -> 0, round -> null).outcome() == RankedBattle.Outcome.ACTIVE, "older runs keep their rules");
+
+        // A raid shares one heart, so the other front has to be Calm too.
+        require(heart(sessions, rules, round -> 0, round -> new RankedBattle.RaidTurn("", 2, "", false)).outcome()
+                == RankedBattle.Outcome.ACTIVE, "one Calm front is not enough");
+        var both = heart(sessions, rules, round -> 0, round -> new RankedBattle.RaidTurn("", 2, "", round >= 8));
+        require(both.outcome() == RankedBattle.Outcome.VICTORY && both.rounds() == 8, "two Calm fronts still it: " + both.rounds());
+        System.out.println("PASS stilled Tidewarden: two Calm rounds in a row, both raid fronts, older rules unchanged");
+    }
+
+    /** The party only passes, so nothing but the heart can end the fight. It starts in the last phase's HP. */
+    private static CantoBossSimulator.Fight heart(RankedSessions sessions, RankedBattle battle, java.util.function.IntUnaryOperator stress,
+                                                  java.util.function.IntFunction<RankedBattle.RaidTurn> raid) {
+        var party = sessions.prepare(CantoBossSimulator.ROLES, 2);
+        var body = sessions.prepareBattle(List.of("canto1:tidewarden"), party).enemies().getFirst();
+        var foe = new RankedBattle.Unit(body.id(), 2, body.stats(), body.weaponMin(), body.weaponMax(), body.skills(),
+                body.stats().maxHp() / 4, List.of());
+        var begun = battle.begin(2, 0, "heart", party.units(), List.of(foe), 50, 0, false, RankedBattle.Opening.NORMAL, Map.of());
+        var log = new ArrayList<>(begun.events());
+        var state = begun.state();
+        while (state.outcome() == RankedBattle.Outcome.ACTIVE && state.round() <= 12) {
+            var minds = new TreeMap<String, StressMind.State>();
+            int level = stress.applyAsInt(state.round());
+            party.units().forEach(unit -> minds.put(unit.id(), StressMind.initial(level)));
+            var result = (RankedBattle.Accepted) battle.command(state, new RankedBattle.Pass(),
+                    new ExpeditionMind(party.minds(), minds, 0), null, raid.apply(state.round()));
+            log.addAll(result.events());
+            state = result.state();
+        }
+        return new CantoBossSimulator.Fight(state.outcome(), state.round(), 0, true, log);
     }
 
     /** Every enemy action resolved after a party decision was shown before it as an intent (or an intent change). */

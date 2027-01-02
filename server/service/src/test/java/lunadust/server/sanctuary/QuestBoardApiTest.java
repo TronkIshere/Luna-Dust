@@ -42,7 +42,7 @@ class QuestBoardApiTest {
         var deaths=lost?List.of(Map.of("member_id","knight_1","place","a1","cause","combat")):List.of();
         var receipt=Map.of("ending",ending,"gold_awarded",0,"dust_awarded",dust,"deaths",deaths,"burns",List.of());
         var hero=new lunadust.runtime.CharacterJourney("knight_1","knight",1,route,"easy",List.of(),List.of(),
-                wins,wins>0&&"full_extraction".equals(ending)?route:"",0,0,0);
+                wins,wins>0&&"full_extraction".equals(ending)?route:"",false,0,0,0);
         tx.executeWithoutResult(s->settlements.project(account,Map.of("session_id",session,
                 "view",Map.of("settlement",receipt)),null,List.of(),List.of(hero)));
     }

@@ -241,7 +241,13 @@ class Mixer {
     if (cue) this.play(cue);
     switch (kind) {
       case 'unit_died':
-        this.play(event['source'] === 'fled' ? 'enemies/maddened-merfolk-retreat.wav' : 'combat/c15-death-fall.wav');
+        this.play(
+          event['source'] === 'fled'
+            ? 'enemies/maddened-merfolk-retreat.wav'
+            : event['source'] === 'stilled'
+              ? 'special/s14-heart-stilled.wav'
+              : 'combat/c15-death-fall.wav',
+        );
         return;
       case 'turn_started':
         this.play('ui/u17-turn-start.wav', -22);

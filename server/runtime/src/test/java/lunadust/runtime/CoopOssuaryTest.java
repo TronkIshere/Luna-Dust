@@ -18,6 +18,7 @@ final class CoopOssuaryTest {
     private int wellSeed;
     private boolean full;
     private int partySize = 2;
+    private boolean stilled;
     private static final List<String> FOUR = List.of("knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4");
     private final List<Consumer<HostedCoopExpedition>> commands = new ArrayList<>();
     private Instant now = DEPARTURE;
@@ -486,6 +487,7 @@ final class CoopOssuaryTest {
         var applied = timeout ? live.expire(fight.id(), turn.decision(), turn::deadline)
                 : live.decide(turn.owner(), fight.id(), turn.decision(), attack(view(turn.owner())), () -> now);
         check("applied".equals(applied.outcome()), applied.outcome());
+        stilled |= applied.events().stream().anyMatch(event -> "stilled".equals(event.get("source")));
         if (timeout) {
             check("timeout".equals(applied.source()) && !applied.action().containsKey("item_id"), "invalid fallback");
             now = turn.deadline();
@@ -668,7 +670,12 @@ final class CoopOssuaryTest {
         for (int count : List.of(8,5,6,7,4,3,2)) new CoopOssuaryTest(root,1,"easy",true,count).raidBattle();
         new CoopOssuaryTest(root,1,"easy",true,8,MoonwatchDungeon.BOSS,"moonwatch_temple").raidBattle();
         new CoopOssuaryTest(root,1,"easy",true,8,RiptideDungeon.BOSS,"riptide_caverns").raidBattle();
-        new CoopOssuaryTest(root,1,"easy",true,8,TidewardenDungeon.BOSS,"tidewarden_grotto").raidBattle();
+        // Seed 1 stills the Tidewarden, seed 3 kills it. The reward is the same and the receipts tell them apart.
+        for (int seed : List.of(1,3)) {
+            var finale = new CoopOssuaryTest(root,seed,"easy",true,8,TidewardenDungeon.BOSS,"tidewarden_grotto");
+            finale.raidBattle();
+            check(finale.stilled == (seed==1), "seed "+seed+" ended the other way");
+        }
     }
 
     private static final Map<String,Object> DROP = Map.of("seed", 41L, "template", "canto1:forge_v09",
@@ -904,6 +911,8 @@ final class CoopOssuaryTest {
             var entry=(Map<?,?>)receipt.get("canto");
             boolean story="story".equals(cantoRoles().get(Integer.toString(i)));
             check(entry.get("advanced").equals(story) && entry.get("first_gold").equals(story?50:0),entry);
+            check(entry.get("stilled").equals(stilled) && live.journeys(i).stream().allMatch(
+                    trip -> trip.stilled() == (stilled && !trip.boss().isEmpty())),entry);
             check(receipt.containsKey("boss_loot")==(i==winner),"duplicate prize "+i);
             check(((Number)receipt.get("dust_awarded")).intValue()==0,"boss paid Dust");
             check(((Number)receipt.get("gold_awarded")).intValue()>0,"missing gold");
@@ -1355,7 +1364,7 @@ final class CoopOssuaryTest {
             for (int i = 3; i <= partySize; i++)
                 players.add(company(i, List.of("knight", "rogue", "barber_surgeon", "dustreader"), FOUR));
             var run = new HostedCoopExpedition("well-pair",players,scenario,tier,wellSeed,null,true,false,
-                    CantoExpeditions.BOSS_TIERS,DEPARTURE.toEpochMilli(),0,false);
+                    CantoExpeditions.STILLED,DEPARTURE.toEpochMilli(),0,false);
             run.enableSplitWell(plans);
             run.enableLivingFights();
             if (full) {
