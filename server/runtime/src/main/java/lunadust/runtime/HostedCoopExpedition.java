@@ -919,6 +919,11 @@ public final class HostedCoopExpedition {
         return List.of(layout.objective(), layout.extraction());
     }
 
+    /** For tests: players never see a foe's speed. */
+    List<Integer> foeSpeeds(long encounter) {
+        return findFight(encounter).snapshot.battle().living(RankedBattle.Side.ENEMY).stream().map(foe -> foe.stats().speed()).toList();
+    }
+
     /** The region's state for the next decision, which the caller records with it. Explore commands carry their own. */
     public void outbreak(boolean active) {
         for (var p : players.values()) p.run().outbreak = active;

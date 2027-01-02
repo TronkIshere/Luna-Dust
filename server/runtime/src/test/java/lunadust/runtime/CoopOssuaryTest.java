@@ -125,9 +125,8 @@ final class CoopOssuaryTest {
         }
     }
 
-    /** Everyone still in the run stands in one room and takes its encounter together. */
-    private void clearTogether(boolean outbreak) {
-        var crew = alive();
+    /** The crew stands in one room and takes its encounter together. */
+    private void clearTogether(List<Long> crew, boolean outbreak) {
         if (crew.isEmpty() || !"encounter".equals(rooms(crew.getFirst()).get("feature"))) return;
         long lead = crew.getFirst();
         boolean boss = scenario.equals(rooms(lead).get("foe_type_id"));
@@ -150,8 +149,22 @@ final class CoopOssuaryTest {
         finishFight(opened);
     }
 
+    private void refuel(long owner, boolean outbreak) {
+        if (((Number) view(owner).get("light")).intValue() < 50 && ((List<?>) rooms(owner).get("actions")).contains("use_oil"))
+            go(owner, Map.of("type", "use_oil"), outbreak);
+    }
+
     private HostedCoopExpedition.Movement go(long owner, Map<String, Object> command, boolean outbreak) {
-        return live.explore(owner, command, now, outbreak);
+        var at = now;
+        var result = live.explore(owner, command, at, outbreak);
+        commands.add(run -> run.explore(owner, command, at, outbreak));
+        return result;
+    }
+
+    /** The region changes before the next decision of a fight. */
+    private void region(boolean outbreak) {
+        live.outbreak(outbreak);
+        commands.add(run -> run.outbreak(outbreak));
     }
 
     private Trip travel(boolean outbreak) {
@@ -162,11 +175,10 @@ final class CoopOssuaryTest {
         for (int step = 0; !alive().isEmpty(); step++) {
             check(step < 200, "Lost in " + scenario);
             live.outbreak(outbreak);
-            clearTogether(outbreak);
+            clearTogether(alive(), outbreak);
             var crew = new ArrayList<>(alive());
             if (crew.isEmpty()) break;
-            for (long owner : crew) if (((Number) view(owner).get("light")).intValue() < 50
-                    && ((List<?>) rooms(owner).get("actions")).contains("use_oil")) go(owner, Map.of("type", "use_oil"), outbreak);
+            for (long owner : crew) refuel(owner, outbreak);
             java.util.Collections.rotate(crew, step);
             String room = (String) view(crew.getFirst()).get("room_id");
             if (room.equals(targets.getFirst())) {
@@ -209,7 +221,123 @@ final class CoopOssuaryTest {
         return new CoopOssuaryTest(root, seed, tier, size, boss, MAPS.get(boss), true);
     }
 
+    /** #519: the region changes while one player fights, one mines and one walks. */
+    private void regionTurns() throws Exception {
+        live.enableDeployment();
+        walk(1, "east", "east");
+        clearAlone(1);
+        for (int owner = 1; owner <= 3; owner++) {
+            if (owner > 1) walk(owner, "east", "east");
+            walk(owner, "east", "east");
+        }
+        walk(1, "west", "east", "east");
+        walk(2, "west");
+        var fight = step(engage(1), false);
+        var strike = dustCommand(2);
+        for (int hit = 1; hit < 4; hit++) explore(2, strike);
+        var order = view(1).get("turn_order");
+        var calm = live.foeSpeeds(fight.id());
+        var veins = rooms(2).get("dust_veins");
+        var minerLight = view(2).get("light");
+
+        go(3, Map.of("type", "move", "exit_id", "west"), true);
+        check(fight.equals(live.encounter(fight.id())) && order.equals(view(1).get("turn_order")) && calm.equals(live.foeSpeeds(fight.id())),
+                "The region changed a turn already shown");
+        check(veins.equals(rooms(2).get("dust_veins")) && minerLight.equals(view(2).get("light")), "The region changed a vein");
+        reconnect();
+        fight = step(fight, false);
+        var faster = calm.stream().map(speed -> speed + ExpeditionSessions.OUTBREAK_SPEED).toList();
+        check(faster.equals(live.foeSpeeds(fight.id())), calm + " " + live.foeSpeeds(fight.id()));
+        reconnect();
+        // Ends and returns within one fight: the foes keep the one bonus, and the miner keeps the strikes.
+        for (boolean outbreak : List.of(false, true, false)) {
+            region(outbreak);
+            fight = step(fight, false);
+            check(fight.window() != null && faster.containsAll(live.foeSpeeds(fight.id())), "The bonus was counted twice: " + live.foeSpeeds(fight.id()));
+            reconnect();
+        }
+        var ambush = explore(2, strike).opened();
+        check(ambush != null, "Seed 2701 ambushes on strike four");
+        while (ambush.window() != null) ambush = step(ambush, false);
+        for (int hit = 5; hit <= DustVeins.STRIKES; hit++) explore(2, strike);
+        reject(2, strike, "invalid_command");
+        check(rooms(2).get("dust_carried").equals(DustVeins.YIELD), rooms(2).get("dust_carried"));
+        while (fight.window() != null) fight = step(fight, false);
+        check(!"encounter".equals(rooms(1).get("feature")), "The fight was lost");
+        reconnect();
+        System.out.println("REGION PASS change during a fight, a vein and a walk, one speed bonus, 2 Dust, reconnect");
+    }
+
+    /** #513, #519: two players part while outbreaks start and end. Each always has a way on and leaves alone. */
+    private static void checkSplit(Path root) throws Exception {
+        var budgets = Map.of("easy", 10, "medium", 30, "hard", 60, "hell", 110);
+        for (String boss : MAPS.keySet()) for (String tier : ExpeditionContent.TIERS) {
+            int left = 0, shifts = 0;
+            for (int seed = 1; seed <= 4; seed++) {
+                var run = crew(root, seed, tier, 2, boss);
+                shifts += run.part(budgets.get(tier));
+                for (long owner = 1; owner <= 2; owner++)
+                    if ("full_extraction".equals(run.live.completion(owner).receipt().get("ending"))) left++;
+            }
+            check(left > 0, "Nobody got out of " + boss + " " + tier);
+            check((shifts > 0) == tier.equals("hell"), boss + " " + tier + " changed its doors " + shifts + " times");
+            System.out.println("SPLIT PASS " + boss + " " + tier + " extracted=" + left + "/8 door changes=" + shifts);
+        }
+    }
+
+    /** Player 1 heads for the boss, player 2 looks around first. Returns how often a known room had other doors. */
+    private int part(int budget) throws Exception {
+        live.enableDeployment();
+        live.enableRaids();
+        String objective = live.simulationTargets().getFirst(), exit = live.simulationTargets().getLast();
+        var doors = new java.util.HashMap<Object, Object>();
+        int shifts = 0;
+        var homeward = new java.util.HashSet<Long>();
+        for (int step = 0; !alive().isEmpty(); step++) {
+            check(step < 200, "Lost in " + scenario);
+            boolean outbreak = step / 3 % 2 == 1;
+            for (long owner : alive()) {
+                if (live.completion(owner) != null) continue;
+                Object room = view(owner).get("room_id");
+                doors.put(room, view(owner).get("exits"));
+                now = now.plusMillis(DungeonRotation.SHIFT_MS / 3); // In Hell the doors turn while they walk.
+                check(rooms(owner).get("dust_budget").equals(budget), "The region changed the Dust budget");
+                var exits = (List<?>) view(owner).get("exits");
+                check(!exits.isEmpty() || ((List<?>) rooms(owner).get("actions")).contains("extract"), "No way out of " + room);
+                var known = doors.put(room, exits);
+                if (known != null && !known.equals(exits)) shifts++;
+                var here = alive().stream().filter(other -> room.equals(view(other).get("room_id"))).toList();
+                boolean boss = "encounter".equals(rooms(owner).get("feature")) && scenario.equals(rooms(owner).get("foe_type_id"));
+                if (boss && !here.equals(alive())) continue; // It waits for everyone.
+                clearTogether(here, outbreak);
+                if (live.completion(owner) != null || !room.equals(view(owner).get("room_id"))) continue;
+                refuel(owner, outbreak);
+                if (room.equals(objective)) homeward.add(owner);
+                if (homeward.contains(owner) && room.equals(exit)) {
+                    go(owner, Map.of("type", "extract"), outbreak);
+                    continue;
+                }
+                String way = owner == 2 && step < 10 && !boss ? live.simulationStep(owner, null) : null;
+                if (way == null) way = live.simulationStep(owner, homeward.contains(owner) ? exit : objective);
+                check(way != null, "No way on from " + room);
+                if (!exits.contains(way)) way = (String) exits.getFirst(); // The simulator plans with the doors of the departure.
+                Object shift = rooms(owner).get("ossuary_shift");
+                var opened = go(owner, shift == null ? Map.of("type", "move", "exit_id", way)
+                        : Map.of("type", "move", "exit_id", way, "ossuary_shift", shift), outbreak).opened();
+                if (opened != null) finishFight(opened);
+            }
+        }
+        var copy = embark();
+        copy.enableDeployment();
+        copy.enableRaids();
+        commands.forEach(command -> command.accept(copy));
+        for (long owner = 1; owner <= 2; owner++) check(live.completion(owner).equals(copy.completion(owner)), "Replay differs");
+        return shifts;
+    }
+
     static void checkOutbreak(Path root) throws Exception {
+        new CoopOssuaryTest(root, 2701, "hard", true, 3).regionTurns();
+        checkSplit(root);
         for (String boss : MAPS.keySet()) {
             int patrols = 0;
             for (int seed = 1; seed <= 6; seed++) {
@@ -684,6 +812,7 @@ final class CoopOssuaryTest {
             // Both fronts act in parallel on a five-second decision cadence.
             if (second == null || action % 2 == 0) now = now.plusSeconds(5);
             countActions++;
+            region(action%3==0); // #519: an outbreak that starts or ends mid-fight changes neither boss, phase nor story.
             var fight=first;
             if(second!=null) {
                 var a=(Map<?,?>)view(1).get("raid");
